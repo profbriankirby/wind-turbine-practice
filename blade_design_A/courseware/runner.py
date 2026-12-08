@@ -1,0 +1,102 @@
+"""
+courseware.runner -- call one function of a student's module and return its outputs: the
+code that runs on the student's side of the isolation boundary (docs/PLAN.md decision 6).
+
+As a child process (Gradescope):  python runner.py  < request.json  > reply.json
+  request: {"module": path to the student's .py file, "function": name, "inputs": {...},
+            "output_names": [...]}
+  reply:   {"ok": true, "outputs": {name: value}, "stdout": text}  or
+           {"ok": false, "error": "ExceptionType: message", "traceback": text, "stdout": ...}
+Anything the student's code prints goes to the reply's "stdout" field, not into the reply
+itself.  In the browser (Pyodide) and in tests the same call_function runs in-process.
+
+The returned value is mapped onto the output names: a dict by its keys; a tuple or list
+with one entry per name, in order; anything else when there is a single name.  numpy
+arrays become lists (JSON).
+
+Packages: standard library + numpy (and whatever the student's module imports).
+"""
+
+import contextlib
+import importlib.util
+import io
+import json
+import sys
+import traceback
+import types
+
+import numpy as np
+
+
+def load_module(path=None, source=None, name="student_submission"):
+    """The student's module from a file path, or from source text (the practice page)."""
+    if source is not None:
+        mod = types.ModuleType(name)
+        mod.__file__ = "<%s>" % name
+        exec(compile(source, mod.__file__, "exec"), mod.__dict__)
+        return mod
+    spec = importlib.util.spec_from_file_location(name, path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _jsonable(x):
+    if isinstance(x, np.ndarray):
+        return x.tolist()
+    if isinstance(x, (np.floating, np.integer)):
+        return x.item()
+    if isinstance(x, (list, tuple)):
+        return [_jsonable(v) for v in x]
+    if isinstance(x, dict):
+        return {str(k): _jsonable(v) for k, v in x.items()}
+    return x
+
+
+def map_outputs(value, names):
+    """The returned value as a dict output name -> value (module header)."""
+    if isinstance(value, dict):
+        return {n: _jsonable(value.get(n)) for n in names}
+    if len(names) == 1:
+        return {names[0]: _jsonable(value)}
+    if isinstance(value, (tuple, list)) and len(value) == len(names):
+        return {n: _jsonable(v) for n, v in zip(names, value)}
+    raise ValueError("the function should return %d values (%s), got %s"
+                     % (len(names), ", ".join(names), type(value).__name__))
+
+
+def call_function(module, function, inputs, output_names):
+    """Call module.function(**inputs) and map its result (module header).  Returns the
+    reply dict; never raises for errors in the student's code."""
+    buf = io.StringIO()
+    try:
+        with contextlib.redirect_stdout(buf):
+            f = getattr(module, function, None)
+            if f is None:
+                raise AttributeError("your file has no function named '%s'" % function)
+            out = map_outputs(f(**inputs), output_names)
+        return {"ok": True, "outputs": out, "stdout": buf.getvalue()[-2000:]}
+    except Exception as err:                       # the student's error, reported to them
+        tb = traceback.format_exc().splitlines()
+        return {"ok": False, "error": "%s: %s" % (type(err).__name__, err),
+                "traceback": "\n".join(tb[-6:]), "stdout": buf.getvalue()[-2000:]}
+
+
+def main():
+    req = json.loads(sys.stdin.read())
+    real_stdout = sys.stdout
+    try:
+        with contextlib.redirect_stdout(io.StringIO()):     # prints during import
+            mod = load_module(req["module"])
+    except Exception as err:
+        reply = {"ok": False, "error": "your file could not be loaded: %s: %s"
+                 % (type(err).__name__, err),
+                 "traceback": "\n".join(traceback.format_exc().splitlines()[-6:])}
+    else:
+        reply = call_function(mod, req["function"], req["inputs"], req["output_names"])
+    real_stdout.write(json.dumps(reply))
+    real_stdout.flush()
+
+
+if __name__ == "__main__":
+    main()
