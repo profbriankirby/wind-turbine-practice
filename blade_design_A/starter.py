@@ -3,7 +3,7 @@ blade_design.py -- Blade design, Part A: the Glauert optimum rotor.
 
 Your name:
 
-Write the two functions below (the equations are in the assignment PDF).  You may use
+Write the two functions below (the equations are in your homework).  You may use
 numpy and scipy (for example scipy.optimize.brentq to solve for a).  Keep the function
 names and arguments exactly as given: the grader calls them.
 """
@@ -12,8 +12,8 @@ import numpy as np
 
 
 def glauert_optimum(lam_r):
-    """Optimum axial induction a, tangential induction a' and inflow angle phi (rad) of an
-    ideal rotor with wake rotation, at the local speed ratios lam_r.
+    """Optimum axial induction a, tangential induction a' and inflow angle phi
+    (rad) of an ideal rotor with wake rotation, at the local speed ratios lam_r.
 
     Equations:  (1 - a) (4 a - 1)^2 / (1 - 3 a) = lam_r^2,  1/4 < a < 1/3
                 a' = (1 - 3 a) / (4 a - 1)

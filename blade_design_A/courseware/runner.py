@@ -6,7 +6,10 @@ As a child process (Gradescope):  python runner.py  < request.json  > reply.json
   request: {"module": path to the student's .py file, "function": name, "inputs": {...},
             "output_names": [...]}
   reply:   {"ok": true, "outputs": {name: value}, "stdout": text}  or
-           {"ok": false, "error": "ExceptionType: message", "traceback": text, "stdout": ...}
+           {"ok": false, "code": ..., "details": {...}, "traceback": text, "stdout": ...}
+Error codes (worded by course.yaml messages through courseware.grader): load_error
+(details.error), no_function (function), wrong_count (count, names, type), exception
+(error: "ExceptionType: message" -- Python's own text).
 Anything the student's code prints goes to the reply's "stdout" field, not into the reply
 itself.  In the browser (Pyodide) and in tests the same call_function runs in-process.
 
@@ -28,8 +31,15 @@ import types
 import numpy as np
 
 
+class StudentError(Exception):
+    """An error in the student's function, with a code and details for the message."""
+    def __init__(self, code, **details):
+        super().__init__(code)
+        self.code, self.details = code, details
+
+
 def load_module(path=None, source=None, name="student_submission"):
-    """The student's module from a file path, or from source text (the practice page)."""
+    """The student's module from a file path, or from source text (the design tool page)."""
     if source is not None:
         mod = types.ModuleType(name)
         mod.__file__ = "<%s>" % name
@@ -61,8 +71,8 @@ def map_outputs(value, names):
         return {names[0]: _jsonable(value)}
     if isinstance(value, (tuple, list)) and len(value) == len(names):
         return {n: _jsonable(v) for n, v in zip(names, value)}
-    raise ValueError("the function should return %d values (%s), got %s"
-                     % (len(names), ", ".join(names), type(value).__name__))
+    raise StudentError("wrong_count", count=len(names), names=", ".join(names),
+                       type=type(value).__name__)
 
 
 def call_function(module, function, inputs, output_names):
@@ -73,12 +83,16 @@ def call_function(module, function, inputs, output_names):
         with contextlib.redirect_stdout(buf):
             f = getattr(module, function, None)
             if f is None:
-                raise AttributeError("your file has no function named '%s'" % function)
+                raise StudentError("no_function", function=function)
             out = map_outputs(f(**inputs), output_names)
         return {"ok": True, "outputs": out, "stdout": buf.getvalue()[-2000:]}
+    except StudentError as err:
+        return {"ok": False, "code": err.code, "details": err.details,
+                "stdout": buf.getvalue()[-2000:]}
     except Exception as err:                       # the student's error, reported to them
         tb = traceback.format_exc().splitlines()
-        return {"ok": False, "error": "%s: %s" % (type(err).__name__, err),
+        return {"ok": False, "code": "exception",
+                "details": {"error": "%s: %s" % (type(err).__name__, err)},
                 "traceback": "\n".join(tb[-6:]), "stdout": buf.getvalue()[-2000:]}
 
 
@@ -89,8 +103,8 @@ def main():
         with contextlib.redirect_stdout(io.StringIO()):     # prints during import
             mod = load_module(req["module"])
     except Exception as err:
-        reply = {"ok": False, "error": "your file could not be loaded: %s: %s"
-                 % (type(err).__name__, err),
+        reply = {"ok": False, "code": "load_error",
+                 "details": {"error": "%s: %s" % (type(err).__name__, err)},
                  "traceback": "\n".join(traceback.format_exc().splitlines()[-6:])}
     else:
         reply = call_function(mod, req["function"], req["inputs"], req["output_names"])

@@ -1,5 +1,5 @@
 r"""
-courseware.spec -- read a practice-page spec (assignments/<name>/practice_spec.md; format in
+courseware.spec -- read a page spec (assignments/<name>/page.md; format in
 docs/PRACTICE_PAGES.md) into plain data: the learning outcomes by Bloom level and the
 figures (id, title, drawn for, shows, look for).
 

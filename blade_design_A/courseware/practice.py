@@ -4,6 +4,7 @@ docs/PLAN.md decision 2): grade the student's source text on the visible cases, 
 and draw the assignment's figures.
 
 The page writes these files into Pyodide's file system: courseware/*.py, cases/visible.json,
+messages.json (the wording, from course.yaml and assignment.yaml),
 curves.json (reference curves for the figures, optional), spec.json (the practice-page spec:
 learning outcomes, and per figure id its title, "shows" and "look for" text;
 docs/PRACTICE_PAGES.md) and plots.py (the assignment's figure function
@@ -35,7 +36,9 @@ def run_checks(source, folder="."):
     import matplotlib
     matplotlib.use("Agg")
     cases = json.load(open(os.path.join(folder, "cases", "visible.json")))
-    res = grade(cases, source=source)
+    # every message students read: course.yaml + assignment.yaml overrides (generated file)
+    messages = json.load(open(os.path.join(folder, "messages.json"), encoding="utf-8"))
+    res = grade(cases, messages, source=source)
     figs = []
     try:
         import plots

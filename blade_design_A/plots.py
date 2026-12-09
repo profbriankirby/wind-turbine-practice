@@ -1,7 +1,7 @@
 """
 plots.py -- figures of the Blade design A practice page: the student's results against the
 reference, for the visible cases.  Each figure carries the id of its entry in
-practice_spec.md (glauert_curves, blade_geometry); the page prints the spec's title, and
+page.md (glauert_curves, blade_geometry); the page prints the spec's title, and
 "look for" text under it, and the build checks that the ids match the spec.
 
   1. Optimum induction a and inflow angle phi vs local speed ratio: reference curves of the
@@ -21,7 +21,7 @@ def _student(res, i):
 
 
 def plots(cases, res, curves):
-    """List of (figure id from practice_spec.md, case name, matplotlib figure)."""
+    """List of (figure id from page.md, case name, matplotlib figure)."""
     out = []
     for i, c in enumerate(cases):
         mine = _student(res, i)
