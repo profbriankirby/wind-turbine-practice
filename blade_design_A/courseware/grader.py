@@ -48,8 +48,9 @@ class _Keep(dict):
         return "{" + key + "}"
 
 
-def say(messages, key, **fields):
-    """The message `key` with its {fields} filled in (module header)."""
+def say(messages, key, /, **fields):
+    """The message `key` with its {fields} filled in (module header).  messages and key are
+    positional-only, so a field may itself be called "key" (design_missing_key ...)."""
     return messages.get(key, key).format_map(_Keep(fields))
 
 
@@ -203,6 +204,6 @@ def grade(cases, messages, module_path=None, source=None, executor="inprocess",
 
 def gradescope_results(results):
     """results without the "details" entries (Gradescope's results.json)."""
-    out = dict(results)
+    out = {k: v for k, v in results.items() if k != "details"}
     out["tests"] = [{k: v for k, v in t.items() if k != "details"} for t in results["tests"]]
     return out

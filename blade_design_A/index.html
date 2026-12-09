@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Blade design, Part A: the Glauert optimum rotor -- design tool</title>
 <script src="https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js"></script>
-<script>window.MathJax = {tex: {inlineMath: [["$", "$"]]}, svg: {fontCache: "global"}};</script>
+<script>window.MathJax = {tex: {inlineMath: [["$", "$"]], macros: {"Uinfty": "U_\\infty"}}, svg: {fontCache: "global"}};</script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js" async id="MathJax-script"></script>
 <style>
   body { font-family: system-ui, sans-serif; margin: 0 auto; max-width: 1100px; padding: 1rem 1.5rem; color: #1f1f1f; }
@@ -64,10 +64,12 @@
 <div id="results"></div>
 
 <script>
-const FILES = ["courseware/__init__.py", "courseware/compare.py", "courseware/runner.py", "courseware/grader.py", "courseware/practice.py", "courseware/spec.py", "cases/visible.json", "plots.py", "curves.json", "spec.json", "messages.json"];            // files written into Pyodide's file system
+const FILES = ["courseware/__init__.py", "courseware/compare.py", "courseware/runner.py", "courseware/grader.py", "courseware/practice.py", "courseware/spec.py", "plots.py", "spec.json", "messages.json", "cases/visible.json", "curves.json"];            // files written into Pyodide's file system
 const TEXT = {"score_line": "Score on the visible cases: {score} of {total}", "figures_heading": "Figures: your results against the reference", "look_for_label": "Look for:"};              // page wording from course.yaml (page:)
 function fill(t, v) { return t.replace(/\{(\w+)\}/g, (m, k) => (k in v ? v[k] : m)); }
-const STARTER = "starter.py";
+const STARTER = "starter.py";   // the starter file (review markers removed)
+const KIND = "code";         // "code": a Python module; "design": a data file, never run
+const PACKAGES = ["numpy", "matplotlib"];   // Pyodide packages loaded at start
 const KEY = "courseware:blade_design_A:code";
 const code = document.getElementById("code");
 const status = document.getElementById("status");
@@ -102,8 +104,8 @@ async function start() {
   try {
     if (!code.value.trim()) { code.value = await text(STARTER); localStorage.setItem(KEY, code.value); }
     pyodide = await loadPyodide();
-    setStatus("Loading numpy and matplotlib...");
-    await pyodide.loadPackage(["numpy", "matplotlib"]);
+    setStatus("Loading " + PACKAGES.join(", ") + "...");
+    await pyodide.loadPackage(PACKAGES);
     for (const f of FILES) {
       const parts = f.split("/"); let dir = "";
       for (const p of parts.slice(0, -1)) { dir += (dir ? "/" : "") + p; try { pyodide.FS.mkdir(dir); } catch (e) {} }
@@ -117,10 +119,14 @@ async function start() {
 function esc(s) { return s.replace(/[&<>]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;"}[c])); }
 
 runBtn.onclick = async () => {
-  runBtn.disabled = true; setStatus("Loading the packages your code imports...");
+  runBtn.disabled = true;
   try {
-    await pyodide.loadPackagesFromImports(code.value);
-    setStatus("Running the checks...");
+    if (KIND === "code") {
+      setStatus("Loading the packages your code imports...");
+      await pyodide.loadPackagesFromImports(code.value);
+    }
+    setStatus(KIND === "design" ? "Evaluating your design with the BEM (this takes a few seconds)..." : "Running the checks...");
+    await new Promise(r => setTimeout(r, 30));     // let the status line draw first
     pyodide.globals.set("student_source", code.value);
     const out = JSON.parse(pyodide.runPython(
       "from courseware.practice import run_checks\nrun_checks(student_source)"));
