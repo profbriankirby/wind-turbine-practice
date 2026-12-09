@@ -11,6 +11,7 @@
   body { font-family: system-ui, sans-serif; margin: 0 auto; max-width: 1100px; padding: 1rem 1.5rem; color: #1f1f1f; }
   h1 { font-size: 1.5rem; margin-bottom: .2rem; }
   .muted { color: #666; }
+  .attrib { color: #444; margin: 0 0 .6rem; font-size: .95rem; }
   details.assign { border: 1px solid #ddd; border-radius: 6px; padding: .5rem 1rem; margin: 1rem 0; }
   details.assign iframe { width: 100%; height: 80vh; border: 1px solid #ddd; }
   .note { background: #f6f6f6; border-left: 3px solid #999; padding: .5rem .8rem; }
@@ -28,6 +29,8 @@
   figure { margin: 1.2rem 0; } figure img { max-width: 100%; border: 1px solid #eee; }
   figcaption { margin-bottom: .3rem; } figcaption b { font-size: 1.05rem; }
   .lookfor { background: #f3f6fb; border-left: 3px solid #1e5bb8; padding: .4rem .7rem; margin: .3rem 0 0; font-size: .92rem; }
+  details.followup { background: #f7f5fb; border-left: 3px solid #6a4fb3; padding: .4rem .7rem; margin: .3rem 0 0; font-size: .92rem; }
+  details.followup ol { margin: .3rem 0 .2rem; padding-left: 1.4rem; } details.followup li { margin: .2rem 0; }
   details.outcomes { border: 1px solid #ddd; border-radius: 6px; padding: .5rem 1rem; margin: 1rem 0; }
   details.outcomes h3 { font-size: 1rem; margin: .6rem 0 .2rem; }
   details.outcomes ul { margin: .2rem 0 .4rem; }
@@ -35,6 +38,7 @@
 </head>
 <body>
 <h1>Blade design, Part B2: a blade for a small wind turbine (SG604x airfoils)</h1>
+<p class="attrib">Professor Brian J. Kirby, Cornell University, Sibley School of Mechanical and Aerospace Engineering</p>
 <!-- All text on this page comes from course.yaml (page:), assignment.yaml and page.md;
      see docs/WHERE_TO_EDIT.md.  Do not type student-facing text here. -->
 <p class="muted">Design tool page: your code runs in this browser (Python via Pyodide) on the visible test cases.  Nothing is uploaded.  Your code is kept in this browser between visits. This page is for practice, study, and iteration.  Cornell MAE4020/4021/5020 students: for class credit, submit <code>blade.json</code> on Gradescope.  The Gradescope Unit Test Harness will run these tests as well as a number of other tests to verify your code.</p>
@@ -65,7 +69,7 @@
 
 <script>
 const FILES = ["courseware/__init__.py", "courseware/compare.py", "courseware/runner.py", "courseware/grader.py", "courseware/practice.py", "courseware/spec.py", "plots.py", "spec.json", "messages.json", "bemlib/__init__.py", "bemlib/blade3d.py", "bemlib/lookup.py", "bemlib/steady.py", "bemlib/wireframe.py", "courseware/blade_eval.py", "courseware/blade_plots.py", "courseware/design_grader.py", "design.json", "polars/SG6040.json", "polars/SG6041.json", "polars/SG6042.json", "polars/SG6043.json", "reference.json"];            // files written into Pyodide's file system
-const TEXT = {"score_line": "Score on the visible cases: {score} of {total}", "figures_heading": "Figures: your results against the reference", "look_for_label": "Look for:"};              // page wording from course.yaml (page:)
+const TEXT = {"score_line": "Score on the visible cases: {score} of {total}", "figures_heading": "Figures: your results against the reference", "look_for_label": "Look for:", "follow_up_label": "Follow-up questions (think them through; click to open)"};              // page wording from course.yaml (page:)
 function fill(t, v) { return t.replace(/\{(\w+)\}/g, (m, k) => (k in v ? v[k] : m)); }
 const STARTER = "starter.json";   // the starter file (review markers removed)
 const KIND = "design";         // "code": a Python module; "design": a data file, never run
@@ -141,7 +145,9 @@ runBtn.onclick = async () => {
       html += `<figure><figcaption><b>${esc(f.title)}</b>` + (f.case ? ` <span class="muted">(${esc(f.case)})</span>` : "")
         + (f.shows ? `<br>${esc(f.shows)}` : "") + `</figcaption>`
         + (f.png_base64 ? `<img src="data:image/png;base64,${f.png_base64}">` : "")
-        + (f.look_for ? `<p class="lookfor"><b>${esc(TEXT.look_for_label)}</b> ${esc(f.look_for)}</p>` : "") + `</figure>`;
+        + (f.look_for ? `<p class="lookfor"><b>${esc(TEXT.look_for_label)}</b> ${esc(f.look_for)}</p>` : "")
+        + ((f.follow_up || []).length ? `<details class="followup"><summary><b>${esc(TEXT.follow_up_label)}</b></summary><ol>`
+           + f.follow_up.map(q => `<li>${esc(q)}</li>`).join("") + `</ol></details>` : "") + `</figure>`;
     }
     document.getElementById("results").innerHTML = html;
     if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([document.getElementById("results")]);

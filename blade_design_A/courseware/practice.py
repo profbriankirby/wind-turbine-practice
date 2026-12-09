@@ -10,7 +10,7 @@ learning outcomes, and per figure id its title, "shows" and "look for" text;
 docs/PRACTICE_PAGES.md) and plots.py (the assignment's figure function
 plots(cases, results, curves) -> list of (figure id, case name, matplotlib figure)).
 run_checks(source) returns JSON text: {"score", "output", "tests": [...], "figures":
-[{"id", "case", "title", "shows", "look_for", "png_base64"}]}.
+[{"id", "case", "title", "shows", "look_for", "follow_up", "png_base64"}]}.
 
 Design assignments (a data file, e.g. blade.json, instead of code): the page also writes
 design.json ({"design": spec, "checks": [...]}, from assignment.yaml), reference.json (the
@@ -53,17 +53,10 @@ def run_checks(source, folder="."):
         import plots
         cpath = os.path.join(folder, "curves.json")
         curves = json.load(open(cpath)) if os.path.exists(cpath) else {}
-        spath = os.path.join(folder, "spec.json")
-        spec = json.load(open(spath)) if os.path.exists(spath) else {"figures": []}
-        text = {f["id"]: f for f in spec["figures"]}
-        for fid, case, fig in plots.plots(cases, res, curves):
-            t = text.get(fid, {})
-            figs.append({"id": fid, "case": case, "title": t.get("title", fid),
-                         "shows": t.get("shows", ""), "look_for": t.get("look_for", ""),
-                         "png_base64": _png(fig)})
+        figs = _figures(plots.plots(cases, res, curves), folder)
     except Exception as err:            # a figure problem must not hide the check results
         figs.append({"id": "", "case": "", "title": "figures could not be drawn: %s" % err,
-                     "shows": "", "look_for": "", "png_base64": ""})
+                     "shows": "", "look_for": "", "follow_up": [], "png_base64": ""})
     out = {k: res[k] for k in ("score", "output")}
     out["max_score"] = sum(t["max_score"] for t in res["tests"])
     out["tests"] = [{k: t[k] for k in ("name", "score", "max_score", "output")}
@@ -82,7 +75,7 @@ def _figures(drawn, folder):
         t = text.get(fid, {})
         out.append({"id": fid, "case": case, "title": t.get("title", fid),
                     "shows": t.get("shows", ""), "look_for": t.get("look_for", ""),
-                    "png_base64": _png(fig)})
+                    "follow_up": t.get("follow_up", []), "png_base64": _png(fig)})
     return out
 
 
@@ -103,7 +96,7 @@ def _run_design(source, folder):
         figs = _figures(plots.plots(res["details"], reference, cfg, design), folder)
     except Exception as err:            # a figure problem must not hide the check results
         figs = [{"id": "", "case": "", "title": "figures could not be drawn: %s" % err,
-                 "shows": "", "look_for": "", "png_base64": ""}]
+                 "shows": "", "look_for": "", "follow_up": [], "png_base64": ""}]
     out = {k: res[k] for k in ("score", "output")}
     out["max_score"] = sum(t["max_score"] for t in res["tests"])
     out["tests"] = [{k: t[k] for k in ("name", "score", "max_score", "output")}

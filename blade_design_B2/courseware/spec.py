@@ -13,6 +13,10 @@ Format (Markdown with fixed headings):
     ## Figures
     ### <figure_id> -- <title>
     Drawn for: ...      Shows: ...      Look for: ...   (each may run over several lines)
+    Follow-up questions:
+    - one deeper question per bullet about what the figure shows and why (why a line is
+      straight or a curve curved, why something is constant or not, why a peak sits
+      where it does); continuation lines indented; required: at least one per figure
 HTML comments are ignored.  Levels: Anderson & Krathwohl 2001, A Taxonomy for Learning,
 Teaching, and Assessing (the revised Bloom's taxonomy).
 Packages: standard library.
@@ -22,7 +26,8 @@ import re
 import textwrap
 
 LEVELS = ["Remember", "Understand", "Apply", "Analyze", "Evaluate", "Create"]
-FIELDS = {"drawn for": "drawn_for", "shows": "shows", "look for": "look_for"}
+FIELDS = {"drawn for": "drawn_for", "shows": "shows", "look for": "look_for",
+          "follow-up questions": "follow_up"}
 CLAUDE_MARK = "[claude]"
 
 
@@ -36,7 +41,8 @@ def split_mark(text):
 
 def parse_spec(text):
     """dict title, outcomes {level: [text, ...]}, figures [{id, title, drawn_for, shows,
-    look_for}] from the spec text (module header).  Raises ValueError on a bad layout."""
+    look_for, follow_up: [question, ...]}] from the spec text (module header).  Raises
+    ValueError on a bad layout."""
     text = re.sub(r"<!--.*?-->", "", text, flags=re.S)
     title, section, level, outcomes, figures = "", None, None, {}, []
     field = None
@@ -56,7 +62,7 @@ def parse_spec(text):
             elif section == "figures":
                 fid, _, ftitle = head.partition("--")
                 figures.append({"id": fid.strip(), "title": ftitle.strip(), "drawn_for": "",
-                                "shows": "", "look_for": ""})
+                                "shows": "", "look_for": "", "follow_up": []})
                 field = None
         elif section == "learning outcomes" and level:
             if line.lstrip().startswith("- "):
@@ -64,10 +70,17 @@ def parse_spec(text):
             elif line.strip() and outcomes[level]:
                 outcomes[level][-1] += " " + line.strip()
         elif section == "figures" and figures:
-            m = re.match(r"\s*(Drawn for|Shows|Look for):\s*(.*)", line, flags=re.I)
+            m = re.match(r"\s*(Drawn for|Shows|Look for|Follow-up questions):\s*(.*)",
+                         line, flags=re.I)
             if m:
                 field = FIELDS[m.group(1).lower()]
-                figures[-1][field] = m.group(2).strip()
+                if field != "follow_up":
+                    figures[-1][field] = m.group(2).strip()
+            elif field == "follow_up":            # a list: one question per bullet
+                if line.lstrip().startswith("- "):
+                    figures[-1]["follow_up"].append(line.lstrip()[2:].strip())
+                elif line.strip() and figures[-1]["follow_up"]:
+                    figures[-1]["follow_up"][-1] += " " + line.strip()
             elif line.strip() and field:
                 figures[-1][field] += " " + line.strip()
     missing = [lv for lv in LEVELS if not outcomes.get(lv)]
@@ -76,6 +89,9 @@ def parse_spec(text):
     for f in figures:
         if not (f["id"] and f["title"] and f["shows"] and f["look_for"]):
             raise ValueError("figure %r needs an id, a title, Shows and Look for" % f["id"])
+        if not f["follow_up"]:
+            raise ValueError("figure %r needs at least one follow-up question "
+                             "(\"Follow-up questions:\" with - bullets)" % f["id"])
     return {"title": title, "outcomes": {lv: outcomes[lv] for lv in LEVELS},
             "figures": figures}
 
