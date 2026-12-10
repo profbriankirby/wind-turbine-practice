@@ -1,4 +1,8 @@
 {
+ "check_hidden": "{label}: {points} of {max} points (checked on Gradescope only).",
+ "attempt_count": "Graded attempt {used} of {max} in the last {hours} hours.",
+ "attempt_free": "This submission could not be graded, so it does not count as one of your {max} graded attempts per {hours} hours.",
+ "attempt_limited": "Not graded: you have used your {max} graded attempts of the last {hours} hours.  Your next graded attempt is possible from {next_time}.  Until then, iterate on the design tool page.  The results below are those of your previous submission.",
  "output_ok": "OK    {output}: all {n} values within tolerance",
  "output_bad": "FAIL  {output}: {n_bad} of {n} values outside tolerance",
  "worst_entry": "; worst at {where}: yours {yours}, expected {expected}, allowed error {allowed}",

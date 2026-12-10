@@ -29,6 +29,11 @@ blade-root flap moment  M = sum F_n (r - r_hub) dr  (N m; F_n the normal force p
 Shape: within each stretch of one airfoil, the chord does not increase outboard of that
 stretch's maximum (a step up where the airfoil changes is allowed: the next airfoil's lower
 design lift coefficient needs more chord -- the optimum blade has such steps).
+Robustness band (only when the spec has `hidden_band`, i.e. on Gradescope; docs/PLAN.md
+decision 16): the mean Cp over n tip-speed ratios evenly spaced from (1 - w) to (1 + w) times
+the stated design TSR,
+    Cp_band = (1/n) sum_k Cp(lambda_d (1 - w + 2 w k / (n - 1))),   k = 0 ... n-1,
+which rewards a blade that works well near its operating point, not only at its peak.
 Angle of attack along the blade at the design point, against each section's design angle
 (maximum CL/CD of its polar at its own Re; taero.bem.design.design_point_at) -- for figures.
 
@@ -147,6 +152,12 @@ def evaluate(d, spec, polars, interpolants=None):
             tpk = float(tsr[i] + s * dt)
             peak = float(y1 - 0.25 * (y0 - y2) * s)
     dp = run(float(d["design_TSR"]))
+    band = spec.get("hidden_band")
+    cp_band = None
+    if band:                                        # Gradescope only (module header)
+        w, nb = float(band["half_width"]), int(band["n"])
+        lam_b = float(d["design_TSR"]) * np.linspace(1 - w, 1 + w, nb)
+        cp_band = float(np.mean([run(lam)["Cp"] for lam in lam_b]))
     r = np.asarray(bl["r_m"])
     M = float(np.sum(np.asarray(dp["Fn_N_m"]) * (r - bl["r_hub"]) * np.asarray(bl["dr_m"])))
     c = np.asarray(bl["chord_m"])
@@ -166,6 +177,7 @@ def evaluate(d, spec, polars, interpolants=None):
         cl, cd = fl(a), fd(a)
         best.append(float(a[int(np.argmax(np.where(cl > 0, cl / cd, -np.inf)))]))
     return {"tsr": tsr.tolist(), "cp": cp.tolist(), "peak_cp": peak, "tsr_peak": tpk,
+            "cp_band_mean": cp_band,
             "cp_design": float(dp["Cp"]), "cp_drop": peak - float(dp["Cp"]),
             "flap_moment_Nm": M, "chord_monotonic": monotonic,
             "r_m": r.tolist(), "alpha_deg": dp["alpha_deg"], "alpha_best_deg": best,

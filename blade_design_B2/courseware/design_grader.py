@@ -15,6 +15,8 @@ kinds:
     true           quantity is true
 Quantities come from blade_eval.evaluate; reference values from the build (reference.json:
 the optimum blade of the same specification).
+A check with `hidden: true` (decision 16) exists only in Gradescope's configuration (the
+design tool page never gets it); its feedback names the points, not the numbers.
 Wording: every sentence from the messages dict (course.yaml messages design_* and check_*;
 docs/WHERE_TO_EDIT.md); numbers are formatted here.
 Packages: standard library, numpy (and blade_eval's).
@@ -69,9 +71,14 @@ def grade_design(text, cfg, reference, messages, polars):
                     if ratio >= thr:
                         got = float(p)
                         break
-                lines.append(say(messages, "check_bands", label=c["label"], value=_g(q),
-                                 reference=_g(ref), ratio="%.3f" % ratio,
-                                 points="%g" % got, max="%g" % pts))
+                if c.get("hidden"):                 # points only: nothing to probe
+                    lines.append(say(messages, "check_hidden", label=c["label"],
+                                     points="%g" % got, max="%g" % pts))
+                else:
+                    lines.append(say(messages, "check_bands", label=c["label"],
+                                     value=_g(q), reference=_g(ref),
+                                     ratio="%.3f" % ratio, points="%g" % got,
+                                     max="%g" % pts))
                 ok = got >= pts
             elif kind in ("at_most", "ratio_at_most"):
                 val = q / ref if kind == "ratio_at_most" else q
