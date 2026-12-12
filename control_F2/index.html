@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Control F2: pitch control of the IEA 15-MW -- design tool</title>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js"></script>
+<script>window.MathJax = {tex: {inlineMath: [["$", "$"]], macros: {"Uinfty": "U_\\infty"}}, svg: {fontCache: "global"}};</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js" async id="MathJax-script"></script>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0 auto; max-width: 1100px; padding: 1rem 1.5rem; color: #1f1f1f; }
+  h1 { font-size: 1.5rem; margin-bottom: .2rem; }
+  .muted { color: #666; }
+  .attrib { color: #444; margin: 0 0 .6rem; font-size: .95rem; }
+  .home { margin: 0 0 .4rem; font-size: .95rem; }
+  details.assign { border: 1px solid #ddd; border-radius: 6px; padding: .5rem 1rem; margin: 1rem 0; }
+  details.assign iframe { width: 100%; height: 80vh; border: 1px solid #ddd; }
+  .note { background: #f6f6f6; border-left: 3px solid #999; padding: .5rem .8rem; }
+  textarea { width: 100%; height: 26rem; font-family: ui-monospace, Consolas, monospace; font-size: 13px; tab-size: 4; box-sizing: border-box; }
+  .bar { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; margin: .5rem 0; }
+  button { padding: .4rem .9rem; font-size: .95rem; cursor: pointer; }
+  button.primary { background: #1e5bb8; color: white; border: none; border-radius: 4px; }
+  button:disabled { opacity: .5; cursor: default; }
+  #status { margin-left: .5rem; }
+  .score { font-size: 1.2rem; font-weight: 600; margin: 1rem 0 .5rem; }
+  .test { border: 1px solid #ddd; border-radius: 6px; margin: .5rem 0; }
+  .test h3 { margin: 0; padding: .4rem .8rem; font-size: 1rem; display: flex; justify-content: space-between; }
+  .test.full h3 { background: #e7f4ea; } .test.part h3 { background: #fff4e0; } .test.none h3 { background: #fbe9e9; }
+  .test pre { margin: 0; padding: .5rem .8rem; white-space: pre-wrap; font-size: 12.5px; }
+  figure { margin: 1.2rem 0; } figure img { max-width: 100%; border: 1px solid #eee; }
+  figcaption { margin-bottom: .3rem; } figcaption b { font-size: 1.05rem; }
+  .lookfor { background: #f3f6fb; border-left: 3px solid #1e5bb8; padding: .4rem .7rem; margin: .3rem 0 0; font-size: .92rem; }
+  details.followup { background: #f7f5fb; border-left: 3px solid #6a4fb3; padding: .4rem .7rem; margin: .3rem 0 0; font-size: .92rem; }
+  details.followup ol { margin: .3rem 0 .2rem; padding-left: 1.4rem; } details.followup li { margin: .2rem 0; }
+  details.outcomes { border: 1px solid #ddd; border-radius: 6px; padding: .5rem 1rem; margin: 1rem 0; }
+  details.outcomes h3 { font-size: 1rem; margin: .6rem 0 .2rem; }
+  details.outcomes ul { margin: .2rem 0 .4rem; }
+</style>
+</head>
+<body>
+<p class="home"><a href="https://profbriankirby.github.io/wind-turbine-practice/">&larr; All Cornell MAE 4020 Wind Turbine Design Tools</a></p>
+<h1>Control F2: pitch control of the IEA 15-MW</h1>
+<p class="attrib">Professor Brian J. Kirby, Cornell University, Sibley School of Mechanical and Aerospace Engineering</p>
+<!-- All text on this page comes from course.yaml (page:), assignment.yaml and page.md;
+     see docs/WHERE_TO_EDIT.md.  Do not type student-facing text here. -->
+<p class="muted">Design tool page: your code runs in this browser (Python via Pyodide) on the visible test cases.  Nothing is uploaded.  Your code is kept in this browser between visits. This page is for practice, study, and iteration.  Cornell MAE4020/4021/5020 students: for class credit, submit <code>pitch_control.py</code> on Gradescope.  The Gradescope Unit Test Harness will run these tests as well as a number of other tests to verify your code.</p>
+
+<details class="outcomes"><summary><b>What this exercise is for -- learning outcomes</b> (click to open)</summary>
+<h3>Remember <span class='muted'>(recall facts and equations)</span></h3><ul><li>The parts of a pitch controller: the speed error, proportional and integral action, the gain schedule, the pitch limits and rate limit, anti-windup.</li></ul>
+<h3>Understand <span class='muted'>(explain the physics in your own words)</span></h3><ul><li>Why pole placement on the rigid rotor gives $K_p \propto 2\zeta\omega_n$ and $K_i \propto \omega_n^2$, and why the gains must fall as the pitch grows.</li><li>Why a starting rotor needs the pitch of largest torque coefficient $C_Q$, not of largest $C_p$.</li></ul>
+<h3>Apply <span class='muted'>(use the method in a new case)</span></h3><ul><li>Compute scheduled gains from $\partial P/\partial\beta$, refine a table maximum with a parabola, and implement a sampled PI controller with a clamp and a rate-limited actuator.</li></ul>
+<h3>Analyze <span class='muted'>(take results apart to find causes and trends)</span></h3><ul><li>Locate errors from the figures: gains that grow with pitch, a pitch that moves the wrong way, a pitch that jumps, a start pitch that is too small.</li></ul>
+<h3>Evaluate <span class='muted'>(judge results and designs against criteria)</span></h3><ul><li>Judge the controller&#x27;s response to a sudden overspeed: how much the rate limit delays it, and what the integrator does after a long stretch below rated.</li></ul>
+<h3>Create <span class='muted'>(build something new from the parts)</span></h3><ul><li>A tested pitch controller for the IEA 15-MW, ready for the start-up and shutdown logic of control G.</li></ul>
+</details>
+
+<p class="note">The assignment (problem statement, equations, what to submit) is in your course homework.  This page only runs the checks.</p>
+
+<div class="bar">
+  <button id="load-starter">Load the starter file</button>
+  <label><button id="upload-btn" type="button">Open a file...</button>
+    <input id="upload" type="file" accept=".py" style="display:none"></label>
+  <button id="download">Download as pitch_control.py</button>
+</div>
+<textarea id="code" spellcheck="false"></textarea>
+<div class="bar">
+  <button id="run" class="primary" disabled>Run checks</button>
+  <span id="status" class="muted">Loading Python...</span>
+</div>
+<div id="results"></div>
+
+<script>
+const FILES = ["courseware/__init__.py", "courseware/compare.py", "courseware/runner.py", "courseware/grader.py", "courseware/practice.py", "courseware/spec.py", "plots.py", "spec.json", "messages.json", "cases/visible.json", "curves.json"];            // files written into Pyodide's file system
+const TEXT = {"score_line": "Score on the visible cases: {score} of {total}", "figures_heading": "Figures: your results against the reference", "look_for_label": "Look for:", "follow_up_label": "Follow-up questions (click to open)"};              // page wording from course.yaml (page:)
+function fill(t, v) { return t.replace(/\{(\w+)\}/g, (m, k) => (k in v ? v[k] : m)); }
+const STARTER = "starter.py";   // the starter file (review markers removed)
+const KIND = "code";         // "code": a Python module; "design": a data file, never run
+const PACKAGES = ["numpy", "matplotlib"];   // Pyodide packages loaded at start
+const KEY = "courseware:control_F2:code";
+const code = document.getElementById("code");
+const status = document.getElementById("status");
+const runBtn = document.getElementById("run");
+let pyodide = null;
+
+function setStatus(t) { status.textContent = t; }
+async function text(path) { const r = await fetch(path); if (!r.ok) throw new Error(path + ": " + r.status); return r.text(); }
+
+code.value = localStorage.getItem(KEY) || "";
+code.addEventListener("input", () => localStorage.setItem(KEY, code.value));
+code.addEventListener("keydown", e => {          // Tab inserts four spaces
+  if (e.key === "Tab") { e.preventDefault(); const s = code.selectionStart;
+    code.setRangeText("    ", s, code.selectionEnd, "end"); localStorage.setItem(KEY, code.value); }
+});
+document.getElementById("load-starter").onclick = async () => {
+  if (code.value.trim() && !confirm("Replace your code with the starter file?")) return;
+  code.value = await text(STARTER); localStorage.setItem(KEY, code.value);
+};
+document.getElementById("upload-btn").onclick = () => document.getElementById("upload").click();
+document.getElementById("upload").onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  code.value = await f.text(); localStorage.setItem(KEY, code.value);
+};
+document.getElementById("download").onclick = () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([code.value], {type: "text/x-python"}));
+  a.download = "pitch_control.py"; a.click();
+};
+
+async function start() {
+  try {
+    if (!code.value.trim()) { code.value = await text(STARTER); localStorage.setItem(KEY, code.value); }
+    pyodide = await loadPyodide();
+    setStatus("Loading " + PACKAGES.join(", ") + "...");
+    await pyodide.loadPackage(PACKAGES);
+    for (const f of FILES) {
+      const parts = f.split("/"); let dir = "";
+      for (const p of parts.slice(0, -1)) { dir += (dir ? "/" : "") + p; try { pyodide.FS.mkdir(dir); } catch (e) {} }
+      pyodide.FS.writeFile(f, await text(f));
+    }
+    pyodide.runPython("import sys; sys.path.insert(0, '.')");
+    runBtn.disabled = false; setStatus("Ready.");
+  } catch (err) { setStatus("Could not start Python: " + err); }
+}
+
+function esc(s) { return s.replace(/[&<>]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;"}[c])); }
+
+runBtn.onclick = async () => {
+  runBtn.disabled = true;
+  try {
+    if (KIND === "code") {
+      setStatus("Loading the packages your code imports...");
+      await pyodide.loadPackagesFromImports(code.value);
+    }
+    setStatus(KIND === "design" ? "Evaluating your design with the BEM (this takes a few seconds)..." : "Running the checks...");
+    await new Promise(r => setTimeout(r, 30));     // let the status line draw first
+    pyodide.globals.set("student_source", code.value);
+    const out = JSON.parse(pyodide.runPython(
+      "from courseware.practice import run_checks\nrun_checks(student_source)"));
+    let html = `<div class="score">${esc(fill(TEXT.score_line, {score: out.score.toFixed(1), total: out.max_score.toFixed(1)}))}</div>`;
+    html += `<pre>${esc(out.output)}</pre>`;
+    for (const t of out.tests) {
+      const cls = t.score >= t.max_score ? "full" : (t.score > 0 ? "part" : "none");
+      html += `<div class="test ${cls}"><h3><span>${esc(t.name)}</span><span>${t.score.toFixed(2)} / ${t.max_score}</span></h3><pre>${esc(t.output)}</pre></div>`;
+    }
+    if (out.figures.length) html += `<h2>${esc(TEXT.figures_heading)}</h2>`;
+    for (const f of out.figures) {
+      html += `<figure><figcaption><b>${esc(f.title)}</b>` + (f.case ? ` <span class="muted">(${esc(f.case)})</span>` : "")
+        + (f.shows ? `<br>${esc(f.shows)}` : "") + `</figcaption>`
+        + (f.png_base64 ? `<img src="data:image/png;base64,${f.png_base64}">` : "")
+        + (f.look_for ? `<p class="lookfor"><b>${esc(TEXT.look_for_label)}</b> ${esc(f.look_for)}</p>` : "")
+        + ((f.follow_up || []).length ? `<details class="followup"><summary><b>${esc(TEXT.follow_up_label)}</b></summary><ol>`
+           + f.follow_up.map(q => `<li>${esc(q)}</li>`).join("") + `</ol></details>` : "") + `</figure>`;
+    }
+    document.getElementById("results").innerHTML = html;
+    if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([document.getElementById("results")]);
+    setStatus("Done.");
+  } catch (err) { setStatus("Error: " + err); }
+  runBtn.disabled = false;
+};
+start();
+</script>
+</body>
+</html>
