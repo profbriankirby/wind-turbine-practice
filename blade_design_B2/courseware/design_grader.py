@@ -17,6 +17,12 @@ Quantities come from blade_eval.evaluate; reference values from the build (refer
 the optimum blade of the same specification).
 A check with `hidden: true` (decision 16) exists only in Gradescope's configuration (the
 design tool page never gets it); its feedback names the points, not the numbers.
+Named errors (docs/PLAN.md decision 19): when the configuration lists "named_errors"
+([{"id", "hint"}, ...]; Gradescope only, the design tool page never gets them), a parsed design
+is compared with each error's blade shape (courseware.blade_errors.detect, even when it breaks
+the rules: missing_B's chords exceed the transport limit); each detected error's hint is added
+to the summary, and the ids go to results["named_errors"] (Gradescope extra_data, instructor
+only, via courseware.grader.gradescope_results).
 Wording: every sentence from the messages dict (course.yaml messages design_* and check_*;
 docs/WHERE_TO_EDIT.md); numbers are formatted here.
 Packages: standard library, numpy (and blade_eval's).
@@ -101,7 +107,19 @@ def grade_design(text, cfg, reference, messages, polars):
     score = sum(t["score"] for t in tests)
     total = sum(t["max_score"] for t in tests)
     n_full = sum(t["score"] == t["max_score"] for t in tests)
+    summary = say(messages, "summary", n_full=n_full, n_tests=len(tests),
+                  score="%.1f" % score, total="%.1f" % total)
+    # named errors (decision 19): imported only when configured (bemlib is then needed)
+    named = cfg.get("named_errors") or []
+    detected = []
+    # (only for a complete file: a value out of range is compared, a missing or malformed
+    # entry is not)
+    if named and not problem and all(v["code"] == "design_range" for v in bad):
+        from courseware.blade_errors import detect
+        detected = detect(d, spec, polars, [e["id"] for e in named])
+        hints = {e["id"]: e.get("hint", "") for e in named}
+        for eid in detected:
+            summary += "\n" + say(messages, "named_error", hint=hints[eid])
     return {"score": score, "tests": tests, "execution_time": round(time.time() - t0, 3),
-            "output": say(messages, "summary", n_full=n_full, n_tests=len(tests),
-                          score="%.1f" % score, total="%.1f" % total),
+            "output": summary, "named_errors": detected,
             "details": {"evaluation": ev, "violations": bad}}

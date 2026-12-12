@@ -23,6 +23,7 @@
  "crashed": "the program stopped without a result",
  "printed": "(your code printed: {text})",
  "summary": "{n_full} of {n_tests} checks fully passed; score {score} of {total}.",
+ "named_error": "Your results show a common mistake: {hint}",
  "no_file": "No file named {file} was found in your submission (found: {found}). Upload the file itself, named exactly {file}.",
  "check_valid_ok": "OK    the file follows all the design rules",
  "check_valid_bad": "FAIL  {n} problem(s) with the design file:",

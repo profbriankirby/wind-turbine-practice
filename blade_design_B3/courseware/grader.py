@@ -173,6 +173,7 @@ def grade(cases, messages, module_path=None, source=None, executor="inprocess",
             load_reply = {"ok": False, "code": "load_error",
                           "details": {"error": "%s: %s" % (type(err).__name__, err)}}
     tests = []
+    named = {}                    # named error id -> [cases where it shows, matched, hint]
     for case in cases:
         if load_reply:
             reply = load_reply
@@ -183,6 +184,13 @@ def grade(cases, messages, module_path=None, source=None, executor="inprocess",
             reply = run_case_subprocess(module_path, case, timeout_s, runas, runner=runner)
         res = compare_outputs(reply.get("outputs") if reply.get("ok") else None,
                               case["outputs"], case.get("tolerances"))
+        # named errors (decision 19): does the submission reproduce an error's signature?
+        for eid, sig in (case.get("named_errors") or {}).items():
+            rec = named.setdefault(eid, [0, 0, sig.get("hint", "")])
+            rec[0] += 1
+            if reply.get("ok") and all(r["ok"] for r in compare_outputs(
+                    reply.get("outputs"), sig["outputs"], case.get("tolerances"))):
+                rec[1] += 1
         n_ok = sum(r["ok"] for r in res) if reply.get("ok") else 0
         pts = float(case.get("points", 1))
         tests.append({"name": case["name"], "score": round(pts * n_ok / max(len(res), 1), 4),
@@ -198,12 +206,23 @@ def grade(cases, messages, module_path=None, source=None, executor="inprocess",
                   score="%.1f" % score, total="%.1f" % total)
     if load_reply:
         summary = error_text(messages, load_reply) + "\n" + summary
+    # a named error is detected when the submission matches its signature in at least half
+    # the cases where it shows; the student sees its hint (as any mistaken student would)
+    detected = sorted(eid for eid, (n_show, n_match, _) in named.items()
+                      if n_match >= 1 and 2 * n_match >= n_show)
+    for eid in detected:
+        summary += "\n" + say(messages, "named_error", hint=named[eid][2])
     return {"score": round(score, 4), "output": summary, "tests": tests,
-            "execution_time": round(time.time() - t0, 3)}
+            "execution_time": round(time.time() - t0, 3), "named_errors": detected}
 
 
 def gradescope_results(results):
-    """results without the "details" entries (Gradescope's results.json)."""
-    out = {k: v for k, v in results.items() if k != "details"}
+    """results without the "details" entries (Gradescope's results.json); the detected named
+    errors go to extra_data, which Gradescope keeps for the instructor and does not show the
+    student (decision 19)."""
+    out = {k: v for k, v in results.items() if k not in ("details", "named_errors")}
     out["tests"] = [{k: v for k, v in t.items() if k != "details"} for t in results["tests"]]
+    if results.get("named_errors"):
+        out["extra_data"] = dict(out.get("extra_data") or {},
+                                 named_errors=results["named_errors"])
     return out
