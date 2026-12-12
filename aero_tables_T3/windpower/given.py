@@ -19,13 +19,13 @@ package (docs/INTERFACE.md).  GIVEN: do not edit; the graders use this exact fil
                                Re = sqrt(U^2 + (Omega r)^2) c / nu at each section
   load_rotor(path)             a rotor file (blade, polars, air): a dict
 
-Units: tip-speed ratio (-), pitch and angle of attack in deg.  Packages: numpy, scipy.
+Units: tip-speed ratio (-), pitch and angle of attack in deg.  Packages: numpy; scipy for
+polar_at only.
 """
 
 import json
 
 import numpy as np
-from scipy.interpolate import PchipInterpolator
 
 
 def table_value(table, key, lam, pitch_deg):
@@ -59,6 +59,9 @@ def load_sheet(path):
 
 def _tables(polar):
     """[(Re, cl(alpha), cd(alpha)), ...] ascending in Re (only converged, usable tables)."""
+    # scipy only here: the table helpers above need numpy alone (controls C and D install
+    # numpy only)
+    from scipy.interpolate import PchipInterpolator
     tabs = polar.get("tables")
     if tabs is None:
         tabs = [dict(polar, Re=None, converged=True)]

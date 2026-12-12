@@ -95,16 +95,32 @@ def map_outputs(value, names):
                        type=type(value).__name__)
 
 
+def package_refs(value):
+    """The set of package paths named as {"$package": "<path>"} anywhere in value (the
+    builders ship these files with the zip and the practice page)."""
+    if isinstance(value, dict):
+        if set(value) == {"$package"}:
+            return {value["$package"]}
+        return set().union(*[package_refs(v) for v in value.values()]) if value else set()
+    if isinstance(value, list):
+        return set().union(*[package_refs(v) for v in value]) if value else set()
+    return set()
+
+
 def resolve_inputs(inputs, module):
     """Inputs with every {"$package": "<path>"} replaced by that JSON file of the students'
     package (decision 22: large data such as a rotor's polars ship once with the package and
-    the cases name them).  The path is relative to the package folder (the module's own)."""
+    the cases name them), at any depth.  The path is relative to the package folder (the
+    module's own)."""
     base = os.path.dirname(os.path.abspath(getattr(module, "__file__", "") or "."))
 
     def res(v):
+        # at any depth: a turbine dict may name its coefficient table this way
         if isinstance(v, dict) and set(v) == {"$package"}:
             with open(os.path.join(base, v["$package"]), encoding="utf-8") as fh:
                 return json.load(fh)
+        if isinstance(v, dict):
+            return {k: res(x) for k, x in v.items()}
         return v
     return {k: res(v) for k, v in inputs.items()}
 

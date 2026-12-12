@@ -70,7 +70,7 @@
 <div id="results"></div>
 
 <script>
-const FILES = ["courseware/__init__.py", "courseware/compare.py", "courseware/runner.py", "courseware/grader.py", "courseware/practice.py", "courseware/spec.py", "plots.py", "spec.json", "messages.json", "cases/visible.json", "curves.json"];            // files written into Pyodide's file system
+const FILES = ["courseware/__init__.py", "courseware/compare.py", "courseware/runner.py", "courseware/grader.py", "courseware/practice.py", "courseware/spec.py", "plots.py", "spec.json", "messages.json", "cases/visible.json", "curves.json", "windpower/__init__.py", "windpower/given.py", "windpower/data/tables/NREL5MW.json"];            // files written into Pyodide's file system
 const TEXT = {"score_line": "Score on the visible cases: {score} of {total}", "figures_heading": "Figures: your results against the reference", "look_for_label": "Look for:", "follow_up_label": "Follow-up questions (click to open)"};              // page wording from course.yaml (page:)
 function fill(t, v) { return t.replace(/\{(\w+)\}/g, (m, k) => (k in v ? v[k] : m)); }
 const STARTER = "starter.py";   // the starter file (review markers removed)

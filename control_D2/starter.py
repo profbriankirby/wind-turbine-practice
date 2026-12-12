@@ -7,32 +7,18 @@ Write the two functions below: the rotor-speed equation of the IEA 15-MW
 (rotor_acceleration) and its time integration with the classical fourth-order Runge-Kutta
 method (simulate).  The equations are in your homework and in the docstrings.  The
 aerodynamics come as a table of the power coefficient Cp over tip-speed ratio and pitch,
-with a helper cp() that interpolates it -- use the helper, so your numbers match the
-grader's.  You may use numpy.  Keep the function names and arguments exactly as given: the
+with the helper cp() of windpower/given.py that interpolates it -- use the helper, so your
+numbers match the grader's.  This file is a module of your package windpower: keep it in
+your windpower folder.  You may use numpy.  Keep the function names and arguments exactly as given: the
 grader calls them, and passes the turbine as a dict (the hidden Gradescope cases pass
 turbines with other numbers, so do not hard-code any).
 """
 
 import numpy as np
 
+from windpower.given import cp   # the course's table helper (given; do not change it)
 
-def cp(table, lam, pitch_deg):
-    """Power coefficient at tip-speed ratio lam and pitch pitch_deg (deg): bilinear
-    interpolation of table (given -- do not change it).
-
-    table: {"lambda": [...], "pitch_deg": [...], "Cp": [[Cp at each pitch] for each lambda]}.
-    Values outside the table are clipped to its edge."""
-    L = np.asarray(table["lambda"], float)
-    B = np.asarray(table["pitch_deg"], float)
-    C = np.asarray(table["Cp"], float)
-    x = min(max(float(lam), L[0]), L[-1])
-    y = min(max(float(pitch_deg), B[0]), B[-1])
-    i = int(np.clip(np.searchsorted(L, x) - 1, 0, L.size - 2))
-    j = int(np.clip(np.searchsorted(B, y) - 1, 0, B.size - 2))
-    tx = (x - L[i]) / (L[i + 1] - L[i])
-    ty = (y - B[j]) / (B[j + 1] - B[j])
-    return float((1 - tx) * (1 - ty) * C[i, j] + tx * (1 - ty) * C[i + 1, j]
-                 + (1 - tx) * ty * C[i, j + 1] + tx * ty * C[i + 1, j + 1])
+_GIVEN = (np, cp)                  # numpy and cp(), for your use
 
 
 def rotor_acceleration(Omega_rad_s, U_m_s, pitch_deg, turbine):
