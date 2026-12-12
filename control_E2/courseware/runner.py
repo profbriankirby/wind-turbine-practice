@@ -24,12 +24,16 @@ import contextlib
 import importlib.util
 import io
 import json
+import os
 import sys
 import traceback
 import types
 
 import numpy as np
 
+
+
+PACKAGE = "windpower"          # the students' package (docs/INTERFACE.md)
 
 class StudentError(Exception):
     """An error in the student's function, with a code and details for the message."""
@@ -43,8 +47,24 @@ def load_module(path=None, source=None, name="student_submission"):
     if source is not None:
         mod = types.ModuleType(name)
         mod.__file__ = "<%s>" % name
+        if os.path.isdir(PACKAGE):
+            # the practice page ships the course's package beside the page: the student's
+            # module then stands inside it, so its {"$package": ...} inputs resolve there
+            mod.__file__ = os.path.abspath(os.path.join(PACKAGE, name + ".py"))
         exec(compile(source, mod.__file__, "exec"), mod.__dict__)
         return mod
+    folder = os.path.dirname(os.path.abspath(path))
+    if os.path.basename(folder) == PACKAGE:
+        # a module of the students' package (docs/INTERFACE.md): imported as
+        # windpower.<module>, so it can import the package's other modules
+        for key in [k for k in sys.modules if k == PACKAGE or k.startswith(PACKAGE + ".")]:
+            del sys.modules[key]                    # a fresh package for every submission
+        root = os.path.dirname(folder)
+        if root not in sys.path:
+            sys.path.insert(0, root)
+        importlib.invalidate_caches()
+        return importlib.import_module("%s.%s" % (PACKAGE, os.path.splitext(
+            os.path.basename(path))[0]))
     spec = importlib.util.spec_from_file_location(name, path)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
@@ -75,9 +95,24 @@ def map_outputs(value, names):
                        type=type(value).__name__)
 
 
+def resolve_inputs(inputs, module):
+    """Inputs with every {"$package": "<path>"} replaced by that JSON file of the students'
+    package (decision 22: large data such as a rotor's polars ship once with the package and
+    the cases name them).  The path is relative to the package folder (the module's own)."""
+    base = os.path.dirname(os.path.abspath(getattr(module, "__file__", "") or "."))
+
+    def res(v):
+        if isinstance(v, dict) and set(v) == {"$package"}:
+            with open(os.path.join(base, v["$package"]), encoding="utf-8") as fh:
+                return json.load(fh)
+        return v
+    return {k: res(v) for k, v in inputs.items()}
+
+
 def call_function(module, function, inputs, output_names):
     """Call module.function(**inputs) and map its result (module header).  Returns the
     reply dict; never raises for errors in the student's code."""
+    inputs = resolve_inputs(inputs, module)
     buf = io.StringIO()
     try:
         with contextlib.redirect_stdout(buf):
