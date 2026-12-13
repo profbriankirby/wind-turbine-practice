@@ -191,9 +191,14 @@ def grade(cases, messages, module_path=None, source=None, executor="inprocess",
             if reply.get("ok") and all(r["ok"] for r in compare_outputs(
                     reply.get("outputs"), sig["outputs"], case.get("tolerances"))):
                 rec[1] += 1
-        n_ok = sum(r["ok"] for r in res) if reply.get("ok") else 0
+        # a case's points split over its outputs: equally, or by the case's output_weights
+        # (e.g. control G puts half on the mode history); a missing weight counts 1
+        wts = case.get("output_weights") or {}
+        w = [float(wts.get(r.get("name"), 1.0)) for r in res]
+        n_ok = (sum(wi for wi, r in zip(w, res) if r["ok"]) / max(sum(w), 1e-300)
+                if reply.get("ok") else 0.0)
         pts = float(case.get("points", 1))
-        tests.append({"name": case["name"], "score": round(pts * n_ok / max(len(res), 1), 4),
+        tests.append({"name": case["name"], "score": round(pts * n_ok, 4),
                       "max_score": pts, "output": case_feedback(messages, case, reply, res),
                       "visibility": "visible",
                       "details": {"ok": bool(reply.get("ok")), "results": res,
