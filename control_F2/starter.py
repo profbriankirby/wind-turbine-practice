@@ -3,12 +3,15 @@ pitch_control.py -- Control F2: pitch control of the IEA 15-MW.
 
 Your name:
 
-Write the three functions below: the gain-scheduled gains of the IEA 15-MW's
-pitch controller (pitch_gains), the start-up pitch schedule (start_pitch), and the PI pitch
-controller with its rate-limited actuator, sample by sample (pitch_controller).  The rules
-are in your homework and in the docstrings.  You may use numpy.  Keep the function names and
-arguments exactly as given: the grader calls them, and passes the parameters as a dict (the
-hidden Gradescope cases pass other numbers, so do not hard-code any).
+Write the four functions below: the gain-scheduled gains of the IEA 15-MW's
+pitch controller (pitch_gains), the start-up pitch schedule (start_pitch), one sample of the
+PI pitch controller (pitch_step) and one step of its rate-limited actuator
+(pitch_actuator).  pitch_controller, given, runs the last two over a whole history; the
+grader calls it, and the capstone (control H) calls pitch_step.  The rules are in your
+homework and in the docstrings.  This file is a module of your package windpower: keep it
+in your windpower folder.  You may use numpy.  Keep the function names and arguments
+exactly as given: the grader calls them, and passes the parameters as a dict (the hidden
+Gradescope cases pass other numbers, so do not hard-code any).
 """
 
 import numpy as np
@@ -58,22 +61,49 @@ def start_pitch(lambda_, table, pitch_min_deg, pitch_max_deg):
     return out
 
 
-def pitch_controller(Omega_f_rad_s, dt_s, params):
-    """The PI pitch controller and its actuator, one sample per filtered rotor speed
-    Omega_f_rad_s[n] (rad/s), every dt_s seconds.
+def pitch_step(state, Omega_f_rad_s, beta_deg, dt_s, params):
+    """ONE sample of the PI pitch controller (without the actuator): the filtered
+    rotor speed Omega_f_rad_s (rad/s) and the ACTUAL pitch beta_deg (deg) of this sample,
+    every dt_s seconds.  state is None on the first sample, else the dict you returned last
+    time.
 
-    params: as in pitch_gains, plus beta0_deg (the pitch before the first sample).
-    At each sample, with the actual pitch beta (beta0 at the first):
-      e = Omega_f - Omega_ref;  g = GK(beta)  (the schedule at the ACTUAL pitch)
-      I = beta0 before the first sample; then I = clip(I + g Ki0 e dt, pitch_min, pitch_max)
+    params: as in pitch_gains; pitch_min_deg is the lowest demand; Omega_set_rad_s, when the
+    dict has it, is the speed set point (else Omega_ref_rad_s is): in the capstone, control H,
+    the supervisor raises the floor and ramps the set point after a start.  The gains always
+    use Omega_ref_rad_s.
+      e = Omega_f - Omega_set;  g = GK(beta)  (the schedule at the ACTUAL pitch)
+      I starts at the actual pitch (first sample); then I = clip(I + g Ki0 e dt, pitch_min,
+      pitch_max)
       beta_dem = clip(g Kp0 e + I, pitch_min, pitch_max)
-      record beta_dem and beta; then move the pitch toward the demand by at most
-      rate_max_deg_s dt, and clip it to [pitch_min, pitch_max].
 
-    Returns a dict of two lists, one entry per sample: beta_dem_deg, beta_deg (the pitch at
-    the sample, before its move).
+    Returns (outputs, new_state): outputs is a dict with beta_dem_deg; new_state is any dict
+    you need next time (e.g. the integrator I).
     """
-    n = len(Omega_f_rad_s)
-    out = {"beta_dem_deg": [0.0] * n, "beta_deg": [0.0] * n}
-    # replace: the PI with the clamp and the rate-limited actuator
+    # replace: the PI with the clamp
+    return {"beta_dem_deg": 0.0}, {}
+
+
+def pitch_actuator(beta_deg, beta_dem_deg, dt_s, params):
+    """The pitch after one step of the actuator (deg): move from beta_deg toward the
+    demand beta_dem_deg by at most rate_max_deg_s dt_s, then clip to
+    [pitch_min_deg, pitch_max_deg].  (In the capstone the turbine's own actuator does this.)
+    """
+    # replace: the rate limit
+    return 0.0
+
+
+def pitch_controller(Omega_f_rad_s, dt_s, params):
+    """GIVEN (do not change): the PI pitch controller and its actuator over a whole history,
+    one sample per filtered rotor speed Omega_f_rad_s[n] (rad/s): the actual pitch starts at
+    params["beta0_deg"]; at each sample pitch_step gives the demand, then pitch_actuator
+    moves the pitch.  Returns a dict of two lists, one entry per sample: beta_dem_deg,
+    beta_deg (the pitch at the sample, before its move)."""
+    beta = float(params["beta0_deg"])
+    state = None
+    out = {"beta_dem_deg": [], "beta_deg": []}
+    for W in Omega_f_rad_s:
+        o, state = pitch_step(state, float(W), beta, dt_s, params)
+        out["beta_dem_deg"].append(o["beta_dem_deg"])
+        out["beta_deg"].append(beta)
+        beta = pitch_actuator(beta, o["beta_dem_deg"], dt_s, params)
     return out

@@ -4,8 +4,10 @@ supervisor.py -- Control G2: the supervisor of the IEA 15-MW.
 Your name:
 
 Write the two functions below: the feather pitch of the IEA 15-MW from its
-torque-coefficient table (feather_pitch), and its supervisor, the logic that parks, starts,
-runs and stops the turbine, sample by sample (supervisor).  The rules are in your homework
+torque-coefficient table (feather_pitch), and one sample of its supervisor, the logic that
+parks, starts, runs and stops the turbine (supervisor_step).  supervisor, given, runs
+supervisor_step over whole histories; the grader calls it, and the capstone (control H)
+calls supervisor_step.  The rules are in your homework
 and in the docstrings.  This file is a module of your package windpower: keep it in your
 windpower folder.  You may use numpy.  Keep the function names and arguments exactly as
 given: the grader calls them, and passes the parameters as a dict (the hidden Gradescope
@@ -30,10 +32,12 @@ def feather_pitch(table, above_deg):
     return {"feather_deg": 0.0}            # replace
 
 
-def supervisor(U_meas_m_s, Omega_rad_s, beta_deg, dt_s, params):
-    """The supervisor's decisions at each sample k (time t = k dt_s), from the
-    measured wind U_meas_m_s[k] (m/s), rotor speed Omega_rad_s[k] (rad/s) and pitch
-    beta_deg[k] (deg).
+def supervisor_step(state, t_s, U_meas_m_s, Omega_rad_s, beta_deg, dt_s, params):
+    """ONE sample of the supervisor: its decisions at time t_s (s), from the
+    measured wind U_meas_m_s (m/s), rotor speed Omega_rad_s (rad/s) and pitch beta_deg (deg)
+    of this sample, every dt_s seconds.  state is None on the first sample, else the dict
+    you returned last time (the mode, the filtered wind, what the start ramp and a stop
+    need to remember).
 
     params (dict): U_cut_in_m_s, U_cut_out_m_s, U_restart_m_s, wind_filter_s (s),
     feather_deg, start_pitch_deg, start_tol_deg, start_schedule {"lambda", "pitch_deg"},
@@ -66,12 +70,28 @@ def supervisor(U_meas_m_s, Omega_rad_s, beta_deg, dt_s, params):
     speed_ref_rad_s: while running after a start, min(Omega_ref, Omega_0 + Omega_ref
     (t - t_0) / start_ramp_s) with Omega_0 and t_0 from the start; otherwise Omega_ref.
 
-    Returns a dict of lists, one entry per sample: mode, U_f_m_s, brake_on, generator_on,
-    override_on, pitch_target_deg, pitch_rate_deg_s, speed_ref_rad_s.
+    Returns (commands, new_state): commands is a dict with mode, U_f_m_s, brake_on,
+    generator_on, override_on, pitch_target_deg, pitch_rate_deg_s, speed_ref_rad_s (numbers);
+    new_state is any dict you need next time.  The capstone (control H) calls this function
+    once per time step of the turbine simulation.
     """
-    n = len(U_meas_m_s)
-    out = {k: [0] * n for k in ("mode", "brake_on", "generator_on", "override_on")}
-    out.update({k: [0.0] * n for k in ("U_f_m_s", "pitch_target_deg", "pitch_rate_deg_s",
-                                         "speed_ref_rad_s")})
-    # replace: one pass over the samples with the mode as state
+    out = {"mode": 0, "U_f_m_s": 0.0, "brake_on": 0, "generator_on": 0, "override_on": 0,
+           "pitch_target_deg": 0.0, "pitch_rate_deg_s": 0.0, "speed_ref_rad_s": 0.0}
+    # replace: the mode as state, the transitions, the commands
+    return out, {}
+
+
+def supervisor(U_meas_m_s, Omega_rad_s, beta_deg, dt_s, params):
+    """GIVEN (do not change): the supervisor over whole histories, one call of
+    supervisor_step per sample (t = k dt_s).  Returns a dict of lists, one entry per sample:
+    mode, U_f_m_s, brake_on, generator_on, override_on, pitch_target_deg, pitch_rate_deg_s,
+    speed_ref_rad_s."""
+    keys = ("mode", "U_f_m_s", "brake_on", "generator_on", "override_on", "pitch_target_deg",
+            "pitch_rate_deg_s", "speed_ref_rad_s")
+    out = {k: [] for k in keys}
+    state = None
+    for k, (U, W, b) in enumerate(zip(U_meas_m_s, Omega_rad_s, beta_deg)):
+        o, state = supervisor_step(state, k * dt_s, float(U), float(W), float(b), dt_s, params)
+        for key in keys:
+            out[key].append(o[key])
     return out

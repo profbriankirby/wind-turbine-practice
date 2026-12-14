@@ -3,6 +3,7 @@ courseware.runner -- call one function of a student's module and return its outp
 code that runs on the student's side of the isolation boundary (docs/PLAN.md decision 6).
 
 As a child process (Gradescope):  python runner.py  < request.json  > reply.json
+  (python runner.py --serve: the capstone's step-by-step server, serve() below)
   request: {"module": path to the student's .py file, "function": name, "inputs": {...},
             "output_names": [...]}
   reply:   {"ok": true, "outputs": {name: value}, "stdout": text}  or
@@ -147,7 +148,42 @@ def call_function(module, function, inputs, output_names):
                 "traceback": "\n".join(tb[-6:]), "stdout": buf.getvalue()[-2000:]}
 
 
+def serve():
+    """The child process of an isolated capstone run (python runner.py --serve;
+    courseware.simulation.run_isolated): one JSON request per line on stdin -- {"op": "load",
+    "module", "sheet", "table"} first, then {"op": "step", "meas"} per time step -- and one
+    JSON reply per line on stdout.  The student's params and state stay in this process;
+    whatever the student's code prints is discarded."""
+    real = sys.stdout
+    state, params, mod = None, None, None
+    for line in sys.stdin:
+        req = json.loads(line)
+        try:
+            with contextlib.redirect_stdout(io.StringIO()):
+                if req["op"] == "load":
+                    mod = load_module(req["module"])
+                    params = mod.controller_params(req["sheet"], req["table"])
+                    reply = {"ok": True}
+                else:
+                    cmd, state = mod.controller_step(state, req["meas"], params)
+                    mode = cmd.get("mode", -1)
+                    reply = {"ok": True, "cmd": {
+                        "Q_gen_Nm": float(cmd["Q_gen_Nm"]),
+                        "pitch_dem_deg": float(cmd["pitch_dem_deg"]),
+                        "brake_on": bool(cmd.get("brake_on", False)),
+                        "mode": mode if isinstance(mode, (str, int)) else -1}}
+        except Exception as err:
+            reply = {"ok": False, "error": "%s: %s" % (type(err).__name__, err)}
+        real.write(json.dumps(reply) + "\n")
+        real.flush()
+        if not reply["ok"]:
+            return
+
+
 def main():
+    if "--serve" in sys.argv[1:]:
+        serve()
+        return
     req = json.loads(sys.stdin.read())
     real_stdout = sys.stdout
     try:

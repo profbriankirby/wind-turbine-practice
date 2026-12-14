@@ -63,6 +63,12 @@
   <button id="download">Download as tables.py</button>
 </div>
 <textarea id="code" spellcheck="false"></textarea>
+<div class="bar" id="suite-bar" style="display:none">
+  <label><button id="zip-btn" type="button">Choose your windpower zip...</button>
+    <input id="zip" type="file" accept=".zip" style="display:none"></label>
+  <span id="zip-name" class="muted">(compress your windpower folder with your computer's
+    built-in Compress, then choose the .zip)</span>
+</div>
 <div class="bar">
   <button id="run" class="primary" disabled>Run checks</button>
   <span id="status" class="muted">Loading Python...</span>
@@ -70,7 +76,7 @@
 <div id="results"></div>
 
 <script>
-const FILES = ["courseware/__init__.py", "courseware/compare.py", "courseware/runner.py", "courseware/grader.py", "courseware/practice.py", "courseware/spec.py", "courseware/package_files.py", "plots.py", "spec.json", "messages.json", "cases/visible.json", "curves.json", "windpower/__init__.py", "windpower/given.py", "windpower/data/rotors/IEA15MW.json"];            // files written into Pyodide's file system
+const FILES = ["courseware/__init__.py", "courseware/compare.py", "courseware/runner.py", "courseware/grader.py", "courseware/practice.py", "courseware/spec.py", "courseware/package_files.py", "courseware/plant.py", "courseware/simulation.py", "plots.py", "spec.json", "messages.json", "cases/visible.json", "curves.json", "windpower/__init__.py", "windpower/given.py", "windpower/data/rotors/IEA15MW.json"];            // files written into Pyodide's file system
 const TEXT = {"score_line": "Score on the visible cases: {score} of {total}", "figures_heading": "Figures: your results against the reference", "look_for_label": "Look for:", "follow_up_label": "Follow-up questions (click to open)"};              // page wording from course.yaml (page:)
 function fill(t, v) { return t.replace(/\{(\w+)\}/g, (m, k) => (k in v ? v[k] : m)); }
 const STARTER = "starter.py";   // the starter file (review markers removed)
@@ -106,6 +112,24 @@ document.getElementById("download").onclick = () => {
   a.download = "tables.py"; a.click();
 };
 
+let zipBytes = null;
+if (KIND === "suite") {             // the capstone: the student's whole package, zipped
+  code.style.display = "none";
+  document.getElementById("suite-bar").style.display = "";
+  document.getElementById("upload-btn").parentElement.style.display = "none";
+  document.getElementById("load-starter").style.display = "none";
+  document.getElementById("download").onclick = async () => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([await text(STARTER)], {type: "text/x-python"}));
+    a.download = "tables.py"; a.click();
+  };
+  document.getElementById("zip-btn").onclick = () => document.getElementById("zip").click();
+  document.getElementById("zip").onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    zipBytes = new Uint8Array(await f.arrayBuffer());
+    document.getElementById("zip-name").textContent = f.name + " (" + Math.round(f.size / 1024) + " kB)";
+  };
+}
 async function start() {
   try {
     if (!code.value.trim()) { code.value = await text(STARTER); localStorage.setItem(KEY, code.value); }
@@ -127,15 +151,25 @@ function esc(s) { return s.replace(/[&<>]/g, c => ({"&": "&amp;", "<": "&lt;", "
 runBtn.onclick = async () => {
   runBtn.disabled = true;
   try {
-    if (KIND === "code") {
+    if (KIND === "code" || KIND === "suite") {
       setStatus("Loading the packages your code imports...");
       await pyodide.loadPackagesFromImports(code.value);
     }
-    setStatus(KIND === "design" ? "Evaluating your design with the BEM (this takes a few seconds)..." : "Running the checks...");
+    setStatus(KIND === "design" ? "Evaluating your design with the BEM (this takes a few seconds)..."
+              : KIND === "suite" ? "Checking your package and running the turbine with your controller (this takes a minute or two)..."
+              : "Running the checks...");
     await new Promise(r => setTimeout(r, 30));     // let the status line draw first
-    pyodide.globals.set("student_source", code.value);
-    const out = JSON.parse(pyodide.runPython(
-      "from courseware.practice import run_checks\nrun_checks(student_source)"));
+    let out;
+    if (KIND === "suite") {
+      if (!zipBytes) { setStatus("Choose your windpower zip first."); runBtn.disabled = false; return; }
+      pyodide.globals.set("zip_bytes", zipBytes);
+      out = JSON.parse(pyodide.runPython(
+        "from courseware.practice import run_suite\nrun_suite(bytes(zip_bytes.to_py()))"));
+    } else {
+      pyodide.globals.set("student_source", code.value);
+      out = JSON.parse(pyodide.runPython(
+        "from courseware.practice import run_checks\nrun_checks(student_source)"));
+    }
     let html = `<div class="score">${esc(fill(TEXT.score_line, {score: out.score.toFixed(1), total: out.max_score.toFixed(1)}))}</div>`;
     html += `<pre>${esc(out.output)}</pre>`;
     for (const t of out.tests) {

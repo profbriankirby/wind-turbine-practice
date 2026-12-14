@@ -4,15 +4,19 @@ torque_law.py -- Control E1: generator torque law of the NREL 5-MW.
 Your name:
 
 Write the two functions below: the generator torque law of the NREL 5-MW
-(generator_torque, a function of the filtered rotor speed and the pitch) and the sampled
-torque controller that filters the measured speed, applies the law and limits the torque's
-rate of change (torque_controller).  The rules are in your homework and in the docstrings.
+(generator_torque, a function of the filtered rotor speed and the pitch) and one sample of
+the torque controller that filters the measured speed, applies the law and limits the
+torque's rate of change (torque_step).  torque_controller, given, runs torque_step over a
+whole history; the grader calls it, and the capstone (control H) calls torque_step.  The rules are in your homework and in the docstrings.
+This file is a module of your package windpower: keep it in your windpower folder.
 You may use numpy.  Keep the function names and arguments exactly as given: the grader calls
 them, and passes the law's parameters as a dict (the hidden Gradescope cases pass other
 numbers, so do not hard-code any).
 """
 
 import numpy as np
+
+_GIVEN = (np,)                    # numpy, for your use
 
 
 def generator_torque(Omega_f_rad_s, pitch_deg, params):
@@ -51,19 +55,34 @@ def generator_torque(Omega_f_rad_s, pitch_deg, params):
     return out
 
 
-def torque_controller(Omega_meas_rad_s, pitch_deg, dt_s, params):
-    """The sampled torque controller: one sample per measured rotor speed
-    Omega_meas_rad_s[i] (rad/s) and pitch pitch_deg[i] (deg), every dt_s seconds.
+def torque_step(state, Omega_meas_rad_s, pitch_deg, dt_s, params):
+    """ONE sample of the torque controller: the measured rotor speed
+    Omega_meas_rad_s (rad/s) and the pitch pitch_deg (deg) of this sample, every dt_s
+    seconds.  state is None on the first sample, else the dict you returned last time.
 
       first sample:  Omega_f = Omega_meas;  Q = generator_torque at Omega_f
       later samples: Omega_f = (1 - a) Omega_meas + a Omega_f_previous,  a = exp(-omega_c dt)
                      Q_cmd = generator_torque at Omega_f and the pitch
                      Q = Q_previous + (Q_cmd - Q_previous) limited to +/- rate_max_Nm_s dt
 
-    Returns a dict of three lists, one entry per sample:
-      Omega_f_rad_s, Q_gen_Nm, region (the region of the law at the filtered speed).
+    Returns (outputs, new_state): outputs is a dict with Omega_f_rad_s, Q_gen_Nm, region (of
+    the law at the filtered speed); new_state is any dict you need next time (e.g. the
+    filtered speed and the torque).  The capstone (control H) calls this function once per
+    time step of the turbine simulation.
     """
-    n = len(Omega_meas_rad_s)
-    out = {"Omega_f_rad_s": np.zeros(n).tolist(), "Q_gen_Nm": [0.0] * n, "region": [0.0] * n}
-    # replace: filter, law, rate limit, sample by sample
+    out = {"Omega_f_rad_s": 0.0, "Q_gen_Nm": 0.0, "region": 0.0}
+    # replace: filter, law, rate limit
+    return out, {}
+
+
+def torque_controller(Omega_meas_rad_s, pitch_deg, dt_s, params):
+    """GIVEN (do not change): the torque controller over a whole history, one call of
+    torque_step per sample.  Returns a dict of three lists, one entry per sample:
+    Omega_f_rad_s, Q_gen_Nm, region."""
+    out = {"Omega_f_rad_s": [], "Q_gen_Nm": [], "region": []}
+    state = None
+    for Wm, b in zip(Omega_meas_rad_s, pitch_deg):
+        o, state = torque_step(state, float(Wm), float(b), dt_s, params)
+        for k in out:
+            out[k].append(o[k])
     return out

@@ -175,13 +175,42 @@ def grade(cases, messages, module_path=None, source=None, executor="inprocess",
     tests = []
     named = {}                    # named error id -> [cases where it shows, matched, hint]
     for case in cases:
+        sim = case.get("kind") == "simulation"      # the capstone (courseware.simulation)
+        if sim:
+            from courseware import simulation
+            from courseware.runner import resolve_inputs
+            where = mod if executor == "inprocess" else type(
+                "M", (), {"__file__": os.path.abspath(module_path)})
+            sim_in = resolve_inputs(case["inputs"], where)
         if load_reply:
             reply = load_reply
+        elif sim and executor == "inprocess":
+            reply = simulation.run_inprocess(mod, sim_in, keep_history=not case.get("hidden"))
+        elif sim:
+            reply = simulation.run_isolated(module_path, sim_in, timeout_s, runas, runner)
         elif executor == "inprocess":
             reply = call_function(mod, case["function"], case["inputs"],
                                   case["output_names"])
         else:
             reply = run_case_subprocess(module_path, case, timeout_s, runas, runner=runner)
+        if sim:
+            frac, lines = simulation.score(case, reply, sim_in["sheet"])
+            for eid, sig in (case.get("named_errors") or {}).items():
+                rec = named.setdefault(eid, [0, 0, sig.get("hint", "")])
+                rec[0] += 1
+                if reply.get("ok") and all(r["ok"] for r in compare_outputs(
+                        reply.get("outputs"), sig["outputs"], case.get("tolerances"))):
+                    rec[1] += 1
+            pts = float(case.get("points", 1))
+            text = "\n".join(lines) if reply.get("ok") else error_text(messages, reply)
+            tests.append({"name": case["name"], "score": round(pts * frac, 4), "max_score": pts,
+                          "output": text, "visibility": "visible",
+                          "details": {"ok": bool(reply.get("ok")), "results": [],
+                                      "outputs": None if case.get("hidden")
+                                      else reply.get("outputs"),
+                                      "history": reply.get("history"),
+                                      "hidden": bool(case.get("hidden"))}})
+            continue
         res = compare_outputs(reply.get("outputs") if reply.get("ok") else None,
                               case["outputs"], case.get("tolerances"))
         # named errors (decision 19): does the submission reproduce an error's signature?

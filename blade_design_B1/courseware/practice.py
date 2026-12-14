@@ -103,3 +103,107 @@ def _run_design(source, folder):
                     for t in res["tests"]]
     out["figures"] = figs
     return json.dumps(out)
+
+
+# ---------------------------------------------------------------------------
+# The "your suite" page (control H): the student's whole windpower package, as a zip
+# ---------------------------------------------------------------------------
+SUITE_ORDER = ("tables", "operating_point", "rotor_dynamics", "torque_law", "pitch_control",
+               "supervisor")
+
+
+def run_suite(data, folder=".", work_root=None):
+    """The capstone's practice run on the student's zipped package (module header; docs:
+    the control_H row of docs/PLAN.md).  The page also writes windpower/ (the course's
+    given.py and data), reference/<module>.py (the course's versions), cases/uses/<module>.json
+    (each module's visible cases).  Returns the same JSON as run_checks."""
+    import shutil
+    import tempfile
+    import matplotlib
+    matplotlib.use("Agg")
+    from courseware import package_files as pf
+    from courseware.runner import load_module
+    root = work_root or tempfile.mkdtemp(prefix="suite_")
+    up, work = os.path.join(root, "upload"), os.path.join(root, "work")
+    for d in (up, work):
+        shutil.rmtree(d, ignore_errors=True)
+        os.makedirs(d)
+    messages = json.load(open(os.path.join(folder, "messages.json"), encoding="utf-8"))
+    curves = json.load(open(os.path.join(folder, "curves.json")))
+    cases = json.load(open(os.path.join(folder, "cases", "visible.json")))
+    max_score = sum(float(c.get("points", 1)) for c in cases)
+    z = pf.unpack_zip(data, up)
+    if not z["ok"]:
+        return json.dumps({"score": 0.0, "max_score": max_score, "output": z["error"],
+                           "tests": [], "figures": []})
+    uses = curves.get("uses_versions", {})
+    found = pf.package_modules(up, [m + ".py" for m in SUITE_ORDER] + ["controller.py"])
+    pkg = os.path.join(work, "windpower")
+    shutil.copytree(os.path.join(folder, "windpower"), pkg)
+    lines = ["Your package (%d file(s) unpacked):" % len(z["files"])]
+    lines += ["  note: " + n for n in found["notes"]]
+    checked = set(curves.get("uses_check", ("torque_law", "pitch_control", "supervisor")))
+    for mod in SUITE_ORDER:
+        path = found["modules"].get(mod + ".py")
+        ref = os.path.join(folder, "reference", mod + ".py")
+        if path is None:
+            line = "  %s.py: not found" % mod
+            if mod in checked:
+                shutil.copy(ref, os.path.join(pkg, mod + ".py"))
+                line += " -- the course's version is used (on Gradescope: a deduction)"
+            lines.append(line)
+            continue
+        shutil.copy(path, os.path.join(pkg, mod + ".py"))
+        vpath = os.path.join(folder, "cases", "uses", mod + ".json")
+        if not os.path.exists(vpath):
+            lines.append("  %s.py: found" % mod)
+            continue
+        rr = grade(json.load(open(vpath)), messages, module_path=os.path.join(pkg, mod + ".py"))
+        full = sum(t["max_score"] for t in rr["tests"])
+        line = "  %s.py (%s): %.1f of %.1f on its visible cases" % (mod, uses.get(mod, ""),
+                                                                    rr["score"], full)
+        if mod in checked and rr["score"] < full - 1e-9:
+            shutil.copy(ref, os.path.join(pkg, mod + ".py"))
+            line += " -- not all pass: the course's version is used (on Gradescope: a deduction)"
+        lines.append(line)
+    # the feed-forward: the student's tables.py on the coarse grid, then the ideal schedule
+    ff = dict(curves)
+    if "tables.py" in found["modules"]:
+        try:
+            tmod = load_module(os.path.join(pkg, "tables.py"))
+            rotor = json.load(open(os.path.join(pkg, curves["rotor_file"])))
+            ct = curves["course_table"]
+            st = tmod.performance_tables(rotor, ct["lambda"], ct["pitch_deg"],
+                                         curves["U_ref_m_s"])
+            mine = {"lambda": ct["lambda"], "pitch_deg": ct["pitch_deg"],
+                    "Cp": [[float(v) for v in row] for row in st["Cp"]]}
+            shutil.copy(os.path.join(folder, "reference", "operating_point.py"),
+                        os.path.join(pkg, "_ref_operating_point.py"))
+            op = load_module(os.path.join(pkg, "_ref_operating_point.py"))
+            turb = dict(curves["c_turbine"], cp_table=mine)
+            P = op.operating_points(curves["power_course"]["U_m_s"], turb)["P_elec_W"]
+            ff["student_tables"] = mine
+            ff["power_student"] = {"U_m_s": curves["power_course"]["U_m_s"],
+                                   "P_elec_W": [float(x) for x in P]}
+            lines.append("  your tables.py fed the ideal operating schedule (figure below)")
+        except Exception as err:                   # the student's tables.py failed
+            lines.append("  your tables.py could not make the table: %s: %s"
+                         % (type(err).__name__, err))
+    if "controller.py" not in found["modules"]:
+        lines.append("No controller.py in your package: the capstone cannot run.")
+        return json.dumps({"score": 0.0, "max_score": max_score, "output": "\n".join(lines),
+                           "tests": [], "figures": []})
+    shutil.copy(found["modules"]["controller.py"], os.path.join(pkg, "controller.py"))
+    res = grade(cases, messages, module_path=os.path.join(pkg, "controller.py"))
+    figs = []
+    try:
+        import plots
+        figs = _figures(plots.plots(cases, res, ff), folder)
+    except Exception as err:
+        figs.append({"id": "", "case": "", "title": "figures could not be drawn: %s" % err,
+                     "shows": "", "look_for": "", "follow_up": [], "png_base64": ""})
+    out = {"score": res["score"], "max_score": max_score,
+           "output": "\n".join(lines) + "\n\n" + res["output"],
+           "tests": [{k: t[k] for k in ("name", "score", "max_score", "output")}
+                     for t in res["tests"]], "figures": figs}
+    return json.dumps(out)

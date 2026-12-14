@@ -1,0 +1,257 @@
+{
+ "sheet": {
+  "turbine": "NREL5MW",
+  "name": "NREL 5-MW",
+  "version": "2026-12-12",
+  "generated_by": "SCRIPTS/turbine_courseware/scripts/make_turbine_sheets.py",
+  "sources_sha256": {
+   "turbine_dynamics config": "c9a7e03dc2f0b0dcc8b63893935ad4b7de8b5ee78c16bd17bad2903dfd98328d",
+   "control aerodynamics table": "da7725a676f9a9d7f9c09503e8fc32c1ccea59ec626876cde774e40498e3a186",
+   "ROSCO DISCON.IN": "5930369e0d8a35d5f2d1f26356a14243c9b5b9c40495255ca2580bb2d712cb17"
+  }
+ },
+ "units": {
+  "system": "SI",
+  "rotor_speed": "rad/s on the low-speed shaft",
+  "pitch": "deg, positive toward feather",
+  "torque_sign": "torques on the rotor are summed: Q_aero > 0 drives the rotor, Q_gen < 0 brakes it",
+  "power": "W; rated power is ELECTRICAL unless named mechanical"
+ },
+ "rotor": {
+  "B": 3,
+  "R_m": 63.0,
+  "r_hub_m": 1.5,
+  "blade": {
+   "r_m": [
+    1.5,
+    2.8667,
+    5.6,
+    8.3333,
+    11.75,
+    15.85,
+    19.95,
+    24.05,
+    28.15,
+    32.25,
+    36.35,
+    40.45,
+    44.55,
+    48.65,
+    52.75,
+    56.1667,
+    58.9,
+    61.6333,
+    62.9999
+   ],
+   "dr_m": [
+    0.68335,
+    2.05,
+    2.7333,
+    3.075,
+    3.75835,
+    4.1,
+    4.1,
+    4.1,
+    4.1,
+    4.1,
+    4.1,
+    4.1,
+    4.1,
+    4.1,
+    3.75835,
+    3.075,
+    2.7333,
+    2.04995,
+    0.6833
+   ],
+   "chord_m": [
+    3.542,
+    3.542,
+    3.854,
+    4.167,
+    4.557,
+    4.652,
+    4.458,
+    4.249,
+    4.007,
+    3.748,
+    3.502,
+    3.256,
+    3.01,
+    2.764,
+    2.518,
+    2.313,
+    2.086,
+    1.419,
+    1.419
+   ],
+   "twist_deg": [
+    13.308,
+    13.308,
+    13.308,
+    13.308,
+    13.308,
+    11.48,
+    10.162,
+    9.011,
+    7.795,
+    6.544,
+    5.361,
+    4.188,
+    3.125,
+    2.319,
+    1.526,
+    0.863,
+    0.37,
+    0.106,
+    0.106
+   ],
+   "airfoil": [
+    "Cylinder1",
+    "Cylinder1",
+    "Cylinder1",
+    "Cylinder2",
+    "DU40_A17",
+    "DU35_A17",
+    "DU35_A17",
+    "DU30_A17",
+    "DU25_A17",
+    "DU25_A17",
+    "DU21_A17",
+    "DU21_A17",
+    "NACA64_A17",
+    "NACA64_A17",
+    "NACA64_A17",
+    "NACA64_A17",
+    "NACA64_A17",
+    "NACA64_A17",
+    "NACA64_A17"
+   ]
+  },
+  "polars": {
+   "names": [
+    "Cylinder1",
+    "Cylinder2",
+    "DU21_A17",
+    "DU25_A17",
+    "DU30_A17",
+    "DU35_A17",
+    "DU40_A17",
+    "NACA64_A17"
+   ],
+   "label": "published blade, published polars"
+  },
+  "bem_options": {
+   "tip_loss": "prandtl",
+   "hub_loss": "none",
+   "high_induction": "buhl",
+   "swirl": "on"
+  }
+ },
+ "air": {
+  "rho_kg_m3": 1.225,
+  "nu_m2_s": 1.464e-05
+ },
+ "operation": {
+  "rated_power_W": 4999999.84,
+  "generator_efficiency": 0.944,
+  "rated_mech_power_W": 5296610.0,
+  "rotor_speed_min_rad_s": 0.7225663103,
+  "rotor_speed_ref_rad_s": 1.267109278,
+  "cut_in_m_s": 3.0,
+  "cut_out_m_s": 25.0,
+  "pitch_min_deg": 0.0,
+  "pitch_max_deg": 90.0,
+  "feather_deg": 79.61427769
+ },
+ "drivetrain": {
+  "J_kg_m2": 43526824.99,
+  "J_source": "structure",
+  "gear_ratio": 97.0,
+  "brake_torque_Nm": 2727271.4,
+  "brake_deploy_s": 0.6,
+  "hub_height_m": 90.0
+ },
+ "torque_law": {
+  "Omega_cutin_rad_s": 0.7233220619,
+  "Omega_rgn2_rad_s": 0.9403186598,
+  "Omega_rated_rad_s": 1.254438144,
+  "k_Nms2": 2128615.373,
+  "slip": 0.1,
+  "P_mech_W": 5296610.0,
+  "Q_max_Nm": 4598082.27,
+  "rate_max_Nm_s": 1455000.0,
+  "pitch_rgn3_deg": 0.9999998556,
+  "filter_corner_rad_s": 1.570796
+ },
+ "pitch_control": {
+  "wn_rad_s": 0.6,
+  "zeta": 0.7,
+  "rate_max_deg_s": 8.0,
+  "schedule_range_deg": [
+   1.950772792,
+   23.22015343
+  ],
+  "published_gains": {
+   "Kp0_deg_s": 104.6335852,
+   "Ki0_deg": 44.84297144,
+   "theta_K_deg": 6.302335211
+  }
+ },
+ "supervisor": {
+  "U_cut_in_m_s": 3.0,
+  "U_cut_out_m_s": 25.0,
+  "U_restart_m_s": 20.0,
+  "wind_filter_s": 20.0,
+  "emergency_rate_deg_s": 8.0,
+  "start_ramp_s": 40.0,
+  "start_tol_deg": 0.5,
+  "brake_speed_fraction": 0.1,
+  "overspeed_trip": 1.200000651,
+  "shutdown_rate_deg_s": 1.249047993
+ },
+ "reference": {
+  "note": "values the students compute; kept as the reference answers",
+  "lambda_star": {
+   "value": 7.75,
+   "computed_in": "performance tables / control C"
+  },
+  "cp_star": {
+   "value": 0.4879410228855645,
+   "computed_in": "performance tables / control C"
+  },
+  "k_optimal_Nms2": {
+   "value": 2001801.165,
+   "computed_in": "control D",
+   "vs_torque_law_k_percent": 6.34
+  },
+  "dPdbeta0_W_rad": {
+   "value": -21841909.14,
+   "computed_in": "control F (from the Cp table along the rated-power line)"
+  },
+  "theta_K_deg": {
+   "value": 4.922209969,
+   "computed_in": "control F"
+  },
+  "Kp0_deg_s": {
+   "value": 121.5296879,
+   "computed_in": "control F"
+  },
+  "Ki0_deg": {
+   "value": 52.08415196,
+   "computed_in": "control F"
+  },
+  "start_pitch_standstill_deg": {
+   "value": 63.40517663,
+   "computed_in": "control F"
+  }
+ },
+ "sources": {
+  "rotor": "turbine_aerodynamics: blade and polars as the course's control tables use them (taero.rotor, the configuration's BLADE_DATA and POLARS)",
+  "operation": "turbine_dynamics: torque law (rated power, efficiency, set point), the aerodynamics table (minimum speed), the supervisor (cut-in, cut-out, feather); ROSCO / DISCON.F90 / ServoDyn underneath",
+  "drivetrain": "turbine_dynamics step 10a (inertia from the structure) and 10b (brake: ServoDyn for the 5-MW, ILLUSTRATIVE for the 15-MW)",
+  "torque_law": "turbine_dynamics step 10c (DISCON.F90 for the 5-MW; ServoDyn simple VS + ROSCO + Jonkman's rules for the 15-MW)",
+  "pitch_control": "turbine_dynamics step 10d (Jonkman et al. 2009 for the 5-MW; w_n and zeta ILLUSTRATIVE for the 15-MW)",
+  "supervisor": "turbine_dynamics step 10e (ROSCO shutdown settings; start ramp and 15-MW cut-in ILLUSTRATIVE)"
+ }
+}
