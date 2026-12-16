@@ -4,10 +4,10 @@ and tower functions against the reference, for the visible cases.  Each figure c
 of its entry in page.md (rna, moments, yawring, yawdrive, shell, walls, frequency, column); the
 build checks the ids.
 
-  1. rna        rotor, nacelle and RNA masses and the center's position (relative bars)
+  1. rna        rotor, nacelle and RNA masses (kg) and the centers of mass (m)
   2. moments    the fore-aft and side-side tower-top moments per wind bin
-  3. yawring    equivalent load, life, required revolutions and life ratio (relative bars)
-  4. yawdrive   the yaw inertia, friction and drive torque (relative bars)
+  3. yawring    rating and equivalent load (N), L10 and the required revolutions
+  4. yawdrive   yaw inertia (kg m^2), aero yaw moment, friction and drive torque (N m)
   5. shell      the buckling reduction chi and the imperfection factor alpha along the height
   6. walls      the wall thickness for each criterion and the governing one along the height
   7. frequency  the first frequency against the 1P and 3P bands and the soft-stiff window
@@ -36,10 +36,75 @@ def _bars(ax, labels, ref, mine, ylabel):
     ax.legend(fontsize=8)
 
 
-def _rel(ref, mine, keys):
-    r = np.array([ref[k][0] for k in keys], float)
-    m = None if mine is None else np.array([mine[k][0] for k in keys], float) / r
-    return np.ones_like(r), m
+# --- real values, not ratios: one panel per group of quantities in one unit ---
+_PREFIXED = ("N", "N m", "J", "Pa", "rev", "W")     # units that take k, M, G
+_PREFIX = ((1e9, "G"), (1e6, "M"), (1e3, "k"))
+
+
+def _scaled(vals, unit):
+    """Factor and label so the largest |value| reads below 1000 (SI prefix where usual)."""
+    big = max([abs(v) for v in vals if v is not None and np.isfinite(v)] + [0.0])
+    if unit in _PREFIXED:
+        for f, p in _PREFIX:
+            if big >= f:
+                return f, p + unit
+        return 1.0, unit
+    if unit == "kg" and big >= 1e3:
+        return 1e3, "t"                              # tonnes
+    if unit and big >= 1e4:                          # a power of ten, e.g. 10^6 kg m^2
+        n = 3 * int(np.floor(np.log10(big) / 3))
+        return 10.0**n, "10^%d %s" % (n, unit)
+    return 1.0, unit
+
+
+def _panel(ax, ptitle, unit, items):
+    """One panel of real values (not ratios to the reference).  Item: (label, reference
+    value, your value or None), or (label, value, None, "limit") for an allowable or a
+    requirement drawn as a dashed line.  Reference: gray bars with the number written on
+    them; yours: red circles."""
+    bars = [it for it in items if len(it) < 4]
+    lims = [it for it in items if len(it) == 4]
+    f, ul = _scaled([it[1] for it in items] + [it[2] for it in bars if it[2] is not None], unit)
+    x = np.arange(len(bars))
+    rv = np.array([it[1] for it in bars], float) / f
+    ax.bar(x, rv, 0.6, color="0.75", label="reference")
+    for k, v in enumerate(rv):                      # the number inside the bar's end
+        ax.annotate("%.3g" % v, (k, v), xytext=(0, -3 if v >= 0 else 3),
+                    textcoords="offset points", ha="center",
+                    va="top" if v >= 0 else "bottom", fontsize=8)
+    mk = [(k, it[2] / f) for k, it in enumerate(bars) if it[2] is not None]
+    if mk:
+        ax.plot([k for k, _ in mk], [v for _, v in mk], "o", color="C3", mfc="none", ms=9,
+                label="yours")
+    for lab, v, _, _ in lims:                       # label inside the axes, right end
+        ax.axhline(v / f, color="k", ls="--", lw=0.9)
+        ax.text(0.98, v / f, "%s %.3g" % (lab, v / f), ha="right", va="bottom", fontsize=8,
+                transform=ax.get_yaxis_transform())
+    ax.set_xlim(-0.75, len(bars) - 0.25)
+    ax.set_xticks(x)
+    ax.set_xticklabels([it[0] for it in bars], fontsize=8)
+    ax.set_ylabel(ul if ul else "(-)")
+    ax.set_title(ptitle, fontsize=9)
+    ax.axhline(0, color="k", lw=0.6)
+    ax.grid(alpha=0.3, axis="y")
+    ax.margins(y=0.18)
+    ax.legend(fontsize=7, loc="best")
+
+
+def _values(title, groups, figsize=None):
+    """Figure of real values: one _panel per group (panel title, unit, items)."""
+    fig, axs = plt.subplots(1, len(groups), figsize=figsize or (3.3 * len(groups) + 0.8, 3.5),
+                            squeeze=False)
+    for ax, (ptitle, unit, items) in zip(axs[0], groups):
+        _panel(ax, ptitle, unit, items)
+    fig.suptitle(title, fontsize=10)
+    fig.tight_layout()
+    return fig
+
+
+def _v(d, key):
+    """First value of an output (None when you have no result)."""
+    return None if d is None else float(d[key][0])
 
 
 def plots(cases, res, curves):
@@ -49,12 +114,16 @@ def plots(cases, res, curves):
         mine = _student(res, i)
         inp, ref, f = c["inputs"], c["outputs"], c["function"]
         if f == "rna_mass":
-            fig, ax = plt.subplots(figsize=(7, 3.4))
-            r1, m1 = _rel(ref, mine, ["m_rotor_kg", "m_RNA_kg", "x_cm_m"])
-            _bars(ax, ["rotor mass", "RNA mass", "center x"], r1, m1, "yours / reference")
-            ax.set_ylim(-1.6, 1.6)
-            ax.set_title("RNA %.4g kg, center %.2f m from the tower axis (reference)"
-                         % (ref["m_RNA_kg"][0], ref["x_cm_m"][0]), fontsize=10)
+            fig = _values("Rotor-nacelle assembly: what the tower top carries",
+                          [("Masses", "kg",
+                            [("rotor", _v(ref, "m_rotor_kg"), _v(mine, "m_rotor_kg")),
+                             ("nacelle (given)", inp["m_nac_kg"], None),
+                             ("RNA", _v(ref, "m_RNA_kg"), _v(mine, "m_RNA_kg"))]),
+                           ("Center of mass, downwind of the tower axis", "m",
+                            [("rotor (given)", inp["x_rot_m"], None),
+                             ("nacelle (given)", inp["x_nac_m"], None),
+                             ("RNA", _v(ref, "x_cm_m"), _v(mine, "x_cm_m"))])],
+                          figsize=(9.5, 3.5))
             out.append(("rna", c["name"], fig))
         elif f == "tower_top_moments":
             U = inp["U_m_s"]
@@ -70,19 +139,26 @@ def plots(cases, res, curves):
             ax.legend(fontsize=8)
             out.append(("moments", c["name"], fig))
         elif f == "yaw_ring_life":
-            fig, ax = plt.subplots(figsize=(8, 3.4))
-            r1, m1 = _rel(ref, mine, ["P_a_N", "L10_Mrev", "revs_req", "life_ratio"])
-            _bars(ax, ["P_a", "L10", "required revs", "life ratio"], r1, m1, "yours / reference")
-            ax.set_ylim(0, 1.6)
-            ax.set_title("%s yaw ring: life ratio %.3g (reference)" % (inp["kind"], ref["life_ratio"][0]),
-                         fontsize=10)
+            fig = _values("%s yaw ring: equivalent load, and life against the requirement"
+                          % inp["kind"],
+                          [("Rating C_a and equivalent load P_a", "N",
+                            [("C_a (given)", inp["C_a_N"], None),
+                             ("P_a", _v(ref, "P_a_N"), _v(mine, "P_a_N"))]),
+                           ("Life L10 and the revolutions required", "rev",
+                            [("L10", 1e6 * _v(ref, "L10_Mrev"),
+                              None if mine is None else 1e6 * _v(mine, "L10_Mrev")),
+                             ("required", _v(ref, "revs_req"), _v(mine, "revs_req"))])],
+                          figsize=(8.5, 3.5))
             out.append(("yawring", c["name"], fig))
         elif f == "yaw_drive_torque":
-            fig, ax = plt.subplots(figsize=(7, 3.4))
-            r1, m1 = _rel(ref, mine, ["J_yaw_kg_m2", "T_f_Nm", "T_yaw_Nm"])
-            _bars(ax, ["yaw inertia", "friction", "drive torque"], r1, m1, "yours / reference")
-            ax.set_ylim(0, 1.6)
-            ax.set_title("Yaw drive %.3g N m (reference)" % ref["T_yaw_Nm"][0], fontsize=10)
+            fig = _values("Yaw drive: inertia to accelerate, friction to overcome",
+                          [("Inertia about the tower axis", "kg m^2",
+                            [("J_yaw", _v(ref, "J_yaw_kg_m2"), _v(mine, "J_yaw_kg_m2"))]),
+                           ("Torque about the tower axis", "N m",
+                            [("aero yaw moment (given)", inp["M_yaw_design_Nm"], None),
+                             ("friction T_f", _v(ref, "T_f_Nm"), _v(mine, "T_f_Nm")),
+                             ("drive T_yaw", _v(ref, "T_yaw_Nm"), _v(mine, "T_yaw_Nm"))])],
+                          figsize=(9.5, 3.5))
             out.append(("yawdrive", c["name"], fig))
         elif f == "shell_buckling":
             n = np.arange(len(inp["D_m"]))
@@ -126,10 +202,12 @@ def plots(cases, res, curves):
             ax.legend(fontsize=8, loc="upper right")
             out.append(("frequency", c["name"], fig))
         elif f == "euler_buckling":
-            fig, ax = plt.subplots(figsize=(6, 3.4))
-            r1, m1 = _rel(ref, mine, ["P_cr_N", "utilization"])
-            _bars(ax, ["Euler load", "utilization"], r1, m1, "yours / reference")
-            ax.set_ylim(0, 1.6)
-            ax.set_title("Column utilization %.3f (reference)" % ref["utilization"][0], fontsize=10)
+            P = lambda d: None if d is None else d["utilization"][0] * d["P_cr_N"][0]  # noqa: E731
+            fig = _values("Tower as a column: axial load against the Euler load (utilization "
+                          "%.3f)" % ref["utilization"][0],
+                          [("Axial force", "N",
+                            [("axial load", P(ref), P(mine)),
+                             ("Euler load P_cr", _v(ref, "P_cr_N"), _v(mine, "P_cr_N"))])],
+                          figsize=(5.5, 3.5))
             out.append(("column", c["name"], fig))
     return out
