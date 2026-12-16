@@ -1,1 +1,1 @@
-{"turbine_name": "small SG604x turbine", "small": true, "t_max_mm": 5.8731469077717575, "delta_m": 0.8615643702961323, "k": 1.9996951909795107, "clearance_m": 0.38916962163254143, "J": 0.2691202915395617, "ring_kind": "ball", "life_ratio": 47.27175885127053, "T_act": 1.9051347877033142}
+{"turbine_name": "small SG604x turbine", "small": true, "t_max_mm": 2.636308374606145, "delta_m": 0.18716998055774373, "k": 1.9998628442370823, "clearance_m": 0.42985174067446313, "J": 0.4787978409351725, "ring_kind": "ball", "life_ratio": 47.27175885127053, "T_act": 1.9051347877033142}
