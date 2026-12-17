@@ -115,12 +115,16 @@ def text_to_latex(text):
     return "".join(out)
 
 
-def outcomes_latex(spec):
+def outcomes_latex(spec, heading="section"):
     """The learning outcomes as a LaTeX block for the problem text: a heading and one item
     per level, its outcomes as short sentences; lines wrapped at 90 columns (the course's
-    source width; a line break inside $...$ does not change the output)."""
-    lines = [r"\par\smallskip\noindent\textbf{Learning outcomes.}",
-             r"\begin{itemize}"]
+    source width; a line break inside $...$ does not change the output).  heading:
+    "section" (\\section{Learning Outcomes}, the default: the problem reads Background,
+    Assignment, Learning Outcomes) or "paragraph" (a bold run-in heading); an assignment
+    may set outcomes_heading in the latex block of its yaml."""
+    head = {"paragraph": r"\par\smallskip\noindent\textbf{Learning outcomes.}",
+            "section": r"\section{Learning Outcomes}"}[heading]
+    lines = [head, r"\begin{itemize}"]
     for lv in LEVELS:
         items = []
         for t in spec["outcomes"][lv]:
