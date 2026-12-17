@@ -16,6 +16,8 @@ Inputs: the visible cases, the grading results, curves.json.
 Packages: numpy, matplotlib.
 """
 
+import textwrap
+
 import numpy as np
 import matplotlib.pyplot as plt
 
@@ -59,36 +61,44 @@ def _scaled(vals, unit):
 
 def _panel(ax, ptitle, unit, items):
     """One panel of real values (not ratios to the reference).  Item: (label, reference
-    value, your value or None), or (label, value, None, "limit") for an allowable or a
+    value, your value or None) for a quantity your function computes; (label, value, None,
+    "given") for a given or published value shown for comparison (your code does not compute
+    it, so it has no red circle); (label, value, None, "limit") for an allowable or a
     requirement drawn as a dashed line.  Reference: gray bars with the number written on
-    them; yours: red circles."""
-    bars = [it for it in items if len(it) < 4]
-    lims = [it for it in items if len(it) == 4]
+    them; given: white hatched bars; yours: red circles."""
+    bars = [it for it in items if len(it) < 4 or it[3] == "given"]
+    lims = [it for it in items if len(it) == 4 and it[3] == "limit"]
     f, ul = _scaled([it[1] for it in items] + [it[2] for it in bars if it[2] is not None], unit)
     x = np.arange(len(bars))
     rv = np.array([it[1] for it in bars], float) / f
-    ax.bar(x, rv, 0.6, color="0.75", label="reference")
+    given = np.array([len(it) == 4 for it in bars])
+    if (~given).any():
+        ax.bar(x[~given], rv[~given], 0.6, color="0.75", label="reference answer")
+    if given.any():
+        ax.bar(x[given], rv[given], 0.6, color="white", edgecolor="0.55", hatch="///",
+               label="given (not computed by you)")
     for k, v in enumerate(rv):                      # the number inside the bar's end
         ax.annotate("%.3g" % v, (k, v), xytext=(0, -3 if v >= 0 else 3),
                     textcoords="offset points", ha="center",
-                    va="top" if v >= 0 else "bottom", fontsize=8)
+                    va="top" if v >= 0 else "bottom", fontsize=8,
+                    bbox=dict(boxstyle="round,pad=0.1", fc="white", ec="none", alpha=0.7)
+                    if given[k] else None)
     mk = [(k, it[2] / f) for k, it in enumerate(bars) if it[2] is not None]
     if mk:
         ax.plot([k for k, _ in mk], [v for _, v in mk], "o", color="C3", mfc="none", ms=9,
                 label="yours")
-    for lab, v, _, _ in lims:                       # label inside the axes, right end
-        ax.axhline(v / f, color="k", ls="--", lw=0.9)
-        ax.text(0.98, v / f, "%s %.3g" % (lab, v / f), ha="right", va="bottom", fontsize=8,
-                transform=ax.get_yaxis_transform())
+    for j, (lab, v, _, _) in enumerate(lims):       # named in the legend
+        ax.axhline(v / f, color="k", ls=("--", ":", "-.")[j % 3], lw=0.9,
+                   label="%s = %.3g" % (lab, v / f))
     ax.set_xlim(-0.75, len(bars) - 0.25)
     ax.set_xticks(x)
-    ax.set_xticklabels([it[0] for it in bars], fontsize=8)
+    ax.set_xticklabels([textwrap.fill(it[0], 9) for it in bars], fontsize=8)
     ax.set_ylabel(ul if ul else "(-)")
     ax.set_title(ptitle, fontsize=9)
     ax.axhline(0, color="k", lw=0.6)
     ax.grid(alpha=0.3, axis="y")
-    ax.margins(y=0.18)
-    ax.legend(fontsize=7, loc="best")
+    ax.margins(y=0.45 if len(lims) + given.any() + bool(mk) >= 2 else 0.25)
+    ax.legend(fontsize=7, loc="upper right")
 
 
 def _values(title, groups, figsize=None):
