@@ -1,5 +1,5 @@
 """
-blade_structure.py -- Sizing J3: blade structure and pitch bearing of the small SG604x turbine.
+blade_structure.py -- Blade Bending, Pitch Drive and Bearing (J3: the small SG604x turbine).
 
 Your name:
 

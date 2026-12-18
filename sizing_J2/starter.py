@@ -1,5 +1,5 @@
 """
-blade_structure.py -- Sizing J2: blade structure and pitch bearing of the IEA 15-MW.
+blade_structure.py -- Blade Bending, Pitch Drive and Bearing (J2: the IEA 15-MW).
 
 Your name:
 

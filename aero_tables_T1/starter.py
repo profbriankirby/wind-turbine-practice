@@ -1,5 +1,5 @@
 """
-windpower/tables.py -- Performance tables T1: the NREL 5-MW.
+windpower/tables.py -- Building Rotor Performance Tables (T1: the NREL 5-MW).
 
 Your name:
 

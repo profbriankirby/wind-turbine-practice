@@ -1,5 +1,5 @@
 """
-design_loads.py -- Sizing I3: design loads of the small SG604x turbine.
+design_loads.py -- Wind Turbine Design-Load Table Building Blocks (I3: the small SG604x turbine).
 
 Your name:
 

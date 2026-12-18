@@ -1,5 +1,5 @@
 """
-operating_point.py -- Control C1: steady operating point of the NREL 5-MW.
+operating_point.py -- Wind Turbine Control Regions (C1: the NREL 5-MW).
 
 Your name:
 

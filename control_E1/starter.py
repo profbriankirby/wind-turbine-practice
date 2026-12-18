@@ -1,5 +1,5 @@
 """
-torque_law.py -- Control E1: generator torque law of the NREL 5-MW.
+torque_law.py -- Wind Turbine Generator Torque Controller Law (E1: the NREL 5-MW).
 
 Your name:
 

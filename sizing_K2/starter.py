@@ -1,5 +1,5 @@
 """
-drivetrain.py -- Sizing K2: main shaft, bearings and drivetrain of the IEA 15-MW.
+drivetrain.py -- Main Shaft, Main Bearings and Drivetrain (K2: the IEA 15-MW).
 
 Your name:
 

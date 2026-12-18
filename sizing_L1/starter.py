@@ -1,5 +1,5 @@
 """
-tower.py -- Sizing L1: tower top and tower of the NREL 5-MW.
+tower.py -- Tower Top and Tower (L1: the NREL 5-MW).
 
 Your name:
 

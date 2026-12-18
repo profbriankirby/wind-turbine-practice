@@ -1,5 +1,5 @@
 """
-operating_point.py -- Control C2: steady operating point of the IEA 15-MW.
+operating_point.py -- Wind Turbine Control Regions (C2: the IEA 15-MW).
 
 Your name:
 

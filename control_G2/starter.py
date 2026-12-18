@@ -1,5 +1,5 @@
 """
-supervisor.py -- Control G2: the supervisor of the IEA 15-MW.
+supervisor.py -- Wind Turbine Supervisory Controller (G2: the IEA 15-MW).
 
 Your name:
 

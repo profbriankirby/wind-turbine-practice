@@ -1,5 +1,5 @@
 """
-controller.py -- Control H2: the capstone controller of the IEA 15-MW.
+controller.py -- Complete Wind Turbine Controller: Torque, Pitch, and Supervision (H2: the IEA 15-MW).
 
 Your name:
 

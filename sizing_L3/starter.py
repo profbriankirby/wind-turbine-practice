@@ -1,5 +1,5 @@
 """
-tower.py -- Sizing L3: tower top and tower of the small SG604x turbine.
+tower.py -- Tower Top and Tower (L3: the small SG604x turbine).
 
 Your name:
 

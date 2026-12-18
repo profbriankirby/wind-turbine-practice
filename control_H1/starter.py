@@ -1,5 +1,5 @@
 """
-controller.py -- Control H1: the capstone controller of the NREL 5-MW.
+controller.py -- Complete Wind Turbine Controller: Torque, Pitch, and Supervision (H1: the NREL 5-MW).
 
 Your name:
 

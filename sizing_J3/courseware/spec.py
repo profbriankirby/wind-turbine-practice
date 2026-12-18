@@ -97,7 +97,7 @@ def parse_spec(text):
 
 
 # ---------------------------------------------------------------------------
-# LaTeX output (the homework PDF; scripts/build_latex.py)
+# LaTeX output (the homework PDF; 2_run/build_latex.py)
 # ---------------------------------------------------------------------------
 _TEX_SPECIAL = {"\\": r"\textbackslash{}", "&": r"\&", "%": r"\%", "#": r"\#", "_": r"\_",
                 "{": r"\{", "}": r"\}", "~": r"\textasciitilde{}", "^": r"\^{}"}

@@ -1,5 +1,5 @@
 """
-rotor_dynamics.py -- Control D1: rotor dynamics of the NREL 5-MW.
+rotor_dynamics.py -- Open-Loop Wind Turbine Rotor Dynamics (D1: the NREL 5-MW).
 
 Your name:
 

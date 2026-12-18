@@ -1,5 +1,5 @@
 """
-rotor_dynamics.py -- Control D2: rotor dynamics of the IEA 15-MW.
+rotor_dynamics.py -- Open-Loop Wind Turbine Rotor Dynamics (D2: the IEA 15-MW).
 
 Your name:
 

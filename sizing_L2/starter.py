@@ -1,5 +1,5 @@
 """
-tower.py -- Sizing L2: tower top and tower of the IEA 15-MW.
+tower.py -- Tower Top and Tower (L2: the IEA 15-MW).
 
 Your name:
 

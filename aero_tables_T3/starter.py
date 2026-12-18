@@ -1,5 +1,5 @@
 """
-windpower/tables.py -- Performance tables T3: a small 2-m rotor (SG604x airfoils).
+windpower/tables.py -- Building Rotor Performance Tables (T3: a small 2-m rotor, SG604x airfoils).
 
 Your name:
 

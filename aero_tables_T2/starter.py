@@ -1,5 +1,5 @@
 """
-windpower/tables.py -- Performance tables T2: the IEA 15-MW.
+windpower/tables.py -- Building Rotor Performance Tables (T2: the IEA 15-MW).
 
 Your name:
 

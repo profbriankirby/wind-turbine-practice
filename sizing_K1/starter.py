@@ -1,5 +1,5 @@
 """
-drivetrain.py -- Sizing K1: main shaft, bearings and drivetrain of the NREL 5-MW.
+drivetrain.py -- Main Shaft, Main Bearings and Drivetrain (K1: the NREL 5-MW).
 
 Your name:
 

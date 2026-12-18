@@ -1,5 +1,5 @@
 """
-supervisor.py -- Control G1: the supervisor of the NREL 5-MW.
+supervisor.py -- Wind Turbine Supervisory Controller (G1: the NREL 5-MW).
 
 Your name:
 

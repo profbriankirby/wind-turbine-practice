@@ -1,5 +1,5 @@
 """
-drivetrain.py -- Sizing K3: main shaft, bearings and drivetrain of the small SG604x turbine.
+drivetrain.py -- Main Shaft, Main Bearings and Drivetrain (K3: the small SG604x turbine).
 
 Your name:
 

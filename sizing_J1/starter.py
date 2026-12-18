@@ -1,5 +1,5 @@
 """
-blade_structure.py -- Sizing J1: blade structure and pitch bearing of the NREL 5-MW.
+blade_structure.py -- Blade Bending, Pitch Drive and Bearing (J1: the NREL 5-MW).
 
 Your name:
 

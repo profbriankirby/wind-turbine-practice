@@ -1,5 +1,5 @@
 """
-torque_law.py -- Control E2: generator torque law of the IEA 15-MW.
+torque_law.py -- Wind Turbine Generator Torque Controller Law (E2: the IEA 15-MW).
 
 Your name:
 

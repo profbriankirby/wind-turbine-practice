@@ -1,5 +1,5 @@
 """
-design_loads.py -- Sizing I1: design loads of the NREL 5-MW.
+design_loads.py -- Wind Turbine Design-Load Table Building Blocks (I1: the NREL 5-MW).
 
 Your name:
 

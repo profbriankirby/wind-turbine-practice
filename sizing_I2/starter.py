@@ -1,5 +1,5 @@
 """
-design_loads.py -- Sizing I2: design loads of the IEA 15-MW.
+design_loads.py -- Wind Turbine Design-Load Table Building Blocks (I2: the IEA 15-MW).
 
 Your name:
 

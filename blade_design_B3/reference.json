@@ -1,5 +1,5 @@
 {
- "generated_by": "scripts/make_blade_reference.py (do not edit; edit assignment.yaml)",
+ "generated_by": "3_support/scripts/make_blade_reference.py (do not edit; edit assignment_<name>.yaml)",
  "ref_peak_cp": 0.17547242726569082,
  "ref_tsr_peak": 1.2832936225715372,
  "ref_cp_design": 0.17337226451976417,
