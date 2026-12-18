@@ -1,7 +1,7 @@
 """
-plots.py -- figures of the Control F practice pages (both versions): the student's pitch
+plots_control_F.py -- figures of the Control F practice pages (both versions): the student's pitch
 controller against the reference, for the visible cases.  Each figure carries the id of its
-entry in page.md (gains, start, controller); the page prints the spec's title, "look for"
+entry in page_control_F.md (gains, start, controller); the page prints the spec's title, "look for"
 and follow-up questions under it, and the build checks that the ids match.
 
   1. gains       the scheduled gains Kp and Ki against pitch: reference (black crosses) and
@@ -26,7 +26,7 @@ def _student(res, i):
 
 
 def plots(cases, res, curves):
-    """List of (figure id from page.md, case name, matplotlib figure)."""
+    """List of (figure id from page_control_F.md, case name, matplotlib figure)."""
     out = []
     for i, c in enumerate(cases):
         mine = _student(res, i)

@@ -1,6 +1,6 @@
 """
 courseware.blade_plots -- figures of the blade design B pages (B1, B2): the student's blade as
-the BEM sees it.  Each figure carries the id of its entry in the assignment's page.md
+the BEM sees it.  Each figure carries the id of its entry in the assignment's page_<folder>.md
 (cp_tsr, blade_shape, angle_of_attack); the page prints page.md's title and "look for"
 text, and the build checks that the ids match.
 
@@ -37,7 +37,7 @@ def _stretches(names):
 
 
 def plots(details, reference, cfg, design=None):
-    """List of (figure id from page.md, label, figure) (module header).  design: the student's
+    """List of (figure id from page_<folder>.md, label, figure) (module header).  design: the student's
     blade dict (for the airfoil names)."""
     ev = details.get("evaluation")
     if not ev:

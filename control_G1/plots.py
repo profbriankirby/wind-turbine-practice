@@ -1,7 +1,7 @@
 """
-plots.py -- figures of the Control G practice pages (both versions): the student's supervisor
+plots_control_G.py -- figures of the Control G practice pages (both versions): the student's supervisor
 against the reference, for the visible cases.  Each figure carries the id of its entry in
-page.md (feather, timeline); the page prints the spec's title, "look for" and follow-up
+page_control_G.md (feather, timeline); the page prints the spec's title, "look for" and follow-up
 questions under it, and the build checks that the ids match.
 
   1. feather   the standstill torque coefficient CQ against pitch (curves.json, gray), with
@@ -25,7 +25,7 @@ def _student(res, i):
 
 
 def plots(cases, res, curves):
-    """List of (figure id from page.md, case name, matplotlib figure)."""
+    """List of (figure id from page_control_G.md, case name, matplotlib figure)."""
     out = []
     for i, c in enumerate(cases):
         mine = _student(res, i)

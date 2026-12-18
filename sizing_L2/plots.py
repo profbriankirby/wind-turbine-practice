@@ -1,7 +1,7 @@
 """
-plots.py -- figures of the Sizing L practice pages (all three versions): the student's tower-top
+plots_sizing_L.py -- figures of the Sizing L practice pages (all three versions): the student's tower-top
 and tower functions against the reference, for the visible cases.  Each figure carries the id
-of its entry in page.md (rna, moments, yawring, yawdrive, shell, walls, frequency, column); the
+of its entry in page_sizing_L.md (rna, moments, yawring, yawdrive, shell, walls, frequency, column); the
 build checks the ids.
 
   1. rna        rotor, nacelle and RNA masses (kg) and the centers of mass (m)
@@ -118,7 +118,7 @@ def _v(d, key):
 
 
 def plots(cases, res, curves):
-    """List of (figure id from page.md, case name, matplotlib figure)."""
+    """List of (figure id from page_sizing_L.md, case name, matplotlib figure)."""
     out = []
     for i, c in enumerate(cases):
         mine = _student(res, i)

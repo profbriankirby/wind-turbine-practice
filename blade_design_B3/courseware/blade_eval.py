@@ -10,7 +10,7 @@ Design file (JSON):
      "twist_deg": [...],                twist per section (deg; angle between chord line and
                                         rotor plane, positive toward feather)
      "airfoil":   ["S818", ...]}        airfoil per section, from the allowed list
-Spec (assignment.yaml "design:"): B, R_m, r_hub_m, U_m_s, rho, nu, tsr_range, and the rules
+Spec (assignment_<name>.yaml "design:"): B, R_m, r_hub_m, U_m_s, rho, nu, tsr_range, and the rules
 (n_sections, chord_m, twist_deg, design_TSR as [low, high], airfoils).
 
 Method

@@ -2,8 +2,8 @@
 courseware.grader -- grade a student's module on the cases of an assignment and build the
 result in Gradescope's results.json format (docs/PLAN.md decisions 4-7).
 
-Case (one entry of cases/visible.json or cases/hidden.json, made by make_cases.py from the
-test plan in assignment.yaml):
+Case (one entry of cases/visible.json or cases/hidden.json, made by make_cases_<folder>.py from the
+test plan in assignment_<name>.yaml):
     {"name": "...", "function": "glauert_optimum", "inputs": {...},
      "output_names": ["a", "ap", "phi_rad"], "outputs": {...expected...},
      "tolerances": {"a": {"rtol": 1e-6, "atol": 1e-9}, ...}, "hints": {"a": "..."},

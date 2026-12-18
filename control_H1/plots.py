@@ -1,8 +1,8 @@
 """
-plots.py -- figures of the Control H practice page ("your suite": the student's whole
+plots_control_H.py -- figures of the Control H practice page ("your suite": the student's whole
 windpower package): the student's controller against the reference controller in each
 visible case's wind, and the student's own performance tables fed forward to the operating
-schedule.  Each figure carries the id of its entry in page.md (timeline, feedforward); the
+schedule.  Each figure carries the id of its entry in page_control_H.md (timeline, feedforward); the
 page prints the spec's title, "look for" and follow-up questions under it, and the build
 checks that the ids match.
 
@@ -30,7 +30,7 @@ def _student(res, i):
 
 
 def plots(cases, res, curves):
-    """List of (figure id from page.md, case name, matplotlib figure)."""
+    """List of (figure id from page_control_H.md, case name, matplotlib figure)."""
     out = []
     ref_all = curves.get("reference", {})
     Wr = curves.get("Omega_ref_rad_s", 1.0)

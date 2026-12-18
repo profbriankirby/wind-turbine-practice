@@ -1,5 +1,5 @@
 """
-pitch_control.py -- Control F2: pitch control of the IEA 15-MW.
+pitch_control.py -- Wind Turbine Collective Pitch Controller (F2: the IEA 15-MW).
 
 Your name:
 

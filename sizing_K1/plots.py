@@ -1,7 +1,7 @@
 """
-plots.py -- figures of the Sizing K practice pages (all three versions): the student's shaft,
+plots_sizing_K.py -- figures of the Sizing K practice pages (all three versions): the student's shaft,
 bearing and drivetrain functions against the reference, for the visible cases.  Each figure
-carries the id of its entry in page.md (stresses, check, diameter, hub, bearings, gear,
+carries the id of its entry in page_sizing_K.md (stresses, check, diameter, hub, bearings, gear,
 generator, brake); the build checks the ids.
 
   1. stresses   bending, torsion, axial and von Mises stress (bars, MPa)
@@ -131,7 +131,7 @@ def _check(inp, d):
 
 
 def plots(cases, res, curves):
-    """List of (figure id from page.md, case name, matplotlib figure)."""
+    """List of (figure id from page_sizing_K.md, case name, matplotlib figure)."""
     out = []
     for i, c in enumerate(cases):
         mine = _student(res, i)

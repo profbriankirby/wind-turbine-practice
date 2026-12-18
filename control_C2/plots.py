@@ -1,7 +1,7 @@
 """
-plots.py -- figures of the Control C practice pages (both versions): the student's ideal
+plots_control_C.py -- figures of the Control C practice pages (both versions): the student's ideal
 steady operating points against the reference, for the visible cases.  Each figure carries
-the id of its entry in page.md (power_curve, schedule, cp_map); the page prints the spec's
+the id of its entry in page_control_C.md (power_curve, schedule, cp_map); the page prints the spec's
 title, "look for" and follow-up questions under it, and the build checks that the ids match.
 
   1. power_curve  electrical power vs wind speed: reference on a fine grid (curves.json, the
@@ -36,7 +36,7 @@ def _shade(ax, U, region):
 
 
 def plots(cases, res, curves):
-    """List of (figure id from page.md, case name, matplotlib figure)."""
+    """List of (figure id from page_control_C.md, case name, matplotlib figure)."""
     out = []
     for i, c in enumerate(cases):
         if c["function"] != "operating_points":

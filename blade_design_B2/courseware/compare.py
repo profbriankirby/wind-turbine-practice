@@ -7,7 +7,7 @@ An output passes when it has the expected shape, contains no NaN where the expec
 finite, and every entry satisfies the rule.
 
 The result is DATA, not text: a code and the numbers behind it.  The wording students read
-is in course.yaml / assignment.yaml (messages output_ok, output_bad, output_missing, ...)
+is in course.yaml / assignment_<name>.yaml (messages output_ok, output_bad, output_missing, ...)
 and is applied by courseware.grader -- so all wording can be edited without code.
 Codes: ok, bad (with n_bad, n and the worst entry: index, actual, expected, allowance),
 missing, not_numeric (type), wrong_shape (expected_shape, got_shape), text_ok, text_bad.

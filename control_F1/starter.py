@@ -1,5 +1,5 @@
 """
-pitch_control.py -- Control F1: pitch control of the NREL 5-MW.
+pitch_control.py -- Wind Turbine Collective Pitch Controller (F1: the NREL 5-MW).
 
 Your name:
 

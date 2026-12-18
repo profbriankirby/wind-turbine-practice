@@ -1,7 +1,7 @@
 """
-plots.py -- figures of the Sizing I practice pages (all three versions): the student's
+plots_sizing_I.py -- figures of the Sizing I practice pages (all three versions): the student's
 design-load functions against the reference, for the visible cases.  Each figure carries the
-id of its entry in page.md (gust, bins, fatigue, frame, table, slm); the page prints the
+id of its entry in page_sizing_I.md (gust, bins, fatigue, frame, table, slm); the page prints the
 spec's title, "look for" and follow-up questions under it, and the build checks the ids.
 
   1. gust     the extreme operating gust against time: reference (black) and yours (red)
@@ -118,7 +118,7 @@ def _v(d, key):
 
 
 def plots(cases, res, curves):
-    """List of (figure id from page.md, case name, matplotlib figure)."""
+    """List of (figure id from page_sizing_I.md, case name, matplotlib figure)."""
     out = []
     for i, c in enumerate(cases):
         mine = _student(res, i)

@@ -4,16 +4,16 @@ docs/PLAN.md decision 2): grade the student's source text on the visible cases, 
 and draw the assignment's figures.
 
 The page writes these files into Pyodide's file system: courseware/*.py, cases/visible.json,
-messages.json (the wording, from course.yaml and assignment.yaml),
+messages.json (the wording, from course.yaml and assignment_<name>.yaml),
 curves.json (reference curves for the figures, optional), spec.json (the practice-page spec:
 learning outcomes, and per figure id its title, "shows" and "look for" text;
-docs/PRACTICE_PAGES.md) and plots.py (the assignment's figure function
+docs/PRACTICE_PAGES.md) and plots_<folder>.py (the assignment's figure function
 plots(cases, results, curves) -> list of (figure id, case name, matplotlib figure)).
 run_checks(source) returns JSON text: {"score", "output", "tests": [...], "figures":
 [{"id", "case", "title", "shows", "look_for", "follow_up", "png_base64"}]}.
 
 Design assignments (a data file, e.g. blade.json, instead of code): the page also writes
-design.json ({"design": spec, "checks": [...]}, from assignment.yaml), reference.json (the
+design.json ({"design": spec, "checks": [...]}, from assignment_<name>.yaml), reference.json (the
 optimum blade's values and Cp curve -- not its shape), polars/<airfoil>.json and the bemlib
 package; run_checks sees design.json and grades the text with
 courseware.design_grader.grade_design instead (plots signature:
@@ -45,7 +45,7 @@ def run_checks(source, folder="."):
     if os.path.exists(os.path.join(folder, "design.json")):
         return _run_design(source, folder)
     cases = json.load(open(os.path.join(folder, "cases", "visible.json")))
-    # every message students read: course.yaml + assignment.yaml overrides (generated file)
+    # every message students read: course.yaml + assignment_<name>.yaml overrides (generated file)
     messages = json.load(open(os.path.join(folder, "messages.json"), encoding="utf-8"))
     res = grade(cases, messages, source=source)
     figs = []

@@ -1,7 +1,7 @@
 """
-plots.py -- figures of the Control D practice pages (both versions): the student's rotor
+plots_control_D.py -- figures of the Control D practice pages (both versions): the student's rotor
 dynamics against the reference, for the visible cases.  Each figure carries the id of its
-entry in page.md (speed_history, torques); the page prints the spec's title, "look for" and
+entry in page_control_D.md (speed_history, torques); the page prints the spec's title, "look for" and
 follow-up questions under it, and the build checks that the ids match.
 
   1. speed_history  rotor speed (rpm) against time for each simulate case: the reference
@@ -29,7 +29,7 @@ def _student(res, i):
 
 
 def plots(cases, res, curves):
-    """List of (figure id from page.md, case name, matplotlib figure)."""
+    """List of (figure id from page_control_D.md, case name, matplotlib figure)."""
     out = []
     for i, c in enumerate(cases):
         mine = _student(res, i)

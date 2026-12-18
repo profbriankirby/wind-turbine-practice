@@ -1,7 +1,7 @@
 """
-plots.py -- figures of the Sizing J practice pages (all three versions): the student's blade
+plots_sizing_J.py -- figures of the Sizing J practice pages (all three versions): the student's blade
 structure and pitch-bearing functions against the reference, for the visible cases.  Each
-figure carries the id of its entry in page.md (moment, caps, deflection, stiffness,
+figure carries the id of its entry in page_sizing_J.md (moment, caps, deflection, stiffness,
 clearance, inertia, ring, actuator); the build checks the ids.
 
   1. moment      the flapwise moment along the span
@@ -118,7 +118,7 @@ def _v(d, key):
 
 
 def plots(cases, res, curves):
-    """List of (figure id from page.md, case name, matplotlib figure)."""
+    """List of (figure id from page_sizing_J.md, case name, matplotlib figure)."""
     out = []
     for i, c in enumerate(cases):
         mine = _student(res, i)

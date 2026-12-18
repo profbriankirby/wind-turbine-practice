@@ -1,7 +1,7 @@
 """
-plots.py -- figures of the performance-tables practice pages (all versions): the student's
+plots_aero_tables.py -- figures of the performance-tables practice pages (all versions): the student's
 steady BEM against the reference, for the visible cases.  Each figure carries the id of its
-entry in page.md (sections, loads, sweep, tables, sensitivity); the page prints the spec's
+entry in page_aero_tables.md (sections, loads, sweep, tables, sensitivity); the page prints the spec's
 title, "look for" and follow-up questions under it, and the build checks that the ids match.
 
   1. sections     axial and tangential induction a, a' and the angle of attack along the
@@ -36,7 +36,7 @@ def _short(name):
 
 
 def plots(cases, res, curves):
-    """List of (figure id from page.md, case name, matplotlib figure)."""
+    """List of (figure id from page_aero_tables.md, case name, matplotlib figure)."""
     out = []
     R = curves.get("R_m", 1.0)
     rR = np.asarray(curves.get("design", {}).get("r_m", []), float) / R

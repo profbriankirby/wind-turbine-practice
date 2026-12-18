@@ -3,7 +3,7 @@ courseware.design_grader -- grade a design submission (a data file, not code): c
 rules, evaluate the design, score each check of the assignment's check list, and build the
 result in Gradescope's results.json format (the same format as courseware.grader).
 
-Check list (assignment.yaml "checks:", written to the runtime config by the build):
+Check list (assignment_<name>.yaml "checks:", written to the runtime config by the build):
     {"id", "name", "description", "points", "hint", "kind", ...}
 kinds:
     valid          the file follows the rules (blade_eval.violations): full points or none;

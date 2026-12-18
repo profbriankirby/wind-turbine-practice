@@ -1,7 +1,7 @@
 """
-plots.py -- figures of the Control E practice pages (both versions): the student's generator
+plots_control_E.py -- figures of the Control E practice pages (both versions): the student's generator
 torque law and torque controller against the reference, for the visible cases.  Each figure
-carries the id of its entry in page.md (law, controller); the page prints the spec's title,
+carries the id of its entry in page_control_E.md (law, controller); the page prints the spec's title,
 "look for" and follow-up questions under it, and the build checks that the ids match.
 
   1. law         generator torque magnitude T = -Q_gen against rotor speed for each
@@ -27,7 +27,7 @@ def _student(res, i):
 
 
 def plots(cases, res, curves):
-    """List of (figure id from page.md, case name, matplotlib figure)."""
+    """List of (figure id from page_control_E.md, case name, matplotlib figure)."""
     out = []
     for i, c in enumerate(cases):
         mine = _student(res, i)

@@ -1,7 +1,7 @@
 """
-plots.py -- figures of the Blade design A practice page: the student's results against the
+plots_blade_design_A.py -- figures of the Blade design A practice page: the student's results against the
 reference, for the visible cases.  Each figure carries the id of its entry in
-page.md (glauert_curves, blade_geometry, chord_loading, manwell_chord); the page prints the
+page_blade_design_A.md (glauert_curves, blade_geometry, chord_loading, manwell_chord); the page prints the
 spec's title, and
 "look for" text under it, and the build checks that the ids match the spec.
 
@@ -39,7 +39,7 @@ def _student(res, i):
 
 
 def plots(cases, res, curves):
-    """List of (figure id from page.md, case name, matplotlib figure)."""
+    """List of (figure id from page_blade_design_A.md, case name, matplotlib figure)."""
     out = []
     for i, c in enumerate(cases):
         mine = _student(res, i)
