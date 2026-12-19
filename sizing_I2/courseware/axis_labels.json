@@ -24,6 +24,11 @@
   "a",
   ""
  ],
+ "base_moment": [
+  "tower-base fore-aft moment",
+  "M_{y,\\mathrm{base}}",
+  "N m"
+ ],
  "bending_moment": [
   "bending moment",
   "M",
@@ -129,6 +134,11 @@
   "C_T",
   ""
  ],
+ "daf": [
+  "dynamic amplification factor",
+  "\\mathrm{DAF}",
+  ""
+ ],
  "damage_share": [
   "share of lifetime damage",
   "",
@@ -139,6 +149,11 @@
   "\\zeta",
   ""
  ],
+ "damping_pct": [
+  "damping ratio",
+  "\\zeta",
+  "%"
+ ],
  "deflection": [
   "deflection",
   "\\delta",
@@ -148,6 +163,11 @@
   "damage-equivalent load",
   "\\mathrm{DEL}",
   ""
+ ],
+ "del_moment": [
+  "damage-equivalent moment",
+  "\\mathrm{DEL}",
+  "N m"
  ],
  "del_ratio": [
   "DEL ratio",
@@ -319,6 +339,11 @@
   "U_\\mathrm{hub}",
   "m/s"
  ],
+ "imb_force": [
+  "imbalance force",
+  "F",
+  "N"
+ ],
  "induction": [
   "induction factor",
   "",
@@ -384,6 +409,11 @@
   "m",
   "kg/m"
  ],
+ "modal_defl": [
+  "modal deflection (tower top)",
+  "x",
+  "m"
+ ],
  "mode": [
   "mode",
   "",
@@ -428,6 +458,11 @@
   "RK4 speed error",
   "\\Delta\\Omega",
   "rad/s"
+ ],
+ "period_err": [
+  "period error of the method",
+  "\\Delta T/T",
+  "%"
  ],
  "pitch": [
   "pitch",
@@ -558,6 +593,11 @@
   "cumulative share from the root",
   "",
   "%"
+ ],
+ "side_amp": [
+  "side-side tower-top amplitude",
+  "x",
+  "m"
  ],
  "site_wind": [
   "site mean wind speed",
@@ -768,6 +808,11 @@
   "weight's moment",
   "M",
   "N m"
+ ],
+ "weld_life": [
+  "weld life",
+  "L_\\mathrm{weld}",
+  "years"
  ],
  "wind_bin": [
   "wind bin (low to high wind)",
