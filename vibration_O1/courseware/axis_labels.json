@@ -1,0 +1,767 @@
+{
+ "aero_power": [
+  "aerodynamic power",
+  "P",
+  "MW"
+ ],
+ "aero_torque": [
+  "aerodynamic torque",
+  "Q_\\mathrm{aero}",
+  "MN m"
+ ],
+ "air_gap": [
+  "air-gap radius",
+  "r_\\mathrm{g}",
+  "m"
+ ],
+ "aoa": [
+  "angle of attack",
+  "\\alpha",
+  "deg"
+ ],
+ "axial_induction": [
+  "axial induction",
+  "a",
+  ""
+ ],
+ "bending_moment": [
+  "bending moment",
+  "M",
+  "N m"
+ ],
+ "bending_stiffness": [
+  "bending stiffness",
+  "EI",
+  "N m^2"
+ ],
+ "bin_wind": [
+  "mean wind speed of the bin",
+  "\\bar{U}",
+  "m/s"
+ ],
+ "cap_thickness": [
+  "spar-cap thickness",
+  "t_\\mathrm{cap}",
+  "mm"
+ ],
+ "capacity_factor": [
+  "capacity factor",
+  "",
+  "%"
+ ],
+ "cd": [
+  "drag coefficient",
+  "C_D",
+  ""
+ ],
+ "chi": [
+  "buckling reduction",
+  "\\chi",
+  ""
+ ],
+ "chord": [
+  "chord",
+  "c",
+  "m"
+ ],
+ "chord_R": [
+  "chord",
+  "c/R",
+  ""
+ ],
+ "chord_loading": [
+  "chord loading",
+  "c B C_{L,\\mathrm{d}} \\lambda \\lambda_r / R",
+  ""
+ ],
+ "chord_ratio": [
+  "chord ratio",
+  "c/c_\\mathrm{Manwell}",
+  ""
+ ],
+ "chordwise_x2": [
+  "chordwise position",
+  "x_2",
+  "m"
+ ],
+ "cl": [
+  "lift coefficient",
+  "C_L",
+  ""
+ ],
+ "clearance": [
+  "tip clearance",
+  "",
+  "m"
+ ],
+ "cp": [
+  "power coefficient",
+  "C_P",
+  ""
+ ],
+ "cp_max": [
+  "peak power coefficient",
+  "C_{P,\\max}",
+  ""
+ ],
+ "cp_span": [
+  "power coefficient density",
+  "dC_P / d(r/R)",
+  ""
+ ],
+ "cq": [
+  "torque coefficient",
+  "C_Q",
+  ""
+ ],
+ "cq_standstill": [
+  "torque coefficient",
+  "C_Q",
+  ""
+ ],
+ "cq_start": [
+  "torque coefficient",
+  "C_Q",
+  ""
+ ],
+ "ct": [
+  "thrust coefficient",
+  "C_T",
+  ""
+ ],
+ "damage_share": [
+  "share of lifetime damage",
+  "",
+  "%"
+ ],
+ "damping": [
+  "damping ratio",
+  "\\zeta",
+  ""
+ ],
+ "deflection": [
+  "deflection",
+  "\\delta",
+  "m"
+ ],
+ "del_load": [
+  "damage-equivalent load",
+  "\\mathrm{DEL}",
+  ""
+ ],
+ "del_ratio": [
+  "DEL ratio",
+  "\\mathrm{DEL}/\\mathrm{DEL}_\\mathrm{step}",
+  ""
+ ],
+ "demand_ratio": [
+  "demand / capacity",
+  "",
+  ""
+ ],
+ "design_life": [
+  "design life",
+  "",
+  "years"
+ ],
+ "design_ratio": [
+  "relative to the design load",
+  "",
+  ""
+ ],
+ "diameter": [
+  "outer diameter",
+  "D",
+  "m"
+ ],
+ "downwind": [
+  "downwind distance",
+  "x",
+  "m"
+ ],
+ "dp_dbeta": [
+  "pitch sensitivity",
+  "\\partial P / \\partial \\beta",
+  "MW/rad"
+ ],
+ "dp_dbeta_neg": [
+  "pitch sensitivity",
+  "-\\partial P / \\partial \\beta",
+  "MW/rad"
+ ],
+ "eff_damping": [
+  "effective damping",
+  "2 \\zeta \\omega_n",
+  "1/s"
+ ],
+ "elasticity": [
+  "elasticity of the frequency",
+  "S",
+  ""
+ ],
+ "elec_power": [
+  "electrical power",
+  "P_\\mathrm{elec}",
+  "MW"
+ ],
+ "energy": [
+  "energy since t = 0",
+  "E",
+  "MWh"
+ ],
+ "equiv_load": [
+  "equivalent-load part",
+  "P",
+  "N"
+ ],
+ "fa_shape": [
+  "fore-aft deflection",
+  "u_1/u_{1,\\max}",
+  ""
+ ],
+ "factor": [
+  "factor",
+  "",
+  ""
+ ],
+ "fatigue_demand": [
+  "fatigue demand",
+  "",
+  ""
+ ],
+ "filtered_speed": [
+  "filtered rotor speed",
+  "\\Omega_\\mathrm{f}",
+  "rpm"
+ ],
+ "first_frequency": [
+  "first frequency",
+  "f_1",
+  "Hz"
+ ],
+ "flap_del": [
+  "flapwise DEL",
+  "",
+  ""
+ ],
+ "flap_moment": [
+  "flap root moment",
+  "M_\\mathrm{flap}",
+  "N m"
+ ],
+ "flapwise_x1": [
+  "flapwise position",
+  "x_1",
+  "m"
+ ],
+ "force_span": [
+  "force per unit span",
+  "F'",
+  "N/m"
+ ],
+ "freq_error": [
+  "frequency error",
+  "f_1/f_{1,\\mathrm{exact}} - 1",
+  ""
+ ],
+ "freq_error_abs": [
+  "frequency error",
+  "\\vert f_1/f_{1,\\mathrm{exact}} - 1 \\vert",
+  ""
+ ],
+ "frequency": [
+  "frequency",
+  "f",
+  "Hz"
+ ],
+ "frequency_log": [
+  "frequency (log scale)",
+  "f",
+  "Hz"
+ ],
+ "gen_power": [
+  "generator power",
+  "Q_\\mathrm{gen}\\,\\Omega",
+  "MW"
+ ],
+ "gen_torque": [
+  "generator torque",
+  "Q_\\mathrm{gen}",
+  "MN m"
+ ],
+ "gen_torque_neg": [
+  "generator torque",
+  "-Q_\\mathrm{gen}",
+  "MN m"
+ ],
+ "gust": [
+  "gust size",
+  "V_\\mathrm{gust}",
+  "m/s"
+ ],
+ "height": [
+  "height",
+  "z",
+  "m"
+ ],
+ "height_ratio": [
+  "height",
+  "z/H",
+  ""
+ ],
+ "hub_wind": [
+  "hub wind speed",
+  "U_\\mathrm{hub}",
+  "m/s"
+ ],
+ "induction": [
+  "induction factor",
+  "",
+  ""
+ ],
+ "inertia_density": [
+  "rotary inertia",
+  "m \\rho^2",
+  "kg m"
+ ],
+ "inflow": [
+  "inflow angle",
+  "\\phi",
+  "deg"
+ ],
+ "integrator": [
+  "integrator",
+  "I",
+  "deg"
+ ],
+ "ki": [
+  "gain",
+  "K_i",
+  "deg/rad"
+ ],
+ "kp": [
+  "gain",
+  "K_p",
+  "deg/(rad/s)"
+ ],
+ "lateral_defl": [
+  "lateral deflection (scaled)",
+  "",
+  ""
+ ],
+ "lateral_tip": [
+  "lateral deflection",
+  "w/w_\\mathrm{tip}",
+  ""
+ ],
+ "life_ratio": [
+  "life / required life",
+  "L/L_\\mathrm{req}",
+  ""
+ ],
+ "load": [
+  "load",
+  "",
+  ""
+ ],
+ "load_case": [
+  "load case",
+  "",
+  ""
+ ],
+ "local_tsr": [
+  "local speed ratio",
+  "\\lambda_r",
+  ""
+ ],
+ "mass_per_length": [
+  "mass per length",
+  "m",
+  "kg/m"
+ ],
+ "mode": [
+  "mode",
+  "",
+  ""
+ ],
+ "mode_shape": [
+  "mode shape",
+  "\\phi/\\phi_\\mathrm{tip}",
+  ""
+ ],
+ "moment": [
+  "moment",
+  "M",
+  "N m"
+ ],
+ "moment_ratio": [
+  "moment ratio",
+  "M/M_\\mathrm{oop}",
+  ""
+ ],
+ "n_elements": [
+  "number of elements",
+  "N",
+  ""
+ ],
+ "nat_freq_rad": [
+  "natural frequency",
+  "\\omega_n",
+  "rad/s"
+ ],
+ "normal_force": [
+  "normal force",
+  "F_n'",
+  "kN/m"
+ ],
+ "omega_error": [
+  "speed error",
+  "\\Delta\\Omega",
+  "rad/s"
+ ],
+ "omega_error_rk4": [
+  "RK4 speed error",
+  "\\Delta\\Omega",
+  "rad/s"
+ ],
+ "pitch": [
+  "pitch",
+  "\\beta",
+  "deg"
+ ],
+ "pitch_feather": [
+  "pitch (toward feather)",
+  "\\beta",
+  "deg"
+ ],
+ "pitch_rated": [
+  "pitch on the rated-power line",
+  "\\beta",
+  "deg"
+ ],
+ "pole_imag": [
+  "imaginary part of the pole (oscillation)",
+  "\\mathrm{Im}(s)",
+  "1/s"
+ ],
+ "pole_real": [
+  "real part of the pole (decay rate)",
+  "\\mathrm{Re}(s)",
+  "1/s"
+ ],
+ "power": [
+  "power",
+  "P",
+  "MW"
+ ],
+ "power_density": [
+  "weighted power",
+  "P(U)\\,f(U)",
+  "MW s/m"
+ ],
+ "power_span": [
+  "power per span",
+  "dP/dr",
+  "W/m"
+ ],
+ "probability": [
+  "probability",
+  "",
+  ""
+ ],
+ "r_over_R": [
+  "radius",
+  "r/R",
+  ""
+ ],
+ "radius": [
+  "radius",
+  "r",
+  "m"
+ ],
+ "rating": [
+  "required rating",
+  "C",
+  "N"
+ ],
+ "residual": [
+  "BEM residual",
+  "f(\\phi)",
+  ""
+ ],
+ "reynolds": [
+  "Reynolds number",
+  "Re = U_\\mathrm{rel} c / \\nu",
+  ""
+ ],
+ "reynolds_log": [
+  "Reynolds number (log scale)",
+  "Re = U_\\mathrm{rel} c / \\nu",
+  ""
+ ],
+ "root_distance": [
+  "distance from the blade root",
+  "",
+  "m"
+ ],
+ "root_moment_bf": [
+  "root moment (blade frame)",
+  "M",
+  "N m"
+ ],
+ "rotor_diameter": [
+  "rotor diameter",
+  "D",
+  "m"
+ ],
+ "rotor_power": [
+  "rotor power",
+  "P",
+  "MW"
+ ],
+ "rotor_speed": [
+  "rotor speed",
+  "\\Omega",
+  "rpm"
+ ],
+ "rotor_torque": [
+  "torque on the rotor",
+  "Q",
+  "MN m"
+ ],
+ "run_wind": [
+  "mean wind speed of the run",
+  "\\bar{U}",
+  "m/s"
+ ],
+ "safety_factor": [
+  "fatigue safety factor",
+  "n_f",
+  ""
+ ],
+ "sample": [
+  "sample",
+  "",
+  ""
+ ],
+ "scaled_dev": [
+  "scaled deviation",
+  "",
+  ""
+ ],
+ "share_root": [
+  "cumulative share from the root",
+  "",
+  "%"
+ ],
+ "site_wind": [
+  "site mean wind speed",
+  "\\bar{U}_\\mathrm{site}",
+  "m/s"
+ ],
+ "slenderness": [
+  "slenderness",
+  "L/D",
+  ""
+ ],
+ "sn_slope": [
+  "S-N slope",
+  "m",
+  ""
+ ],
+ "soil_modulus": [
+  "soil shear modulus (log scale)",
+  "G_\\mathrm{soil}",
+  "Pa"
+ ],
+ "span_ratio": [
+  "span position",
+  "x = r/L",
+  ""
+ ],
+ "speed_error": [
+  "speed error",
+  "\\Delta\\Omega/\\Omega_\\mathrm{ref}",
+  "%"
+ ],
+ "speed_error_scl": [
+  "speed error (scaled)",
+  "",
+  ""
+ ],
+ "speed_pct": [
+  "rotor speed",
+  "\\Omega/\\Omega_\\mathrm{rated}",
+  "%"
+ ],
+ "start_pitch": [
+  "start-up pitch",
+  "\\beta_\\mathrm{start}",
+  "deg"
+ ],
+ "station_blade": [
+  "station (root to tip)",
+  "",
+  ""
+ ],
+ "station_tower": [
+  "station (base to top)",
+  "",
+  ""
+ ],
+ "steady_power": [
+  "steady rotor power",
+  "P",
+  "MW"
+ ],
+ "stiff_factor": [
+  "factor on the caps",
+  "k",
+  ""
+ ],
+ "stiffness_log": [
+  "size of a stiffness entry (N/m, N/rad or N m/rad)",
+  "\\log_{10} \\vert K_{ij} \\vert",
+  ""
+ ],
+ "stress": [
+  "stress",
+  "\\sigma",
+  "MPa"
+ ],
+ "tang_induction": [
+  "tangential induction",
+  "a'",
+  ""
+ ],
+ "thrust": [
+  "rotor thrust",
+  "T",
+  "MN"
+ ],
+ "thrust_mn": [
+  "thrust",
+  "T",
+  "MN"
+ ],
+ "time": [
+  "time",
+  "t",
+  "s"
+ ],
+ "time_brake": [
+  "time after the brake engages",
+  "t",
+  "s"
+ ],
+ "time_step": [
+  "time step",
+  "\\Delta t",
+  "s"
+ ],
+ "time_step_resp": [
+  "time after a torque step",
+  "t",
+  "s"
+ ],
+ "timo_ratio": [
+  "frequency ratio",
+  "f_\\mathrm{T}/f_\\mathrm{EB}",
+  ""
+ ],
+ "timo_ratio_1": [
+  "frequency ratio, mode 1",
+  "f_\\mathrm{T}/f_\\mathrm{EB}",
+  ""
+ ],
+ "tip_deflection": [
+  "tip deflection",
+  "\\delta_\\mathrm{tip}",
+  "m"
+ ],
+ "tip_loss": [
+  "tip-loss factor",
+  "F",
+  ""
+ ],
+ "top_mass": [
+  "mass on the tower top",
+  "M_\\mathrm{top}",
+  "kg"
+ ],
+ "top_mass_scaled": [
+  "mass on the tower top (rotary inertia scaled with it)",
+  "M_\\mathrm{top}",
+  "kg"
+ ],
+ "torque": [
+  "torque",
+  "Q",
+  "N m"
+ ],
+ "torque_mn": [
+  "torque",
+  "Q",
+  "MN m"
+ ],
+ "torsion_stiffness": [
+  "torsion stiffness",
+  "GJ",
+  "N m^2"
+ ],
+ "tower_moment": [
+  "tower-top moment",
+  "M_\\mathrm{top}",
+  "N m"
+ ],
+ "tsr": [
+  "tip-speed ratio",
+  "\\lambda",
+  ""
+ ],
+ "tsr_design": [
+  "design tip-speed ratio",
+  "\\lambda",
+  ""
+ ],
+ "turning_point": [
+  "turning point",
+  "",
+  ""
+ ],
+ "twist": [
+  "twist",
+  "\\theta",
+  "deg"
+ ],
+ "wall": [
+  "wall thickness",
+  "t",
+  "mm"
+ ],
+ "wall_fatigue": [
+  "wall for weld fatigue",
+  "t",
+  "mm"
+ ],
+ "wall_needed": [
+  "wall needed",
+  "t",
+  "mm"
+ ],
+ "weight_moment": [
+  "weight's moment",
+  "M",
+  "N m"
+ ],
+ "wind_bin": [
+  "wind bin (low to high wind)",
+  "",
+  ""
+ ],
+ "wind_speed": [
+  "wind speed",
+  "U",
+  "m/s"
+ ]
+}

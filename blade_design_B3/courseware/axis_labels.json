@@ -194,6 +194,11 @@
   "2 \\zeta \\omega_n",
   "1/s"
  ],
+ "elasticity": [
+  "elasticity of the frequency",
+  "S",
+  ""
+ ],
  "elec_power": [
   "electrical power",
   "P_\\mathrm{elec}",
@@ -208,6 +213,11 @@
   "equivalent-load part",
   "P",
   "N"
+ ],
+ "fa_shape": [
+  "fore-aft deflection",
+  "u_1/u_{1,\\max}",
+  ""
  ],
  "factor": [
   "factor",
@@ -558,6 +568,11 @@
   "S-N slope",
   "m",
   ""
+ ],
+ "soil_modulus": [
+  "soil shear modulus (log scale)",
+  "G_\\mathrm{soil}",
+  "Pa"
  ],
  "span_ratio": [
   "span position",
