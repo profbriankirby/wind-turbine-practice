@@ -45,7 +45,7 @@
      see 3_support/docs/WHERE_TO_EDIT.md.  Do not type student-facing text here. -->
 <p class="muted">Design tool page: your code runs in this browser (Python via Pyodide) on the visible test cases.  Nothing is uploaded.  Your code is kept in this browser between visits. This page is for practice, study, and iteration.  Cornell MAE4020/4021/5020 students: for class credit, submit <code>operating_point.py</code> on Gradescope.  The Gradescope Unit Test Harness will run these tests as well as a number of other tests to verify your code.</p>
 
-<details class="outcomes"><summary><b>What this exercise is for -- learning outcomes</b> (click to open)</summary>
+<details class="outcomes" open><summary><b>What this exercise is for -- learning outcomes</b> (click to collapse)</summary>
 <h3>Remember <span class='muted'>(recall facts and equations)</span></h3><ul><li>The power in the wind through the rotor, $P = \tfrac{1}{2} \rho \pi R^2 U^3$, the power coefficient $C_p = P_\mathrm{mech} / (\tfrac{1}{2} \rho \pi R^2 U^3)$ and the tip-speed ratio $\lambda = \Omega R / U$.</li><li>The control regions of a variable-speed, pitch-regulated turbine: parked (below cut-in, above cut-out), below rated (best $C_p$ within the speed limits), above rated (rated power at rated speed).</li></ul>
 <h3>Understand <span class='muted'>(explain the physics in your own words)</span></h3><ul><li>Why the rotor speed should grow in proportion to the wind below rated (constant $\lambda$ at the $C_p$ maximum), and why the speed limits break that proportion.</li><li>Why above rated the pitch increases (toward feather) as the wind grows, and why two pitches give the same power but only the feathering one is used.</li><li>Why the rated power is electrical and the rotor delivers more mechanical power.</li></ul>
 <h3>Apply <span class='muted'>(use the method in a new case)</span></h3><ul><li>Search a table for its maximum and interpolate it; solve $C_p(\lambda, \beta) = C_\mathrm{target}$ for the pitch where $C_p$ is linear between table points.</li></ul>
@@ -182,7 +182,7 @@ runBtn.onclick = async () => {
         + (f.shows ? `<br>${esc(f.shows)}` : "") + `</figcaption>`
         + (f.png_base64 ? `<img src="data:image/png;base64,${f.png_base64}">` : "")
         + (f.look_for ? `<p class="lookfor"><b>${esc(TEXT.look_for_label)}</b> ${esc(f.look_for)}</p>` : "")
-        + ((f.follow_up || []).length ? `<details class="followup"><summary><b>${esc(TEXT.follow_up_label)}</b></summary><ol>`
+        + ((f.follow_up || []).length ? `<details class="followup" open><summary><b>${esc(TEXT.follow_up_label)}</b> (click to collapse)</summary><ol>`
            + f.follow_up.map(q => `<li>${esc(q)}</li>`).join("") + `</ol></details>` : "") + `</figure>`;
     }
     document.getElementById("results").innerHTML = html;

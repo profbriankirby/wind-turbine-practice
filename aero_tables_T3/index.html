@@ -45,7 +45,7 @@
      see 3_support/docs/WHERE_TO_EDIT.md.  Do not type student-facing text here. -->
 <p class="muted">Design tool page: your code runs in this browser (Python via Pyodide) on the visible test cases.  Nothing is uploaded.  Your code is kept in this browser between visits. This page is for practice, study, and iteration.  Cornell MAE4020/4021/5020 students: for class credit, submit <code>tables.py</code> on Gradescope.  The Gradescope Unit Test Harness will run these tests as well as a number of other tests to verify your code.</p>
 
-<details class="outcomes"><summary><b>What this exercise is for -- learning outcomes</b> (click to open)</summary>
+<details class="outcomes" open><summary><b>What this exercise is for -- learning outcomes</b> (click to collapse)</summary>
 <h3>Remember <span class='muted'>(recall facts and equations)</span></h3><ul><li>The steps of a steady blade-element momentum (BEM) solution: inflow angle, angle of attack, polar lookup, section forces, induction from momentum, tip loss.</li></ul>
 <h3>Understand <span class='muted'>(explain the physics in your own words)</span></h3><ul><li>Why the solution is posed as one residual in the inflow angle $\phi$, and why a bracketing root finder always converges where the textbook iteration on $a$, $a&#x27;$ can fail.</li><li>Why the tables $C_p(\lambda, \beta)$, $C_Q$ and $C_T$ summarize the rotor for every wind speed, and what the frozen-wake sensitivity $\partial P/\partial\beta$ means.</li></ul>
 <h3>Apply <span class='muted'>(use the method in a new case)</span></h3><ul><li>Implement the steady BEM for the 2-m SG604x rotor, sum the section loads into thrust, torque and power, build the performance tables, and fit $\theta_K$ to the frozen-wake sensitivity along the rated-power line.</li></ul>
@@ -182,7 +182,7 @@ runBtn.onclick = async () => {
         + (f.shows ? `<br>${esc(f.shows)}` : "") + `</figcaption>`
         + (f.png_base64 ? `<img src="data:image/png;base64,${f.png_base64}">` : "")
         + (f.look_for ? `<p class="lookfor"><b>${esc(TEXT.look_for_label)}</b> ${esc(f.look_for)}</p>` : "")
-        + ((f.follow_up || []).length ? `<details class="followup"><summary><b>${esc(TEXT.follow_up_label)}</b></summary><ol>`
+        + ((f.follow_up || []).length ? `<details class="followup" open><summary><b>${esc(TEXT.follow_up_label)}</b> (click to collapse)</summary><ol>`
            + f.follow_up.map(q => `<li>${esc(q)}</li>`).join("") + `</ol></details>` : "") + `</figure>`;
     }
     document.getElementById("results").innerHTML = html;

@@ -45,7 +45,7 @@
      see 3_support/docs/WHERE_TO_EDIT.md.  Do not type student-facing text here. -->
 <p class="muted">Design tool page: your code runs in this browser (Python via Pyodide) on the visible test cases.  Nothing is uploaded.  Your code is kept in this browser between visits. This page is for practice, study, and iteration.  Cornell MAE4020/4021/5020 students: for class credit, submit <code>torque_law.py</code> on Gradescope.  The Gradescope Unit Test Harness will run these tests as well as a number of other tests to verify your code.</p>
 
-<details class="outcomes"><summary><b>What this exercise is for -- learning outcomes</b> (click to open)</summary>
+<details class="outcomes" open><summary><b>What this exercise is for -- learning outcomes</b> (click to collapse)</summary>
 <h3>Remember <span class='muted'>(recall facts and equations)</span></h3><ul><li>The regions of a variable-speed generator torque law: 1 (off), 1.5 (ramp), 2 ($k\Omega^2$), 2.5 (slip line), 3 (constant power $P/\Omega$).</li></ul>
 <h3>Understand <span class='muted'>(explain the physics in your own words)</span></h3><ul><li>Why $T = k\Omega^2$ holds the rotor at its best tip-speed ratio, why region 3 holds the power constant, and why regions 1.5 and 2.5 connect the others without jumps.</li><li>Why the controller filters the measured speed and limits the torque&#x27;s rate of change.</li></ul>
 <h3>Apply <span class='muted'>(use the method in a new case)</span></h3><ul><li>Derive the law&#x27;s connecting constants (synchronous speed, slopes, transition speed) from its primary parameters, and implement a sampled controller step by step.</li></ul>
@@ -182,7 +182,7 @@ runBtn.onclick = async () => {
         + (f.shows ? `<br>${esc(f.shows)}` : "") + `</figcaption>`
         + (f.png_base64 ? `<img src="data:image/png;base64,${f.png_base64}">` : "")
         + (f.look_for ? `<p class="lookfor"><b>${esc(TEXT.look_for_label)}</b> ${esc(f.look_for)}</p>` : "")
-        + ((f.follow_up || []).length ? `<details class="followup"><summary><b>${esc(TEXT.follow_up_label)}</b></summary><ol>`
+        + ((f.follow_up || []).length ? `<details class="followup" open><summary><b>${esc(TEXT.follow_up_label)}</b> (click to collapse)</summary><ol>`
            + f.follow_up.map(q => `<li>${esc(q)}</li>`).join("") + `</ol></details>` : "") + `</figure>`;
     }
     document.getElementById("results").innerHTML = html;

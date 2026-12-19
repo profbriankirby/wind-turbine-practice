@@ -45,7 +45,7 @@
      see 3_support/docs/WHERE_TO_EDIT.md.  Do not type student-facing text here. -->
 <p class="muted">Design tool page: your code runs in this browser (Python via Pyodide) on the visible test cases.  Nothing is uploaded.  Your code is kept in this browser between visits. This page is for practice, study, and iteration.  Cornell MAE4020/4021/5020 students: for class credit, submit <code>blade.json</code> on Gradescope.  The Gradescope Unit Test Harness will run these tests as well as a number of other tests to verify your code.</p>
 
-<details class="outcomes"><summary><b>What this exercise is for -- learning outcomes</b> (click to open)</summary>
+<details class="outcomes" open><summary><b>What this exercise is for -- learning outcomes</b> (click to collapse)</summary>
 <h3>Remember <span class='muted'>(recall facts and equations)</span></h3><ul><li>The definition of power coefficient $C_P = P / (\tfrac{1}{2} \rho \pi R^2 U^3)$</li><li>The Betz limit: $C_P=  16/27$, corresponds to an infinitely fast rotor with infinitely thin blades that have no drag and thus can generate torque without finite wake rotation.</li><li>The definition of  tip-speed ratio $\lambda = \Omega R / \Uinfty$.</li><li>The contents of the blade files we use: design $\lambda$, definition of radius at each section, chord length at each section, twist angle at each section,  and airfoil type at each section.  All organized  from hub to tip.</li></ul>
 <h3>Understand <span class='muted'>(explain the physics in your own words)</span></h3><ul><li>Why real power coefficients are always below the Betz limit: (1) finite rotation means that generating any torque always leads to wake rotation (2) 2D airfoil analysis always overestimates lift at the blade tip (3) real airfoils always generate drag.</li><li>Why each section should be angled to maximize the airfoil&#x27;s lift-to-drag ratio at the design tip-speed ratio, and how optimizing that angle everywhere on the blade requires that the blade must be twisted.</li><li>Why the chord steps up where a thinner airfoil with a lower design lift coefficient takes over.</li></ul>
 <h3>Apply <span class='muted'>(use the method in a new case)</span></h3><ul><li>Use your blade design Part A design function, with the airfoil data, to produce a blade file for a given rotor, wind speed and airfoil family.</li></ul>
@@ -182,7 +182,7 @@ runBtn.onclick = async () => {
         + (f.shows ? `<br>${esc(f.shows)}` : "") + `</figcaption>`
         + (f.png_base64 ? `<img src="data:image/png;base64,${f.png_base64}">` : "")
         + (f.look_for ? `<p class="lookfor"><b>${esc(TEXT.look_for_label)}</b> ${esc(f.look_for)}</p>` : "")
-        + ((f.follow_up || []).length ? `<details class="followup"><summary><b>${esc(TEXT.follow_up_label)}</b></summary><ol>`
+        + ((f.follow_up || []).length ? `<details class="followup" open><summary><b>${esc(TEXT.follow_up_label)}</b> (click to collapse)</summary><ol>`
            + f.follow_up.map(q => `<li>${esc(q)}</li>`).join("") + `</ol></details>` : "") + `</figure>`;
     }
     document.getElementById("results").innerHTML = html;

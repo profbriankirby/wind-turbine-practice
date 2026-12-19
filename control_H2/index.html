@@ -45,7 +45,7 @@
      see 3_support/docs/WHERE_TO_EDIT.md.  Do not type student-facing text here. -->
 <p class="muted">Design tool page: your code runs in this browser (Python via Pyodide) on the visible test cases.  Nothing is uploaded.  Your code is kept in this browser between visits. This page is for practice, study, and iteration.  Cornell MAE4020/4021/5020 students: for class credit, submit <code>controller.py</code> on Gradescope.  The Gradescope Unit Test Harness will run these tests as well as a number of other tests to verify your code.</p>
 
-<details class="outcomes"><summary><b>What this exercise is for -- learning outcomes</b> (click to open)</summary>
+<details class="outcomes" open><summary><b>What this exercise is for -- learning outcomes</b> (click to collapse)</summary>
 <h3>Remember <span class='muted'>(recall facts and equations)</span></h3><ul><li>The layers of a wind turbine&#x27;s controller (supervisor, torque law, pitch controller) and what each one commands.</li></ul>
 <h3>Understand <span class='muted'>(explain the physics in your own words)</span></h3><ul><li>Why the layers must be joined with care: when the generator may connect, when the torque law may use region 3 by pitch, how the pitch controller takes over from the supervisor without a jump.</li></ul>
 <h3>Apply <span class='muted'>(use the method in a new case)</span></h3><ul><li>Compose your own torque, pitch and supervisor steps into one controller step, and run it in a simulated turbine.</li></ul>
@@ -182,7 +182,7 @@ runBtn.onclick = async () => {
         + (f.shows ? `<br>${esc(f.shows)}` : "") + `</figcaption>`
         + (f.png_base64 ? `<img src="data:image/png;base64,${f.png_base64}">` : "")
         + (f.look_for ? `<p class="lookfor"><b>${esc(TEXT.look_for_label)}</b> ${esc(f.look_for)}</p>` : "")
-        + ((f.follow_up || []).length ? `<details class="followup"><summary><b>${esc(TEXT.follow_up_label)}</b></summary><ol>`
+        + ((f.follow_up || []).length ? `<details class="followup" open><summary><b>${esc(TEXT.follow_up_label)}</b> (click to collapse)</summary><ol>`
            + f.follow_up.map(q => `<li>${esc(q)}</li>`).join("") + `</ol></details>` : "") + `</figure>`;
     }
     document.getElementById("results").innerHTML = html;
