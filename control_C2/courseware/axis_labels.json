@@ -269,6 +269,11 @@
   "\\vert f_1/f_{1,\\mathrm{exact}} - 1 \\vert",
   ""
  ],
+ "freq_sq": [
+  "frequency squared",
+  "f^2",
+  "Hz^2"
+ ],
  "frequency": [
   "frequency",
   "f",
@@ -594,6 +599,11 @@
   "\\Omega/\\Omega_\\mathrm{rated}",
   "%"
  ],
+ "speed_sq": [
+  "rotor speed squared",
+  "(n/60)^2",
+  "s^-2"
+ ],
  "start_pitch": [
   "start-up pitch",
   "\\beta_\\mathrm{start}",
@@ -633,6 +643,11 @@
   "tangential induction",
   "a'",
   ""
+ ],
+ "tension": [
+  "centrifugal tension",
+  "T",
+  "N"
  ],
  "thrust": [
   "rotor thrust",
