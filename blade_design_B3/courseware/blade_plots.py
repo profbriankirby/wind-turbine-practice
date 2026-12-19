@@ -62,13 +62,13 @@ def plots(details, reference, cfg, design=None):
     tsr_d = design["design_TSR"] if design else None
     if tsr_d is not None:
         ax.plot([tsr_d], [ev["cp_design"]], "o", color="C3", ms=8, mfc="white", mew=2,
-                label="your stated design TSR %.2f (Cp %.3f)" % (tsr_d, ev["cp_design"]))
+                label="your stated design $\\lambda$ = %.2f ($C_P$ = %.3f)" % (tsr_d, ev["cp_design"]))
     ax.axhline(16 / 27, color="0.7", ls=":", lw=1)
     ax.text(ev["tsr"][0], 16 / 27, " Betz limit 16/27", va="bottom", fontsize=8,
             color="0.4")
     ax.set(xlabel=axl("tsr"),
            ylabel=axl("cp"),
-           title="Power coefficient at U = %.2f m/s (steady BEM, tip loss, polars at "
+           title="Power coefficient at $U$ = %.2f m/s (steady BEM, tip loss, polars at "
                  "own Re)" % spec["U_m_s"])
     ax.set_ylim(0, 0.62)
     ax.grid(alpha=0.3)
@@ -95,7 +95,7 @@ def plots(details, reference, cfg, design=None):
         a.set_xlim(0, 1)
         a.grid(alpha=0.3)
         a.legend(fontsize=8)
-    fig.suptitle("Your blade (R = %.2f m, hub r = %.2f m, %d sections); colors: airfoil"
+    fig.suptitle("Your blade ($R$ = %.2f m, hub $r$ = %.2f m, %d sections); colors: airfoil"
                  % (R, spec["r_hub_m"], r.size), fontsize=9)
     out.append(("blade_shape", "", fig))
 
@@ -104,11 +104,11 @@ def plots(details, reference, cfg, design=None):
     al, best = np.asarray(ev["alpha_deg"]), np.asarray(ev["alpha_best_deg"])
     for s, e, n in _stretches(names):
         ax.plot(r[s:e] / R, al[s:e], "o-", color=color.get(n, "C3"), ms=4,
-                label="your alpha (%s)" % n if n else "your alpha")
+                label="your $\\alpha$ (%s)" % n if n else "your $\\alpha$")
         ax.plot(r[s:e] / R, best[s:e], "--", color=color.get(n, "C3"), lw=1.2,
                 label="best L/D angle (%s)" % n if n else "best L/D angle")
     ax.set(xlabel=axl("r_over_R"), ylabel=axl("aoa"), xlim=(0, 1),
-           title="Angle of attack at your design TSR %.2f vs each airfoil's best "
+           title="Angle of attack at your design $\\lambda$ = %.2f vs each airfoil's best "
                  "lift-to-drag angle" % (design["design_TSR"] if design else np.nan))
     ax.grid(alpha=0.3)
     ax.legend(fontsize=7, ncol=2, loc="best")
@@ -120,7 +120,7 @@ def plots(details, reference, cfg, design=None):
         from bemlib.wireframe import wireframe_figure
         surf = blade_surface(design["r_m"], design["chord_m"], design["twist_deg"],
                              names, cfg["airfoil_coords"], pitch_axis=0.25)
-        fig = wireframe_figure(surf, title="Your blade, to scale (R = %.2f m, %d sections, "
+        fig = wireframe_figure(surf, title="Your blade, to scale ($R$ = %.2f m, %d sections, "
                                "design TSR %.2f)" % (R, r.size, design["design_TSR"]),
                                palette=[color[n] for n in dict.fromkeys(names)])
         out.append(("wireframe", "", fig))

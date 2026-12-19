@@ -22,7 +22,7 @@ Packages: numpy, matplotlib.
 
 import numpy as np
 import matplotlib.pyplot as plt
-from courseware.axis_labels import label as axl   # labels from 1_edit/00_axis_labels.yaml
+from courseware.axis_labels import label as axl, legend as leg   # labels from 1_edit/00_axis_labels.yaml
 
 
 def _student(res, i):
@@ -47,16 +47,16 @@ def plots(cases, res, curves):
             ax[0].plot(ref["t_s"], ref["U_nacelle"], "-", color="0.35", lw=0.8,
                        label="at the nacelle (measured)")
             ax[1].plot(ref["t_s"], rpm * np.asarray(ref["Omega"]), "k-", lw=1.3,
-                       label="reference")
-            ax[2].plot(ref["t_s"], ref["pitch"], "k-", lw=1.3, label="reference")
+                       label=leg("reference"))
+            ax[2].plot(ref["t_s"], ref["pitch"], "k-", lw=1.3, label=leg("reference"))
             ax[3].plot(ref["t_s"], 1e-6 * np.asarray(ref["P_elec"]), "k-", lw=1.3,
-                       label="reference")
+                       label=leg("reference"))
         if mine:
             ax[1].plot(mine["t_s"], rpm * np.asarray(mine["Omega"]), "--", color="C3", lw=1.2,
-                       label="yours")
-            ax[2].plot(mine["t_s"], mine["pitch"], "--", color="C3", lw=1.2, label="yours")
+                       label=leg("yours"))
+            ax[2].plot(mine["t_s"], mine["pitch"], "--", color="C3", lw=1.2, label=leg("yours"))
             ax[3].plot(mine["t_s"], 1e-6 * np.asarray(mine["P_elec"]), "--", color="C3",
-                       lw=1.2, label="yours")
+                       lw=1.2, label=leg("yours"))
         ax[1].axhline(rpm * curves.get("trip", 1.2) * Wr, color="0.5", ls=":", lw=0.9)
         ax[0].set(ylabel=axl("wind_speed"), title="Capstone: %s" % c["name"].split(": ", 1)[-1])
         ax[1].set(ylabel=axl("rotor_speed"))

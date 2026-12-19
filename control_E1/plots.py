@@ -16,7 +16,7 @@ Packages: numpy, matplotlib.
 
 import numpy as np
 import matplotlib.pyplot as plt
-from courseware.axis_labels import label as axl   # labels from 1_edit/00_axis_labels.yaml
+from courseware.axis_labels import label as axl, legend as leg   # labels from 1_edit/00_axis_labels.yaml
 
 RPM = 30 / np.pi                                    # rad/s -> rpm
 REGION_COLOR = {1.0: "0.6", 1.5: "C0", 2.0: "C2", 2.5: "C1", 3.0: "C4"}
@@ -44,10 +44,10 @@ def plots(cases, res, curves):
                 sel = np.asarray(ref["region"]) == reg
                 if sel.any():
                     ax.plot(W[sel], -np.asarray(ref["Q_gen_Nm"])[sel] / 1e6, "x", color=col,
-                            ms=8, label="reference, region %g" % reg)
+                            ms=8, label=(leg("reference") + ", region %g") % reg)
             if mine:
                 ax.plot(W, -np.asarray(mine["Q_gen_Nm"], float) / 1e6, "o", color="C3",
-                        mfc="none", ms=6, label="yours")
+                        mfc="none", ms=6, label=leg("yours"))
             ax.set(xlabel=axl("filtered_speed"), ylabel=axl("gen_torque_neg"),
                    title="Torque law: %s" % c["name"].split(": ", 1)[-1])
             ax.grid(alpha=0.3)
@@ -58,15 +58,15 @@ def plots(cases, res, curves):
             t = np.arange(n) * inp["dt_s"]
             fig, ax = plt.subplots(2, 1, figsize=(8, 5.5), sharex=True)
             ax[0].plot(t, np.asarray(inp["Omega_meas_rad_s"]) * RPM, color="0.7", lw=1,
-                       label="measured")
+                       label=leg("measured"))
             ax[0].plot(t, np.asarray(ref["Omega_f_rad_s"]) * RPM, "k-", lw=1.3,
-                       label="filtered, reference")
-            ax[1].plot(t, -np.asarray(ref["Q_gen_Nm"]) / 1e6, "k-", lw=1.3, label="reference")
+                       label=("filtered, " + leg("reference")))
+            ax[1].plot(t, -np.asarray(ref["Q_gen_Nm"]) / 1e6, "k-", lw=1.3, label=leg("reference"))
             if mine:
                 ax[0].plot(t, np.asarray(mine["Omega_f_rad_s"], float) * RPM, "--",
-                           color="C3", lw=1.2, label="filtered, yours")
+                           color="C3", lw=1.2, label=("filtered, " + leg("yours")))
                 ax[1].plot(t, -np.asarray(mine["Q_gen_Nm"], float) / 1e6, "--", color="C3",
-                           lw=1.2, label="yours")
+                           lw=1.2, label=leg("yours"))
             ax[0].set(ylabel=axl("rotor_speed"),
                       title="Torque controller: %s" % c["name"].split(": ", 1)[-1])
             ax[1].set(xlabel=axl("time"), ylabel=axl("gen_torque_neg"))

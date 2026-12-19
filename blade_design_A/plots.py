@@ -31,7 +31,7 @@ Packages: numpy, matplotlib.
 
 import numpy as np
 import matplotlib.pyplot as plt
-from courseware.axis_labels import label as axl   # labels from 1_edit/00_axis_labels.yaml
+from courseware.axis_labels import label as axl, legend as leg   # labels from 1_edit/00_axis_labels.yaml
 
 
 def _student(res, i):
@@ -49,19 +49,19 @@ def plots(cases, res, curves):
             lam = np.asarray(c["inputs"]["lam_r"])
             if curves:
                 L = np.asarray(curves["lam_r"])
-                ax[0].plot(L, curves["a"], "k-", lw=1.2, label="reference (Glauert optimum)")
-                ax[1].plot(L, np.degrees(curves["phi_rad"]), "k-", lw=1.2, label="reference")
+                ax[0].plot(L, curves["a"], "k-", lw=1.2, label=(leg("reference") + " (Glauert optimum)"))
+                ax[1].plot(L, np.degrees(curves["phi_rad"]), "k-", lw=1.2, label=leg("reference"))
             if mine:
-                ax[0].plot(lam, mine["a"], "o", color="C3", label="yours")
+                ax[0].plot(lam, mine["a"], "o", color="C3", label=leg("yours"))
                 ax[1].plot(lam, np.degrees(np.asarray(mine["phi_rad"], float)), "o",
-                           color="C3", label="yours (converted to deg)")
+                           color="C3", label=(leg("yours") + " (converted to deg)"))
             ax[0].axhline(1 / 3, color="0.6", ls=":", lw=0.8)
             ax[0].axhline(1 / 4, color="0.6", ls=":", lw=0.8)
             ax[0].set(xlabel=axl("local_tsr"), ylabel=axl("axial_induction"),
-                      title="a -> 1/3 as lambda_r grows (dotted: 1/4 and 1/3)")
+                      title="$a \\to 1/3$ as $\\lambda_r$ grows (dotted: 1/4 and 1/3)")
             ax[1].set(xlabel=axl("local_tsr"),
                       ylabel=axl("inflow"),
-                      title="phi falls with lambda_r (plotted in degrees)")
+                      title="$\\phi$ falls with $\\lambda_r$ (plotted in degrees)")
             for a in ax:
                 a.grid(alpha=0.3)
                 a.legend(fontsize=8)
@@ -69,18 +69,18 @@ def plots(cases, res, curves):
         elif c["function"] == "design_geometry":
             r = np.asarray(c["inputs"]["r"])
             fig, ax = plt.subplots(1, 2, figsize=(10, 3.8))
-            ax[0].plot(r, c["outputs"]["chord_m"], "k-", lw=1.2, label="reference")
-            ax[1].plot(r, c["outputs"]["twist_deg"], "k-", lw=1.2, label="reference")
+            ax[0].plot(r, c["outputs"]["chord_m"], "k-", lw=1.2, label=leg("reference"))
+            ax[1].plot(r, c["outputs"]["twist_deg"], "k-", lw=1.2, label=leg("reference"))
             if mine:
-                ax[0].plot(r, mine["chord_m"], "o", color="C3", label="yours")
-                ax[1].plot(r, mine["twist_deg"], "o", color="C3", label="yours")
+                ax[0].plot(r, mine["chord_m"], "o", color="C3", label=leg("yours"))
+                ax[1].plot(r, mine["twist_deg"], "o", color="C3", label=leg("yours"))
             if c["inputs"].get("cap"):
                 ax[0].axhline(c["inputs"]["cap"], color="0.6", ls=":", lw=0.8,
-                              label="chord cap")
+                              label=leg("chord_cap"))
             ax[0].set(xlabel=axl("radius"), ylabel=axl("chord"), ylim=(0, None),
                       title="chord: largest inboard, tip loss shrinks it at the tip")
             ax[1].set(xlabel=axl("radius"), ylabel=axl("twist"),
-                      title="twist = phi - alpha_d")
+                      title="twist $\\theta = \\phi - \\alpha_\\mathrm{d}$")
             for a in ax:
                 a.grid(alpha=0.3)
                 a.legend(fontsize=8)
@@ -109,13 +109,13 @@ def chord_loading(c, mine, curves):
         phi = np.interp(lr, L, curves["phi_rad"])
         F = 2 / np.pi * np.arccos(np.exp(-B / 2 * (R - rr) / (rr * np.sin(phi))))
         q1 = 8 * np.pi * rr * a * np.sin(phi) ** 2 / ((1 - a) * np.cos(phi)) * lam * lr / R
-        ax.plot(rr / R, q1, "--", color="0.55", lw=1.2, label="optimum without tip loss (F = 1)")
-        ax.plot(rr / R, F * q1, "k-", lw=1.2, label="optimum with Prandtl tip loss F")
+        ax.plot(rr / R, q1, "--", color="0.55", lw=1.2, label="optimum without tip loss ($F = 1$)")
+        ax.plot(rr / R, F * q1, "k-", lw=1.2, label="optimum with Prandtl tip loss $F$")
     ax.plot(r / R, Q(c["outputs"]["chord_m"]), "s", color="k", mfc="none", ms=6,
-            label="reference at the case's sections")
+            label=(leg("reference") + " at the case's sections"))
     if mine:
-        ax.plot(r / R, Q(mine["chord_m"]), "o", color="C3", ms=5, label="yours")
-    ax.axhline(16 * np.pi / 9, color="C0", ls=":", lw=1.2, label="16 pi / 9 (large lambda_r, no tip loss)")
+        ax.plot(r / R, Q(mine["chord_m"]), "o", color="C3", ms=5, label=leg("yours"))
+    ax.axhline(16 * np.pi / 9, color="C0", ls=":", lw=1.2, label="$16\\pi/9$ (large $\\lambda_r$, no tip loss)")
     ax.set(xlabel=axl("r_over_R"), ylabel=axl("chord_loading"), xlim=(0, 1),
            ylim=(0, 6.5))
     ax.set_title("Chord loading: nearly uniform along the blade, except at the root (wake "
@@ -140,21 +140,21 @@ def manwell_chord(c, mine):
     F = 2 / np.pi * np.arccos(np.exp(-B / 2 * (R - r) / (r * np.sin(phi_m))))
     fig, ax = plt.subplots(1, 2, figsize=(10, 3.9))
     ax[0].plot(r / R, c_m, "--", color="0.45", lw=1.4, label="Manwell closed form (no tip loss)")
-    ax[0].plot(r / R, c["outputs"]["chord_m"], "k-", lw=1.2, label="reference (with F)")
+    ax[0].plot(r / R, c["outputs"]["chord_m"], "k-", lw=1.2, label=(leg("reference") + " (with $F$)"))
     if mine:
-        ax[0].plot(r / R, mine["chord_m"], "o", color="C3", ms=5, label="yours")
+        ax[0].plot(r / R, mine["chord_m"], "o", color="C3", ms=5, label=leg("yours"))
     if i.get("cap"):
-        ax[0].axhline(i["cap"], color="0.6", ls=":", lw=1, label="chord cap")
+        ax[0].axhline(i["cap"], color="0.6", ls=":", lw=1, label=leg("chord_cap"))
     ax[0].set(xlabel=axl("r_over_R"), ylabel=axl("chord"), xlim=(0, 1), ylim=(0, None))
     ax[0].set_title("Chord: on Manwell's curve inboard, below it at the tip", fontsize=10)
-    ax[1].plot(r / R, F, "k-", lw=1.2, label="Prandtl tip-loss factor F")
+    ax[1].plot(r / R, F, "k-", lw=1.2, label="Prandtl tip-loss factor $F$")
     ax[1].plot(r / R, np.asarray(c["outputs"]["chord_m"]) / c_m, "s", color="k", mfc="none",
-               ms=6, label="reference / Manwell")
+               ms=6, label=(leg("reference") + " / Manwell"))
     if mine:
         ax[1].plot(r / R, np.asarray(mine["chord_m"], float) / c_m, "o", color="C3", ms=5,
-                   label="yours / Manwell")
+                   label=(leg("yours") + " / Manwell"))
     ax[1].set(xlabel=axl("r_over_R"), ylabel=axl("chord_ratio"), xlim=(0, 1), ylim=(0, 1.15))
-    ax[1].set_title("Ratio to Manwell = F (cap / c_Manwell where capped)", fontsize=10)
+    ax[1].set_title("Ratio to Manwell = $F$ (cap / $c_\\mathrm{Manwell}$ where capped)", fontsize=10)
     for a in ax:
         a.grid(alpha=0.3)
         a.legend(fontsize=8, loc="lower left")

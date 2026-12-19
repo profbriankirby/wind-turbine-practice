@@ -17,7 +17,7 @@ Packages: numpy, matplotlib.
 
 import numpy as np
 import matplotlib.pyplot as plt
-from courseware.axis_labels import label as axl   # labels from 1_edit/00_axis_labels.yaml
+from courseware.axis_labels import label as axl, legend as leg   # labels from 1_edit/00_axis_labels.yaml
 
 
 def _student(res, i):
@@ -36,13 +36,13 @@ def plots(cases, res, curves):
             fig, ax = plt.subplots(figsize=(8, 3.8))
             if st:
                 ax.plot(st["pitch_deg"], st["CQ"], "-", color="0.6", lw=1.8,
-                        label="CQ at standstill (lambda = %g)" % st["lambda"])
+                        label="$C_Q$ at standstill ($\\lambda$ = %g)" % st["lambda"])
             ax.axhline(0, color="0.4", lw=0.8)
             ax.axvline(ref["feather_deg"], color="k", lw=1.4,
-                       label="reference feather %.2f deg" % ref["feather_deg"])
+                       label=(leg("reference") + " feather %.2f deg") % ref["feather_deg"])
             if mine:
                 ax.axvline(float(mine["feather_deg"]), color="C3", ls="--", lw=1.4,
-                           label="yours %.2f deg" % float(mine["feather_deg"]))
+                           label=(leg("yours") + " %.2f deg") % float(mine["feather_deg"]))
             ax.set(xlabel=axl("pitch"), ylabel=axl("cq"), xlim=(0, 92),
                    title="Feather pitch: zero aerodynamic torque with the rotor at rest")
             ax.grid(alpha=0.3)
@@ -53,10 +53,10 @@ def plots(cases, res, curves):
             n = len(inp["U_meas_m_s"])
             t = np.arange(n) * inp["dt_s"]
             fig, ax = plt.subplots(3, 1, figsize=(9, 7.2), sharex=True)
-            ax[0].plot(t, inp["U_meas_m_s"], "-", color="0.75", lw=1, label="measured wind")
-            ax[0].plot(t, ref["U_f_m_s"], "k-", lw=1.4, label="filtered, reference")
+            ax[0].plot(t, inp["U_meas_m_s"], "-", color="0.75", lw=1, label=leg("measured_wind"))
+            ax[0].plot(t, ref["U_f_m_s"], "k-", lw=1.4, label=("filtered, " + leg("reference")))
             if mine:
-                ax[0].plot(t, mine["U_f_m_s"], "--", color="C3", lw=1.2, label="filtered, yours")
+                ax[0].plot(t, mine["U_f_m_s"], "--", color="C3", lw=1.2, label=("filtered, " + leg("yours")))
             for v, lab in ((p["U_cut_in_m_s"], "cut-in"), (p["U_cut_out_m_s"], "cut-out"),
                            (p["U_restart_m_s"], "restart")):
                 ax[0].axhline(v, color="0.5", ls=":", lw=0.9)
@@ -71,11 +71,11 @@ def plots(cases, res, curves):
                           ls="--", lw=0.8)
             ax[1].set(ylabel=axl("rotor_speed"))
             ax[2].fill_between(t, -0.4, 3.4, where=np.asarray(ref["brake_on"]) > 0,
-                               color="0.88", step="post", label="brake on (reference)")
-            ax[2].step(t, ref["mode"], "k-", where="post", lw=1.5, label="reference")
+                               color="0.88", step="post", label=("brake on (" + leg("reference") + ")"))
+            ax[2].step(t, ref["mode"], "k-", where="post", lw=1.5, label=leg("reference"))
             if mine:
                 ax[2].step(t, mine["mode"], "--", color="C3", where="post", lw=1.3,
-                           label="yours")
+                           label=leg("yours"))
             ax[2].set(xlabel=axl("time"), ylabel=axl("mode"), ylim=(-0.4, 3.4),
                       yticks=[0, 1, 2, 3],
                       yticklabels=["parked", "starting", "running", "stopping"])

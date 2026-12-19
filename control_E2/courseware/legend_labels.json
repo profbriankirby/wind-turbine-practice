@@ -1,0 +1,21 @@
+{
+ "after": "after",
+ "band_1p": "1P band",
+ "band_3p": "3P band",
+ "betz": "Betz limit $16/27$",
+ "chord_cap": "chord cap",
+ "exact": "exact",
+ "fatigue_demand": "fatigue demand",
+ "filtered": "filtered",
+ "fit": "straight-line fit",
+ "given": "given (not computed by you)",
+ "measured": "measured",
+ "measured_wind": "measured wind",
+ "optimum": "optimum",
+ "original": "original",
+ "reference": "reference",
+ "reference_answer": "reference answer",
+ "rotor": "rotor",
+ "static_use": "static use",
+ "yours": "yours"
+}

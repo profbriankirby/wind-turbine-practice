@@ -18,7 +18,7 @@ Packages: numpy, matplotlib.
 
 import numpy as np
 import matplotlib.pyplot as plt
-from courseware.axis_labels import label as axl   # labels from 1_edit/00_axis_labels.yaml
+from courseware.axis_labels import label as axl, legend as leg   # labels from 1_edit/00_axis_labels.yaml
 
 REGION_COLOR = {0: "0.85", 2: "#d5f5e3", 3: "#fdebd0"}
 
@@ -53,12 +53,12 @@ def plots(cases, res, curves):
         _shade(ax, U, ref["region"])
         if same_turbine:
             ax.plot(curves["U_m_s"], np.asarray(curves["P_elec_W"]) / 1e6, "k-", lw=1.2,
-                    label="reference, %s" % curves.get("turbine_name", ""))
+                    label=(leg("reference") + ", %s") % curves.get("turbine_name", ""))
         ax.plot(U, np.asarray(ref["P_elec_W"]) / 1e6, "kx", ms=7, label="reference at the "
                 "case's wind speeds")
         if mine:
             ax.plot(U, np.asarray(mine["P_elec_W"], float) / 1e6, "o", color="C3", ms=5,
-                    label="yours")
+                    label=leg("yours"))
         ax.axhline(tb["rated_power_W"] / 1e6, color="0.5", ls=":", lw=0.8)
         ax.set(xlabel=axl("wind_speed"), ylabel=axl("elec_power"),
                title="Power curve (green: below rated, orange: above rated, gray: parked)")
@@ -72,15 +72,15 @@ def plots(cases, res, curves):
             _shade(a, U, ref["region"])
         if same_turbine:
             ax[0].plot(curves["U_m_s"], np.asarray(curves["Omega_rad_s"]) * rpm, "k-", lw=1.2,
-                       label="reference")
-            ax[1].plot(curves["U_m_s"], curves["pitch_deg"], "k-", lw=1.2, label="reference")
+                       label=leg("reference"))
+            ax[1].plot(curves["U_m_s"], curves["pitch_deg"], "k-", lw=1.2, label=leg("reference"))
         ax[0].plot(U, np.asarray(ref["Omega_rad_s"]) * rpm, "kx", ms=7)
         ax[1].plot(U, ref["pitch_deg"], "kx", ms=7)
         if mine:
             ax[0].plot(U, np.asarray(mine["Omega_rad_s"], float) * rpm, "o", color="C3", ms=5,
-                       label="yours (converted to rpm)")
+                       label=(leg("yours") + " (converted to rpm)"))
             ax[1].plot(U, np.asarray(mine["pitch_deg"], float), "o", color="C3", ms=5,
-                       label="yours")
+                       label=leg("yours"))
         ax[0].set(xlabel=axl("wind_speed"), ylabel=axl("rotor_speed"),
                   title="Rotor speed: minimum, proportional to U, rated")
         ax[1].set(xlabel=axl("wind_speed"), ylabel=axl("pitch"),
@@ -102,15 +102,15 @@ def plots(cases, res, curves):
         run = np.asarray(ref["region"]) > 0
         lam_ref = np.asarray(ref["Omega_rad_s"]) * tb["R_m"] / U
         ax.plot(lam_ref[run], np.asarray(ref["pitch_deg"])[run], "kx", ms=7,
-                label="reference operating points")
+                label=(leg("reference") + " operating points"))
         if mine:
             Om = np.asarray(mine["Omega_rad_s"], float)
             ok = run & (U > 0)
             ax.plot(Om[ok] * tb["R_m"] / U[ok], np.asarray(mine["pitch_deg"], float)[ok], "o",
-                    color="C3", ms=5, label="yours")
+                    color="C3", ms=5, label=leg("yours"))
         ax.set(xlabel=axl("tsr"), ylabel=axl("pitch"),
                xlim=(0, 16), ylim=(-2, 30),
-               title="Operating points on the Cp map (gray contours: Cp)")
+               title="Operating points on the $C_P$ map (gray contours: $C_P$)")
         ax.grid(alpha=0.3)
         ax.legend(fontsize=8, loc="upper right")
         out.append(("cp_map", c["name"], fig))

@@ -19,7 +19,7 @@ import textwrap
 
 import numpy as np
 import matplotlib.pyplot as plt
-from courseware.axis_labels import label as axl, unit_only   # labels from 1_edit/00_axis_labels.yaml
+from courseware.axis_labels import label as axl, unit_only, legend as leg   # labels from 1_edit/00_axis_labels.yaml
 
 
 def _student(res, i):
@@ -29,9 +29,9 @@ def _student(res, i):
 
 def _bars(ax, labels, ref, mine, ylabel):
     x = np.arange(len(labels))
-    ax.bar(x, ref, 0.6, color="0.75", label="reference")
+    ax.bar(x, ref, 0.6, color="0.75", label=leg("reference"))
     if mine is not None:
-        ax.plot(x, mine, "o", color="C3", mfc="none", ms=9, label="yours")
+        ax.plot(x, mine, "o", color="C3", mfc="none", ms=9, label=leg("yours"))
     ax.set_xticks(x)
     ax.set_xticklabels(labels, fontsize=8)
     ax.set(ylabel=ylabel)
@@ -74,10 +74,10 @@ def _panel(ax, ptitle, unit, items):
     rv = np.array([it[1] for it in bars], float) / f
     given = np.array([len(it) == 4 for it in bars])
     if (~given).any():
-        ax.bar(x[~given], rv[~given], 0.6, color="0.75", label="reference answer")
+        ax.bar(x[~given], rv[~given], 0.6, color="0.75", label=leg("reference_answer"))
     if given.any():
         ax.bar(x[given], rv[given], 0.6, color="white", edgecolor="0.55", hatch="///",
-               label="given (not computed by you)")
+               label=leg("given"))
     for k, v in enumerate(rv):                      # the number inside the bar's end
         ax.annotate("%.3g" % v, (k, v), xytext=(0, -3 if v >= 0 else 3),
                     textcoords="offset points", ha="center",
@@ -87,7 +87,7 @@ def _panel(ax, ptitle, unit, items):
     mk = [(k, it[2] / f) for k, it in enumerate(bars) if it[2] is not None]
     if mk:
         ax.plot([k for k, _ in mk], [v for _, v in mk], "o", color="C3", mfc="none", ms=9,
-                label="yours")
+                label=leg("yours"))
     for j, (lab, v, _, _) in enumerate(lims):       # named in the legend
         ax.axhline(v / f, color="k", ls=("--", ":", "-.")[j % 3], lw=0.9,
                    label="%s = %.3g" % (lab, v / f))
@@ -139,13 +139,13 @@ def plots(cases, res, curves):
         elif f == "tower_top_moments":
             U = inp["U_m_s"]
             fig, ax = plt.subplots(figsize=(8, 3.6))
-            ax.plot(U, ref["M_fa_Nm"], "k-o", ms=4, label="fore-aft (reference)")
-            ax.plot(U, ref["M_ss_Nm"], "k--", label="side-side (reference)")
+            ax.plot(U, ref["M_fa_Nm"], "k-o", ms=4, label=("fore-aft (" + leg("reference") + ")"))
+            ax.plot(U, ref["M_ss_Nm"], "k--", label=("side-side (" + leg("reference") + ")"))
             ax.axhline(ref["M_grav_Nm"][0], color="0.5", ls=":", label="RNA weight alone")
             if mine:
-                ax.plot(U, mine["M_fa_Nm"], "o", color="C3", mfc="none", label="fore-aft (yours)")
+                ax.plot(U, mine["M_fa_Nm"], "o", color="C3", mfc="none", label=("fore-aft (" + leg("yours") + ")"))
             ax.set(xlabel=axl("wind_speed"), ylabel=axl("moment"),
-                   title="Tower-top moments (design fore-aft %.3g N m)" % ref["M_fa_design_Nm"][0])
+                   title="Tower-top moments (design fore-aft %.3g N$\\cdot$m)" % ref["M_fa_design_Nm"][0])
             ax.grid(alpha=0.3)
             ax.legend(fontsize=8)
             out.append(("moments", c["name"], fig))
@@ -174,12 +174,12 @@ def plots(cases, res, curves):
         elif f == "shell_buckling":
             n = np.arange(len(inp["D_m"]))
             fig, ax = plt.subplots(figsize=(8, 3.6))
-            ax.plot(n, ref["chi"], "k-", label="chi (reference)")
-            ax.plot(n, ref["alpha"], "k--", label="alpha (reference)")
+            ax.plot(n, ref["chi"], "k-", label=("$\\chi$ (" + leg("reference") + ")"))
+            ax.plot(n, ref["alpha"], "k--", label=("$\\alpha$ (" + leg("reference") + ")"))
             if mine:
-                ax.plot(n, mine["chi"], "o", color="C3", mfc="none", label="chi (yours)")
+                ax.plot(n, mine["chi"], "o", color="C3", mfc="none", label=("$\\chi$ (" + leg("yours") + ")"))
             ax.set(xlabel=axl("station_tower"), ylabel=axl("factor"), ylim=(0, 1.1),
-                   title="Shell buckling: reduction chi and imperfection factor alpha")
+                   title="Shell buckling: reduction $\\chi$ and imperfection factor $\\alpha$")
             ax.grid(alpha=0.3)
             ax.legend(fontsize=8)
             out.append(("shell", c["name"], fig))
@@ -189,9 +189,9 @@ def plots(cases, res, curves):
             for key, ls, lab in (("t_stress_m", ":", "stress"), ("t_buckling_m", "--", "buckling"),
                                  ("t_fatigue_m", "-.", "weld fatigue")):
                 ax.plot(n, 1e3 * np.asarray(ref[key]), "k" + ls, label=lab)
-            ax.plot(n, 1e3 * np.asarray(ref["t_m"]), "k-", lw=2, label="wall (reference)")
+            ax.plot(n, 1e3 * np.asarray(ref["t_m"]), "k-", lw=2, label=("wall (" + leg("reference") + ")"))
             if mine:
-                ax.plot(n, 1e3 * np.asarray(mine["t_m"]), "o", color="C3", mfc="none", label="yours")
+                ax.plot(n, 1e3 * np.asarray(mine["t_m"]), "o", color="C3", mfc="none", label=leg("yours"))
             ax.set(xlabel=axl("station_tower"), ylabel=axl("wall"),
                    title="The wall each criterion needs; the largest is built")
             ax.grid(alpha=0.3)
@@ -200,11 +200,11 @@ def plots(cases, res, curves):
         elif f == "tower_frequency":
             fig, ax = plt.subplots(figsize=(8, 2.8))
             n1, n2 = inp["n_min_rpm"] / 60, inp["n_max_rpm"] / 60
-            ax.axvspan(n1, n2, color="0.8", label="1P band")
-            ax.axvspan(3 * n1, 3 * n2, color="0.55", label="3P band")
-            ax.axvline(ref["f1_Hz"][0], color="k", lw=2, label="f1 (reference)")
+            ax.axvspan(n1, n2, color="0.8", label=leg("band_1p"))
+            ax.axvspan(3 * n1, 3 * n2, color="0.55", label=leg("band_3p"))
+            ax.axvline(ref["f1_Hz"][0], color="k", lw=2, label=("$f_1$ (" + leg("reference") + ")"))
             if mine:
-                ax.axvline(mine["f1_Hz"][0], color="C3", ls="--", lw=1.5, label="f1 (yours)")
+                ax.axvline(mine["f1_Hz"][0], color="C3", ls="--", lw=1.5, label=("$f_1$ (" + leg("yours") + ")"))
             lo, hi = ref["window_lo_Hz"][0], ref["window_hi_Hz"][0]
             ax.set(xlabel=axl("frequency"), yticks=[],
                    title="First tower frequency %.3g Hz; soft-stiff window %s"

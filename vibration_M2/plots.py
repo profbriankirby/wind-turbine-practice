@@ -18,7 +18,7 @@ import textwrap
 
 import numpy as np
 import matplotlib.pyplot as plt
-from courseware.axis_labels import label as axl, unit_only   # labels from 1_edit/00_axis_labels.yaml
+from courseware.axis_labels import label as axl, unit_only, legend as leg   # labels from 1_edit/00_axis_labels.yaml
 
 
 # --- real values, not ratios: one panel per group of quantities in one unit ---
@@ -56,10 +56,10 @@ def _panel(ax, ptitle, unit, items):
     rv = np.array([it[1] for it in bars], float) / f
     given = np.array([len(it) == 4 for it in bars])
     if (~given).any():
-        ax.bar(x[~given], rv[~given], 0.6, color="0.75", label="reference answer")
+        ax.bar(x[~given], rv[~given], 0.6, color="0.75", label=leg("reference_answer"))
     if given.any():
         ax.bar(x[given], rv[given], 0.6, color="white", edgecolor="0.55", hatch="///",
-               label="given (not computed by you)")
+               label=leg("given"))
     for k, v in enumerate(rv):                      # the number inside the bar's end
         ax.annotate("%.3g" % v, (k, v), xytext=(0, -3 if v >= 0 else 3),
                     textcoords="offset points", ha="center",
@@ -69,7 +69,7 @@ def _panel(ax, ptitle, unit, items):
     mk = [(k, it[2] / f) for k, it in enumerate(bars) if it[2] is not None]
     if mk:
         ax.plot([k for k, _ in mk], [v for _, v in mk], "o", color="C3", mfc="none", ms=9,
-                label="yours")
+                label=leg("yours"))
     for j, (lab, v, _, _) in enumerate(lims):       # named in the legend
         ax.axhline(v / f, color="k", ls=("--", ":", "-.")[j % 3], lw=0.9,
                    label="%s = %.3g" % (lab, v / f))
@@ -155,9 +155,9 @@ def plots(cases, res, curves):
                     ax.add_patch(plt.Rectangle((2 * e - 0.5, 2 * e - 0.5), 4, 4, fill=False,
                                                ec="C0", lw=1.3))
                 n = mat.shape[0]
-                ax.set(title="%s (%d x %d)" % (ttl, n, n), xticks=range(n), yticks=range(n))
+                ax.set(title="%s (%d$\\times$%d)" % (ttl, n, n), xticks=range(n), yticks=range(n))
                 fig.colorbar(im, ax=ax, fraction=0.046, label=axl("stiffness_log"))
-            fig.suptitle("Assembly: each element's 4 x 4 block (blue) overlaps its neighbor's on "
+            fig.suptitle("Assembly: each element's $4 \\times 4$ block (blue) overlaps its neighbor's on "
                          "their shared node", fontsize=10)
             fig.tight_layout()
             out.append(("assembly", c["name"], fig))

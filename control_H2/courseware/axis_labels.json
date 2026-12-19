@@ -29,6 +29,11 @@
   "M",
   "N m"
  ],
+ "bending_stiffness": [
+  "bending stiffness",
+  "EI",
+  "N m^2"
+ ],
  "bin_wind": [
   "mean wind speed of the bin",
   "\\bar{U}",
@@ -73,6 +78,11 @@
   "chord ratio",
   "c/c_\\mathrm{Manwell}",
   ""
+ ],
+ "chordwise_x2": [
+  "chordwise position",
+  "x_2",
+  "m"
  ],
  "cl": [
   "lift coefficient",
@@ -229,6 +239,11 @@
   "M_\\mathrm{flap}",
   "N m"
  ],
+ "flapwise_x1": [
+  "flapwise position",
+  "x_1",
+  "m"
+ ],
  "force_span": [
   "force per unit span",
   "F'",
@@ -357,6 +372,11 @@
  "mode": [
   "mode",
   "",
+  ""
+ ],
+ "mode_shape": [
+  "mode shape",
+  "\\phi/\\phi_\\mathrm{tip}",
   ""
  ],
  "moment": [
@@ -539,6 +559,11 @@
   "m",
   ""
  ],
+ "span_ratio": [
+  "span position",
+  "x = r/L",
+  ""
+ ],
  "speed_error": [
   "speed error",
   "(\\Omega - \\Omega_\\mathrm{ref})/\\Omega_\\mathrm{ref}",
@@ -663,6 +688,11 @@
   "torque",
   "Q",
   "MN m"
+ ],
+ "torsion_stiffness": [
+  "torsion stiffness",
+  "GJ",
+  "N m^2"
  ],
  "tower_moment": [
   "tower-top moment",

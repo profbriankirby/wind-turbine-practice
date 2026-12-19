@@ -20,7 +20,7 @@ import textwrap
 
 import numpy as np
 import matplotlib.pyplot as plt
-from courseware.axis_labels import label as axl, unit_only   # labels from 1_edit/00_axis_labels.yaml
+from courseware.axis_labels import label as axl, unit_only, legend as leg   # labels from 1_edit/00_axis_labels.yaml
 
 
 def _student(res, i):
@@ -30,9 +30,9 @@ def _student(res, i):
 
 def _bars(ax, labels, ref, mine, ylabel):
     x = np.arange(len(labels))
-    ax.bar(x, ref, 0.6, color="0.75", label="reference")
+    ax.bar(x, ref, 0.6, color="0.75", label=leg("reference"))
     if mine is not None:
-        ax.plot(x, mine, "o", color="C3", mfc="none", ms=9, label="yours")
+        ax.plot(x, mine, "o", color="C3", mfc="none", ms=9, label=leg("yours"))
     ax.set_xticks(x)
     ax.set_xticklabels(labels, fontsize=8)
     ax.set(ylabel=ylabel)
@@ -74,10 +74,10 @@ def _panel(ax, ptitle, unit, items):
     rv = np.array([it[1] for it in bars], float) / f
     given = np.array([len(it) == 4 for it in bars])
     if (~given).any():
-        ax.bar(x[~given], rv[~given], 0.6, color="0.75", label="reference answer")
+        ax.bar(x[~given], rv[~given], 0.6, color="0.75", label=leg("reference_answer"))
     if given.any():
         ax.bar(x[given], rv[given], 0.6, color="white", edgecolor="0.55", hatch="///",
-               label="given (not computed by you)")
+               label=leg("given"))
     for k, v in enumerate(rv):                      # the number inside the bar's end
         ax.annotate("%.3g" % v, (k, v), xytext=(0, -3 if v >= 0 else 3),
                     textcoords="offset points", ha="center",
@@ -87,7 +87,7 @@ def _panel(ax, ptitle, unit, items):
     mk = [(k, it[2] / f) for k, it in enumerate(bars) if it[2] is not None]
     if mk:
         ax.plot([k for k, _ in mk], [v for _, v in mk], "o", color="C3", mfc="none", ms=9,
-                label="yours")
+                label=leg("yours"))
     for j, (lab, v, _, _) in enumerate(lims):       # named in the legend
         ax.axhline(v / f, color="k", ls=("--", ":", "-.")[j % 3], lw=0.9,
                    label="%s = %.3g" % (lab, v / f))
@@ -128,10 +128,10 @@ def plots(cases, res, curves):
         if f == "eog_wind":
             fig, ax = plt.subplots(figsize=(8, 3.6))
             ax.plot(inp["t_s"], ref["U_m_s"], "k-", lw=1.5,
-                    label="reference (V_gust %.2f m/s)" % ref["V_gust_m_s"][0])
+                    label=(leg("reference") + " ($V_\\mathrm{gust}$ = %.2f m/s)") % ref["V_gust_m_s"][0])
             if mine:
                 ax.plot(inp["t_s"], mine["U_m_s"], "--", color="C3", lw=1.3,
-                        label="yours (V_gust %.2f m/s)" % mine["V_gust_m_s"][0])
+                        label=(leg("yours") + " ($V_\\mathrm{gust}$ = %.2f m/s)") % mine["V_gust_m_s"][0])
             ax.set(xlabel=axl("time"), ylabel=axl("hub_wind"),
                    title="Extreme operating gust: %s" % c["name"].split(": ", 1)[-1])
             ax.grid(alpha=0.3)
@@ -141,9 +141,9 @@ def plots(cases, res, curves):
             e = np.asarray(inp["edges_m_s"], float)
             mid = 0.5 * (e[1:] + e[:-1])
             fig, ax = plt.subplots(figsize=(8, 3.6))
-            ax.bar(mid, ref["p"], 0.8 * np.diff(e), color="0.75", label="reference")
+            ax.bar(mid, ref["p"], 0.8 * np.diff(e), color="0.75", label=leg("reference"))
             if mine:
-                ax.plot(mid, mine["p"], "o", color="C3", mfc="none", ms=8, label="yours")
+                ax.plot(mid, mine["p"], "o", color="C3", mfc="none", ms=8, label=leg("yours"))
             ax.set(xlabel=axl("bin_wind"), ylabel=axl("probability"),
                    title="Rayleigh bins, mean wind %.1f m/s (sum %.3f)"
                    % (inp["V_ave_m_s"], sum(ref["p"])))
@@ -155,7 +155,7 @@ def plots(cases, res, curves):
                                    gridspec_kw={"height_ratios": [2, 1]})
             for k, x in enumerate(inp["histories"]):
                 ax[0].plot(np.asarray(x, float), lw=0.8, color=str(0.15 + 0.25 * k),
-                           label="history %d (x %.3g in the life)" % (k + 1, inp["repeats"][k]))
+                           label="history %d ($\\times$%.3g in the life)" % (k + 1, inp["repeats"][k]))
             flap = "flapwise" in c["name"]
             unit = axl("flap_moment") if flap else axl("load", extra=" (the standard's example)")
             ax[0].set(xlabel=axl("sample"), ylabel=unit,
@@ -173,11 +173,11 @@ def plots(cases, res, curves):
         elif f == "blade_frame":
             b = np.asarray(inp["pitch_deg"], float)
             fig, ax = plt.subplots(figsize=(8, 3.6))
-            ax.plot(b, ref["M_flap_b_Nm"], "kx-", label="flapwise, reference")
-            ax.plot(b, ref["M_edge_b_Nm"], "k+--", label="edgewise, reference")
+            ax.plot(b, ref["M_flap_b_Nm"], "kx-", label=("flapwise, " + leg("reference")))
+            ax.plot(b, ref["M_edge_b_Nm"], "k+--", label=("edgewise, " + leg("reference")))
             if mine:
-                ax.plot(b, mine["M_flap_b_Nm"], "o", color="C3", mfc="none", label="flapwise, yours")
-                ax.plot(b, mine["M_edge_b_Nm"], "s", color="C3", mfc="none", label="edgewise, yours")
+                ax.plot(b, mine["M_flap_b_Nm"], "o", color="C3", mfc="none", label=("flapwise, " + leg("yours")))
+                ax.plot(b, mine["M_edge_b_Nm"], "s", color="C3", mfc="none", label=("edgewise, " + leg("yours")))
             ax.set(xlabel=axl("pitch"), ylabel=axl("root_moment_bf"),
                    title="The same rotor-frame moments seen by the pitched blade")
             ax.grid(alpha=0.3)

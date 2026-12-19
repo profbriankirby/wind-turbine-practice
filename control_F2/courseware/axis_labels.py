@@ -19,6 +19,7 @@ Method
   (\\Omega, \\mathrm{...}, \\bar{U}, \\vert) but not the course's macros (\\CP, \\Urel).
 
 Inputs / outputs
+  1_edit/00_legend_labels.yaml -> legend_labels.json -> legend(key): recurring legend entries.
   1_edit/00_axis_labels.yaml (instructor's table) -> axis_labels.json beside this file (a copy
   the browser can read; Pyodide has no YAML) -> labels as strings.  sync() refreshes the copy;
   the build scripts call it.
@@ -35,6 +36,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 JSON_FILE = HERE / "axis_labels.json"                  # the copy shipped with the practice pages
 YAML_FILE = HERE.parents[2] / "1_edit" / "00_axis_labels.yaml"   # the instructor's table
+LEG_JSON = HERE / "legend_labels.json"                 # legend entries: copy for the browser
+LEG_YAML = HERE.parents[2] / "1_edit" / "00_legend_labels.yaml"  # the instructor's legend table
 
 
 def _parse(entry):
@@ -55,6 +58,13 @@ def sync():
         table = {k: _parse(v) for k, v in raw.items()}
         JSON_FILE.write_text(json.dumps(table, indent=1, sort_keys=True), encoding="utf-8",
                              newline="\n")
+    if LEG_YAML.exists() and (not LEG_JSON.exists()
+                              or LEG_YAML.stat().st_mtime > LEG_JSON.stat().st_mtime):
+        import yaml
+        raw = yaml.safe_load(LEG_YAML.read_text(encoding="utf-8"))
+        LEG_JSON.write_text(json.dumps({k: str(v) for k, v in raw.items()}, indent=1, sort_keys=True),
+                            encoding="utf-8", newline="\n")
+    _CACHE.pop("leg", None)
     return len(_table(reload=True))
 
 
@@ -110,6 +120,16 @@ def label_tex(key, extra="", unit=None, stacked=False):
 def unit_only(u):
     """A bare '[unit]' label (bar charts of several quantities with one unit); '' if none."""
     return ("[%s]" % _unit(u, r"$\cdot$")) if u else ""
+
+
+def legend(key):
+    """A recurring legend entry from 1_edit/00_legend_labels.yaml (e.g. legend("yours"))."""
+    if "leg" not in _CACHE:
+        if LEG_YAML.exists() and (not LEG_JSON.exists() or
+                                  LEG_YAML.stat().st_mtime > LEG_JSON.stat().st_mtime):
+            sync()
+        _CACHE["leg"] = json.loads(LEG_JSON.read_text(encoding="utf-8"))
+    return _CACHE["leg"][key]
 
 
 def unit(key):
