@@ -86,6 +86,7 @@ def plots(details, reference, cfg, design=None):
     ax[0].axhline(lo, color="0.6", ls=":", lw=1)
     ax[0].set(xlabel="r / R (-)", ylabel="chord c (m)",
               title="chord: falls toward the tip within each airfoil")
+    ax[0].set_ylim(bottom=0)
     ax[1].axhline(0, color="0.7", lw=0.8)
     ax[1].set(xlabel="r / R (-)", ylabel="twist theta (deg)",
               title="twist: large at the root, small at the tip")

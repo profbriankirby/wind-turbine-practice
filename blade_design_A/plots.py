@@ -76,7 +76,7 @@ def plots(cases, res, curves):
             if c["inputs"].get("cap"):
                 ax[0].axhline(c["inputs"]["cap"], color="0.6", ls=":", lw=0.8,
                               label="chord cap")
-            ax[0].set(xlabel="radius r (m)", ylabel="chord (m)",
+            ax[0].set(xlabel="radius r (m)", ylabel="chord (m)", ylim=(0, None),
                       title="chord: largest inboard, tip loss shrinks it at the tip")
             ax[1].set(xlabel="radius r (m)", ylabel="twist (deg)",
                       title="twist = phi - alpha_d")
@@ -144,7 +144,7 @@ def manwell_chord(c, mine):
         ax[0].plot(r / R, mine["chord_m"], "o", color="C3", ms=5, label="yours")
     if i.get("cap"):
         ax[0].axhline(i["cap"], color="0.6", ls=":", lw=1, label="chord cap")
-    ax[0].set(xlabel="r / R (-)", ylabel="chord c (m)", xlim=(0, 1))
+    ax[0].set(xlabel="r / R (-)", ylabel="chord c (m)", xlim=(0, 1), ylim=(0, None))
     ax[0].set_title("Chord: on Manwell's curve inboard, below it at the tip", fontsize=10)
     ax[1].plot(r / R, F, "k-", lw=1.2, label="Prandtl tip-loss factor F")
     ax[1].plot(r / R, np.asarray(c["outputs"]["chord_m"]) / c_m, "s", color="k", mfc="none",
