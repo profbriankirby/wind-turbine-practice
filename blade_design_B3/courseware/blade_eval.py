@@ -29,7 +29,7 @@ blade-root flap moment  M = sum F_n (r - r_hub) dr  (N m; F_n the normal force p
 Shape: within each stretch of one airfoil, the chord does not increase outboard of that
 stretch's maximum (a step up where the airfoil changes is allowed: the next airfoil's lower
 design lift coefficient needs more chord -- the optimum blade has such steps).
-Robustness band (only when the spec has `hidden_band`, i.e. on Gradescope; docs/PLAN.md
+Robustness band (only when the spec has `hidden_band`, i.e. on Gradescope; 3_support/docs/PLAN.md
 decision 16): the mean Cp over n tip-speed ratios evenly spaced from (1 - w) to (1 + w) times
 the stated design TSR,
     Cp_band = (1/n) sum_k Cp(lambda_d (1 - w + 2 w k / (n - 1))),   k = 0 ... n-1,

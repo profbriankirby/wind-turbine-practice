@@ -1,6 +1,6 @@
 """
 courseware -- the grader shared by the practice pages (Pyodide, in the browser) and the
-Gradescope autograders (docs/PLAN.md decisions 4-7).
+Gradescope autograders (3_support/docs/PLAN.md decisions 4-7).
 
 Modules:
   compare  -- compare a student's outputs with the expected ones (tolerances per output);

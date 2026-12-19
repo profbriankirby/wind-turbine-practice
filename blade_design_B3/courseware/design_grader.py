@@ -17,14 +17,14 @@ Quantities come from blade_eval.evaluate; reference values from the build (refer
 the optimum blade of the same specification).
 A check with `hidden: true` (decision 16) exists only in Gradescope's configuration (the
 design tool page never gets it); its feedback names the points, not the numbers.
-Named errors (docs/PLAN.md decision 19): when the configuration lists "named_errors"
+Named errors (3_support/docs/PLAN.md decision 19): when the configuration lists "named_errors"
 ([{"id", "hint"}, ...]; Gradescope only, the design tool page never gets them), a parsed design
 is compared with each error's blade shape (courseware.blade_errors.detect, even when it breaks
 the rules: missing_B's chords exceed the transport limit); each detected error's hint is added
 to the summary, and the ids go to results["named_errors"] (Gradescope extra_data, instructor
 only, via courseware.grader.gradescope_results).
 Wording: every sentence from the messages dict (course.yaml messages design_* and check_*;
-docs/WHERE_TO_EDIT.md); numbers are formatted here.
+3_support/docs/WHERE_TO_EDIT.md); numbers are formatted here.
 Packages: standard library, numpy (and blade_eval's).
 """
 

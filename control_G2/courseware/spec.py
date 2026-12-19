@@ -1,6 +1,6 @@
 r"""
 courseware.spec -- read a page spec (assignments/<name>/page.md; format in
-docs/PRACTICE_PAGES.md) into plain data: the learning outcomes by Bloom level and the
+3_support/docs/PRACTICE_PAGES.md) into plain data: the learning outcomes by Bloom level and the
 figures (id, title, drawn for, shows, look for).
 
 Format (Markdown with fixed headings):

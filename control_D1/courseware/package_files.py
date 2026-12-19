@@ -1,7 +1,7 @@
 """
 courseware.package_files -- find the student's windpower package in an upload, whether
 Gradescope has unzipped it into a folder or the "your suite" page receives the zip itself
-(docs/PLAN.md decision 22; the Mac/PC issues discussed with the user, 2026-12-12).
+(3_support/docs/PLAN.md decision 22; the Mac/PC issues discussed with the user, 2026-12-12).
 
 What uploads look like, and what this module does about it
 ----------------------------------------------------------

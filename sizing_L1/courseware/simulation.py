@@ -1,7 +1,7 @@
 """
 courseware.simulation -- the capstone's (control H) simulation cases: run the student's
 controller in the course's turbine (courseware.plant) through a case's wind, measure the run,
-and score it against the reference controller in the same wind (docs/PLAN.md, control_H row:
+and score it against the reference controller in the same wind (3_support/docs/PLAN.md, control_H row:
 user decisions 2026-12-13).
 
 A simulation case (case["kind"] == "simulation") has

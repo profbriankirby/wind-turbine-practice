@@ -1,6 +1,6 @@
 """
 courseware.grader -- grade a student's module on the cases of an assignment and build the
-result in Gradescope's results.json format (docs/PLAN.md decisions 4-7).
+result in Gradescope's results.json format (3_support/docs/PLAN.md decisions 4-7).
 
 Case (one entry of cases/visible.json or cases/hidden.json, made by make_cases_<folder>.py from the
 test plan in assignment_<name>.yaml):
@@ -12,7 +12,7 @@ Score of a case: points x (outputs within tolerance) / (outputs) -- partial cred
 
 Wording: every sentence a student reads comes from the messages dict (course.yaml
 "messages:" merged with the assignment's overrides, written to messages.json by the build;
-docs/WHERE_TO_EDIT.md).  Templates use {named} fields; a field a template leaves out is
+3_support/docs/WHERE_TO_EDIT.md).  Templates use {named} fields; a field a template leaves out is
 simply not shown, a misspelled one is shown as {name} (never a crash).
 Feedback: visible cases show, for a failed output, the worst entry (student's value,
 expected value, allowed error, and the input there when index_input names it); hidden cases

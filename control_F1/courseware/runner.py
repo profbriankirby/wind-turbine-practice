@@ -1,6 +1,6 @@
 """
 courseware.runner -- call one function of a student's module and return its outputs: the
-code that runs on the student's side of the isolation boundary (docs/PLAN.md decision 6).
+code that runs on the student's side of the isolation boundary (3_support/docs/PLAN.md decision 6).
 
 As a child process (Gradescope):  python runner.py  < request.json  > reply.json
   (python runner.py --serve: the capstone's step-by-step server, serve() below)
@@ -34,7 +34,7 @@ import numpy as np
 
 
 
-PACKAGE = "windpower"          # the students' package (docs/INTERFACE.md)
+PACKAGE = "windpower"          # the students' package (3_support/docs/INTERFACE.md)
 
 class StudentError(Exception):
     """An error in the student's function, with a code and details for the message."""
@@ -56,7 +56,7 @@ def load_module(path=None, source=None, name="student_submission"):
         return mod
     folder = os.path.dirname(os.path.abspath(path))
     if os.path.basename(folder) == PACKAGE:
-        # a module of the students' package (docs/INTERFACE.md): imported as
+        # a module of the students' package (3_support/docs/INTERFACE.md): imported as
         # windpower.<module>, so it can import the package's other modules
         for key in [k for k in sys.modules if k == PACKAGE or k.startswith(PACKAGE + ".")]:
             del sys.modules[key]                    # a fresh package for every submission

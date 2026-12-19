@@ -1,13 +1,13 @@
 """
 courseware.practice -- the Python side of a practice page (runs in the browser in Pyodide;
-docs/PLAN.md decision 2): grade the student's source text on the visible cases, in-process,
+3_support/docs/PLAN.md decision 2): grade the student's source text on the visible cases, in-process,
 and draw the assignment's figures.
 
 The page writes these files into Pyodide's file system: courseware/*.py, cases/visible.json,
 messages.json (the wording, from course.yaml and assignment_<name>.yaml),
 curves.json (reference curves for the figures, optional), spec.json (the practice-page spec:
 learning outcomes, and per figure id its title, "shows" and "look for" text;
-docs/PRACTICE_PAGES.md) and plots_<folder>.py (the assignment's figure function
+3_support/docs/PRACTICE_PAGES.md) and plots_<folder>.py (the assignment's figure function
 plots(cases, results, curves) -> list of (figure id, case name, matplotlib figure)).
 run_checks(source) returns JSON text: {"score", "output", "tests": [...], "figures":
 [{"id", "case", "title", "shows", "look_for", "follow_up", "png_base64"}]}.
@@ -114,7 +114,7 @@ SUITE_ORDER = ("tables", "operating_point", "rotor_dynamics", "torque_law", "pit
 
 def run_suite(data, folder=".", work_root=None):
     """The capstone's practice run on the student's zipped package (module header; docs:
-    the control_H row of docs/PLAN.md).  The page also writes windpower/ (the course's
+    the control_H row of 3_support/docs/PLAN.md).  The page also writes windpower/ (the course's
     given.py and data), reference/<module>.py (the course's versions), cases/uses/<module>.json
     (each module's visible cases).  Returns the same JSON as run_checks."""
     import shutil

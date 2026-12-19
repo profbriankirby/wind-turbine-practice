@@ -1,0 +1,70 @@
+"""
+beam_fe.py -- Beam Finite Elements and Tower Modes (M2: the IEA 15-MW).
+
+Your name:
+
+Write the five functions below: the stiffness and mass matrices of a beam element in
+plane bending, Euler-Bernoulli (eb_element) and Timoshenko (timoshenko_element); the
+assembly of a chain of elements into the beam's matrices (assemble); its natural
+frequencies with some degrees of freedom held fixed (natural_modes); and the natural
+frequencies of the IEA 15-MW's tower, a tapered beam clamped at its base with the
+rotor and nacelle on top (tower_modes).  The rules are in your homework and in the
+docstrings.  This file is a module of your package windpower: keep it in your windpower
+folder (later assignments use it).  You may use numpy and scipy (scipy.linalg.eigh solves
+the generalized eigenproblem).  Keep the function names and arguments exactly as given (the
+hidden Gradescope cases pass other numbers).
+
+Degrees of freedom: two per node, the deflection w (m) and the rotation theta (rad), in the
+order [w_1, theta_1, w_2, theta_2, ...] from the first node (the base) to the last.
+"""
+
+import numpy as np
+from scipy.linalg import eigh
+
+
+def eb_element(EI_Nm2, m_kg_m, L_m):
+    """Euler-Bernoulli beam element (Hermite cubic shape functions) of length L:
+      K = EI / L^3 [[12, 6L, -12, 6L], [6L, 4L^2, -6L, 2L^2], [-12, -6L, 12, -6L],
+                    [6L, 2L^2, -6L, 4L^2]]
+      M = m L / 420 [[156, 22L, 54, -13L], [22L, 4L^2, 13L, -3L^2], [54, 13L, 156, -22L],
+                     [-13L, -3L^2, -22L, 4L^2]]   (the consistent mass matrix)
+    Returns {"K": 4x4, "M": 4x4} (nested lists or numpy arrays)."""
+    raise NotImplementedError
+
+
+def timoshenko_element(EI_Nm2, kGA_N, m_kg_m, rhoI_kg_m, L_m):
+    """The simple Timoshenko element: w and theta interpolated linearly (they are
+    independent: theta is no longer dw/dx), the shear strain gamma = dw/dx - theta taken at
+    the element's middle (one-point integration: integrating it exactly makes a slender
+    element lock),
+      B_s = [-1/L, -1/2, 1/L, -1/2],
+      K = EI / L [[0, 0, 0, 0], [0, 1, 0, -1], [0, 0, 0, 0], [0, -1, 0, 1]] + kGA L B_s^T B_s,
+      M: m L / 6 [[2, 1], [1, 2]] on (w_1, w_2) and rhoI L / 6 [[2, 1], [1, 2]] on
+         (theta_1, theta_2)
+    Returns {"K": 4x4, "M": 4x4}."""
+    raise NotImplementedError
+
+
+def assemble(K_elements, M_elements):
+    """The matrices of a chain of elements (element e from node e to node e + 1):
+    add each element's 4x4 K and M into the global matrices at rows and columns 2e .. 2e+3;
+    neighboring elements share a node, so their blocks overlap by 2 x 2.
+    Returns {"K": N x N, "M": N x N}, N = 2 (number of elements + 1)."""
+    raise NotImplementedError
+
+
+def natural_modes(K, M, fixed_dofs, n_modes):
+    """The lowest natural frequencies: remove the rows and columns of the fixed
+    degrees of freedom, solve K phi = omega^2 M phi (scipy.linalg.eigh(K, M)), and convert:
+    f = omega / (2 pi).  Returns {"f_Hz": [the lowest n_modes, ascending]}."""
+    raise NotImplementedError
+
+
+def tower_modes(z_m, EI_Nm2, m_kg_m, M_top_kg, J_top_kg_m2, n_per_segment, n_modes):
+    """The tower's lowest natural frequencies.  z_m: heights of the stations above
+    the base (m); EI_Nm2, m_kg_m: the bending stiffness and mass per length there.  Split
+    each interval between stations into n_per_segment equal Euler-Bernoulli elements, each
+    with EI and m interpolated linearly at its middle; assemble; add the rotor-nacelle mass
+    M_top to the top node's deflection and its rotary inertia J_top to the top node's
+    rotation; clamp the base (w = theta = 0).  Returns {"f_Hz": [the lowest n_modes]}."""
+    raise NotImplementedError
