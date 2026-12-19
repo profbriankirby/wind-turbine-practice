@@ -19,6 +19,7 @@ import textwrap
 
 import numpy as np
 import matplotlib.pyplot as plt
+from courseware.axis_labels import label as axl, unit_only   # labels from 1_edit/00_axis_labels.yaml
 
 
 def _student(res, i):
@@ -93,7 +94,7 @@ def _panel(ax, ptitle, unit, items):
     ax.set_xlim(-0.75, len(bars) - 0.25)
     ax.set_xticks(x)
     ax.set_xticklabels([textwrap.fill(it[0], 9) for it in bars], fontsize=8)
-    ax.set_ylabel(ul if ul else "(-)")
+    ax.set_ylabel(unit_only(ul))                    # bars of one unit; none if dimensionless
     ax.set_title(ptitle, fontsize=9)
     ax.axhline(0, color="k", lw=0.6)
     ax.grid(alpha=0.3, axis="y")
@@ -129,7 +130,7 @@ def plots(cases, res, curves):
             ax.plot(x, ref["M_Nm"], "k-", lw=1.5, label="reference")
             if mine:
                 ax.plot(x, mine["M_Nm"], "--", color="C3", lw=1.3, label="yours")
-            ax.set(xlabel="radius (m)", ylabel="flapwise moment (N m)",
+            ax.set(xlabel=axl("radius"), ylabel=axl("flap_moment"),
                    title="Flapwise bending moment along the blade")
             ax.grid(alpha=0.3)
             ax.legend(fontsize=8)
@@ -143,20 +144,20 @@ def plots(cases, res, curves):
             if mine:
                 ax.plot(n, 1e3 * np.asarray(mine["t_m"], float), "o", color="C3", mfc="none",
                         label="cap, yours")
-            ax.set(xlabel="station (root to tip)", ylabel="cap thickness (mm)",
+            ax.set(xlabel=axl("station_blade"), ylabel=axl("cap_thickness"),
                    title="Spar caps for strength and fatigue")
             ax.grid(alpha=0.3)
             ax.legend(fontsize=8)
             out.append(("caps", c["name"], fig))
         elif f == "tip_deflection":
             fig, ax = plt.subplots(figsize=(5, 3.4))
-            _bars(ax, ["tip deflection"], ref["delta_m"], mine["delta_m"] if mine else None, "m")
+            _bars(ax, ["tip deflection"], ref["delta_m"], mine["delta_m"] if mine else None, axl("tip_deflection"))
             ax.set_title("Tip deflection under the design moment", fontsize=10)
             out.append(("deflection", c["name"], fig))
         elif f == "stiffness_factor":
             fig, ax = plt.subplots(1, 2, figsize=(9, 3.4))
-            _bars(ax[0], ["k"], ref["k"], mine["k"] if mine else None, "factor on the caps")
-            _bars(ax[1], ["deflection"], ref["delta_m"], mine["delta_m"] if mine else None, "m")
+            _bars(ax[0], ["k"], ref["k"], mine["k"] if mine else None, axl("stiff_factor"))
+            _bars(ax[1], ["deflection"], ref["delta_m"], mine["delta_m"] if mine else None, axl("tip_deflection"))
             ax[1].axhline(inp["delta_allow_m"], color="k", ls="--", lw=0.8)
             fig.suptitle("Caps thickened until the tip deflection fits the allowance (dashed)",
                          fontsize=10)
@@ -171,7 +172,7 @@ def plots(cases, res, curves):
                 ax.plot([-inp["overhang_m"], mine["x_tip_m"][0]],
                         [inp["z_hub_m"], mine["z_tip_m"][0]], "--", color="C3", lw=1.5,
                         label="blade (yours)")
-            ax.set(xlabel="x, downwind (m)", ylabel="height (m)",
+            ax.set(xlabel=axl("downwind"), ylabel=axl("height"),
                    title="Clearance %.2f m (reference)" % ref["clearance_m"][0])
             ax.set_aspect("equal", adjustable="datalim")
             ax.legend(fontsize=8)
@@ -182,8 +183,8 @@ def plots(cases, res, curves):
             rho = (inp["r_hub_m"] + s) * np.cos(np.radians(inp["cone_deg"]))
             fig, ax = plt.subplots(1, 2, figsize=(10, 3.4))
             ax[0].plot(s, m * rho**2, "k-")
-            ax[0].set(xlabel="distance from the blade root (m)",
-                      ylabel="m rho^2 (kg m)", title="Where the inertia comes from")
+            ax[0].set(xlabel=axl("root_distance"),
+                      ylabel=axl("inertia_density"), title="Where the inertia comes from")
             ax[0].grid(alpha=0.3)
             _panel(ax[1], "Rotor inertia about the shaft", "kg m^2",
                    [("blades", _v(ref, "J_blades_kg_m2"), _v(mine, "J_blades_kg_m2")),

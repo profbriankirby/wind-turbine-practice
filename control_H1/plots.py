@@ -22,6 +22,7 @@ Packages: numpy, matplotlib.
 
 import numpy as np
 import matplotlib.pyplot as plt
+from courseware.axis_labels import label as axl   # labels from 1_edit/00_axis_labels.yaml
 
 
 def _student(res, i):
@@ -57,10 +58,10 @@ def plots(cases, res, curves):
             ax[3].plot(mine["t_s"], 1e-6 * np.asarray(mine["P_elec"]), "--", color="C3",
                        lw=1.2, label="yours")
         ax[1].axhline(rpm * curves.get("trip", 1.2) * Wr, color="0.5", ls=":", lw=0.9)
-        ax[0].set(ylabel="wind (m/s)", title="Capstone: %s" % c["name"].split(": ", 1)[-1])
-        ax[1].set(ylabel="rotor speed (rpm)")
-        ax[2].set(ylabel="pitch (deg)")
-        ax[3].set(ylabel="power (MW)", xlabel="time (s)")
+        ax[0].set(ylabel=axl("wind_speed"), title="Capstone: %s" % c["name"].split(": ", 1)[-1])
+        ax[1].set(ylabel=axl("rotor_speed"))
+        ax[2].set(ylabel=axl("pitch"))
+        ax[3].set(ylabel=axl("power"), xlabel=axl("time"))
         for a in ax:
             a.grid(alpha=0.3)
             a.legend(fontsize=7, loc="upper right")
@@ -78,7 +79,7 @@ def plots(cases, res, curves):
             if st:
                 ax[0].plot(lam, np.asarray(st["Cp"])[:, j], "o", color="C3", mfc="none",
                            ms=5, label="your tables.py, pitch %g deg" % b)
-        ax[0].set(xlabel="tip-speed ratio lambda", ylabel="power coefficient Cp",
+        ax[0].set(xlabel=axl("tsr"), ylabel=axl("cp"),
                   ylim=(-0.2, 0.6), title="Your performance table")
         pc = curves.get("power_course")
         if pc:
@@ -88,7 +89,7 @@ def plots(cases, res, curves):
         if ps:
             ax[1].plot(ps["U_m_s"], 1e-6 * np.asarray(ps["P_elec_W"]), "--", color="C3",
                        lw=1.3, label="from your table")
-        ax[1].set(xlabel="wind speed (m/s)", ylabel="electrical power (MW)",
+        ax[1].set(xlabel=axl("wind_speed"), ylabel=axl("elec_power"),
                   title="The ideal operating schedule fed by each table")
         for a in ax:
             a.grid(alpha=0.3)

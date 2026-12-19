@@ -4,7 +4,7 @@
 named_errors_aero_tables.py -- the performance-tables assignment (steady BEM and the tables): the graded
 functions written standalone, as a student's module of the windpower package would be (they
 use windpower.given.polar_at), with a switch for each likely mistake listed under
-`named_errors:` in family_aero_tables.yaml (docs/PLAN.md decision 19).  make_cases_aero_tables.py uses it (1) to
+`named_errors:` in family_aero_tables.yaml (3_support/docs/PLAN.md decision 19).  make_cases_aero_tables.py uses it (1) to
 check it against the course's reference BEM, (2) to compute each error's outputs on every
 case (its signature, kept in the Gradescope cases) and (3) to write the reference solution
 and a sample submission per error.

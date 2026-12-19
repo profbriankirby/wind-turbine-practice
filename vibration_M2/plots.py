@@ -18,6 +18,7 @@ import textwrap
 
 import numpy as np
 import matplotlib.pyplot as plt
+from courseware.axis_labels import label as axl, unit_only   # labels from 1_edit/00_axis_labels.yaml
 
 
 # --- real values, not ratios: one panel per group of quantities in one unit ---
@@ -75,7 +76,7 @@ def _panel(ax, ptitle, unit, items):
     ax.set_xlim(-0.75, len(bars) - 0.25)
     ax.set_xticks(x)
     ax.set_xticklabels([textwrap.fill(it[0], 9) for it in bars], fontsize=8)
-    ax.set_ylabel(ul if ul else "(-)")
+    ax.set_ylabel(unit_only(ul))                    # bars of one unit; none if dimensionless
     ax.set_title(ptitle, fontsize=9)
     ax.axhline(0, color="k", lw=0.6)
     ax.grid(alpha=0.3, axis="y")
@@ -155,7 +156,7 @@ def plots(cases, res, curves):
                                                ec="C0", lw=1.3))
                 n = mat.shape[0]
                 ax.set(title="%s (%d x %d)" % (ttl, n, n), xticks=range(n), yticks=range(n))
-                fig.colorbar(im, ax=ax, fraction=0.046, label="log10 |K_ij|  (K in N/m, N/rad, N m/rad)")
+                fig.colorbar(im, ax=ax, fraction=0.046, label=axl("stiffness_log"))
             fig.suptitle("Assembly: each element's 4 x 4 block (blue) overlaps its neighbor's on "
                          "their shared node", fontsize=10)
             fig.tight_layout()

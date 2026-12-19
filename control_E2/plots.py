@@ -16,6 +16,7 @@ Packages: numpy, matplotlib.
 
 import numpy as np
 import matplotlib.pyplot as plt
+from courseware.axis_labels import label as axl   # labels from 1_edit/00_axis_labels.yaml
 
 RPM = 30 / np.pi                                    # rad/s -> rpm
 REGION_COLOR = {1.0: "0.6", 1.5: "C0", 2.0: "C2", 2.5: "C1", 3.0: "C4"}
@@ -47,7 +48,7 @@ def plots(cases, res, curves):
             if mine:
                 ax.plot(W, -np.asarray(mine["Q_gen_Nm"], float) / 1e6, "o", color="C3",
                         mfc="none", ms=6, label="yours")
-            ax.set(xlabel="filtered rotor speed (rpm)", ylabel="generator torque -Q_gen (MN m)",
+            ax.set(xlabel=axl("filtered_speed"), ylabel=axl("gen_torque_neg"),
                    title="Torque law: %s" % c["name"].split(": ", 1)[-1])
             ax.grid(alpha=0.3)
             ax.legend(fontsize=8, loc="upper left")
@@ -66,9 +67,9 @@ def plots(cases, res, curves):
                            color="C3", lw=1.2, label="filtered, yours")
                 ax[1].plot(t, -np.asarray(mine["Q_gen_Nm"], float) / 1e6, "--", color="C3",
                            lw=1.2, label="yours")
-            ax[0].set(ylabel="rotor speed (rpm)",
+            ax[0].set(ylabel=axl("rotor_speed"),
                       title="Torque controller: %s" % c["name"].split(": ", 1)[-1])
-            ax[1].set(xlabel="time (s)", ylabel="generator torque -Q_gen (MN m)")
+            ax[1].set(xlabel=axl("time"), ylabel=axl("gen_torque_neg"))
             for a in ax:
                 a.grid(alpha=0.3)
                 a.legend(fontsize=8, loc="best")

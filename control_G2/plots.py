@@ -17,6 +17,7 @@ Packages: numpy, matplotlib.
 
 import numpy as np
 import matplotlib.pyplot as plt
+from courseware.axis_labels import label as axl   # labels from 1_edit/00_axis_labels.yaml
 
 
 def _student(res, i):
@@ -42,7 +43,7 @@ def plots(cases, res, curves):
             if mine:
                 ax.axvline(float(mine["feather_deg"]), color="C3", ls="--", lw=1.4,
                            label="yours %.2f deg" % float(mine["feather_deg"]))
-            ax.set(xlabel="pitch (deg)", ylabel="torque coefficient CQ", xlim=(0, 92),
+            ax.set(xlabel=axl("pitch"), ylabel=axl("cq"), xlim=(0, 92),
                    title="Feather pitch: zero aerodynamic torque with the rotor at rest")
             ax.grid(alpha=0.3)
             ax.legend(fontsize=8)
@@ -60,7 +61,7 @@ def plots(cases, res, curves):
                            (p["U_restart_m_s"], "restart")):
                 ax[0].axhline(v, color="0.5", ls=":", lw=0.9)
                 ax[0].annotate(lab, (t[-1], v), fontsize=7, ha="right", va="bottom")
-            ax[0].set(ylabel="wind (m/s)", title="Supervisor: %s" % c["name"].split(": ", 1)[-1])
+            ax[0].set(ylabel=axl("wind_speed"), title="Supervisor: %s" % c["name"].split(": ", 1)[-1])
             ax[0].legend(fontsize=7, loc="upper left")
             rpm = 30 / np.pi
             ax[1].plot(t, rpm * np.asarray(inp["Omega_rad_s"]), "k-", lw=1.3)
@@ -68,14 +69,14 @@ def plots(cases, res, curves):
                           lw=0.9)
             ax[1].axhline(rpm * p["brake_speed_fraction"] * p["Omega_ref_rad_s"], color="0.5",
                           ls="--", lw=0.8)
-            ax[1].set(ylabel="rotor speed (rpm)")
+            ax[1].set(ylabel=axl("rotor_speed"))
             ax[2].fill_between(t, -0.4, 3.4, where=np.asarray(ref["brake_on"]) > 0,
                                color="0.88", step="post", label="brake on (reference)")
             ax[2].step(t, ref["mode"], "k-", where="post", lw=1.5, label="reference")
             if mine:
                 ax[2].step(t, mine["mode"], "--", color="C3", where="post", lw=1.3,
                            label="yours")
-            ax[2].set(xlabel="time (s)", ylabel="mode", ylim=(-0.4, 3.4),
+            ax[2].set(xlabel=axl("time"), ylabel=axl("mode"), ylim=(-0.4, 3.4),
                       yticks=[0, 1, 2, 3],
                       yticklabels=["parked", "starting", "running", "stopping"])
             ax[2].legend(fontsize=7, loc="upper right")

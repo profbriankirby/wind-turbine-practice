@@ -3,7 +3,7 @@
 """
 named_errors_control_D.py -- control D (open-loop rotor dynamics): the two graded functions written
 standalone (numpy only), with a switch for each likely mistake listed under `named_errors:`
-in family_control_D.yaml (docs/PLAN.md decision 19).  make_cases_control_D.py uses it (1) to check it against the
+in family_control_D.yaml (3_support/docs/PLAN.md decision 19).  make_cases_control_D.py uses it (1) to check it against the
 turbine_dynamics reference with no error, (2) to compute each error's outputs on every case
 -- its signature, kept in the Gradescope cases for detection -- and (3) to write a sample
 submission per error, tests/solutions/<version>/err_<id>.py, and the reference solution.

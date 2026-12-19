@@ -3,7 +3,7 @@
 """
 named_errors_control_E.py -- control E (the generator torque law): the two graded functions written
 standalone (numpy only), with a switch for each likely mistake listed under `named_errors:`
-in family_control_E.yaml (docs/PLAN.md decision 19).  make_cases_control_E.py uses it (1) to check it against the
+in family_control_E.yaml (3_support/docs/PLAN.md decision 19).  make_cases_control_E.py uses it (1) to check it against the
 turbine_dynamics reference with no error, (2) to compute each error's outputs on every case
 -- its signature, kept in the Gradescope cases for detection -- and (3) to write the reference
 solution and a sample submission per error, tests/solutions/<version>/err_<id>.py.

@@ -24,6 +24,7 @@ Packages: numpy, matplotlib.
 
 import numpy as np
 import matplotlib.pyplot as plt
+from courseware.axis_labels import label as axl   # labels from 1_edit/00_axis_labels.yaml
 
 
 def _student(res, i):
@@ -56,9 +57,9 @@ def plots(cases, res, curves):
                            ms=4, label="a', yours")
                 ax[1].plot(rR, np.asarray(mine["alpha_deg"], float), "o", color="C3",
                            mfc="none", ms=5, label="yours")
-            ax[0].set(xlabel="r/R", ylabel="induction factor", ylim=(-0.05, 0.8),
+            ax[0].set(xlabel=axl("r_over_R"), ylabel=axl("induction"), ylim=(-0.05, 0.8),
                       title="Induction along the blade")
-            ax[1].set(xlabel="r/R", ylabel="angle of attack (deg)",
+            ax[1].set(xlabel=axl("r_over_R"), ylabel=axl("aoa"),
                       title="Angle of attack along the blade")
             for a in ax:
                 a.grid(alpha=0.3)
@@ -75,7 +76,7 @@ def plots(cases, res, curves):
                         ms=5, label="Fn, yours")
                 ax.plot(rR, np.asarray(mine["Ft_N_m"], float), "s", color="C3", mfc="none",
                         ms=4, label="Ft, yours")
-            ax.set(xlabel="r/R", ylabel="force per unit span (N/m)",
+            ax.set(xlabel=axl("r_over_R"), ylabel=axl("force_span"),
                    title="Section loads: normal (thrust) and tangential (torque) per blade")
             ax.grid(alpha=0.3)
             ax.legend(fontsize=8)
@@ -83,13 +84,13 @@ def plots(cases, res, curves):
         elif c["function"] == "rotor_coefficients":
             U = np.asarray(inp["U_m_s"], float)
             fig, ax = plt.subplots(1, 2, figsize=(10, 3.8))
-            for a, key, sc, lab in ((ax[0], "P_W", 1e-3, "aerodynamic power (kW)"),
-                                    (ax[1], "T_N", 1e-3, "thrust (kN)")):
+            for a, key, sc, lab in ((ax[0], "P_W", 1e-3, axl("aero_power", unit="kW")),
+                                    (ax[1], "T_N", 1e-3, axl("thrust", unit="kN"))):
                 a.plot(U, sc * np.asarray(ref[key]), "kx-", ms=8, lw=0.8, label="reference")
                 if mine:
                     a.plot(U, sc * np.asarray(mine[key], float), "o", color="C3", mfc="none",
                            ms=6, label="yours")
-                a.set(xlabel="wind speed U (m/s)", ylabel=lab)
+                a.set(xlabel=axl("wind_speed"), ylabel=lab)
                 a.grid(alpha=0.3)
             ax[0].legend(fontsize=8)
             fig.suptitle("Rotor sweep at the design tip-speed ratio: %s" % _short(c["name"]),
@@ -115,7 +116,7 @@ def plots(cases, res, curves):
             ax.plot([], [], "x-", color="0.35", label="reference, the grid's pitches")
             ax.axhline(16 / 27, color="0.6", ls=":", lw=1, label="Betz limit 16/27")
             lo = min(0.0, np.nanmin(Cp))
-            ax.set(xlabel="tip-speed ratio lambda", ylabel="power coefficient Cp",
+            ax.set(xlabel=axl("tsr"), ylabel=axl("cp"),
                    ylim=(max(lo, -0.6), 0.65), title="Cp table: %s" % _short(c["name"]))
             ax.grid(alpha=0.3)
             ax.legend(fontsize=8, loc="lower left")
@@ -134,7 +135,7 @@ def plots(cases, res, curves):
                         mfc="none", ms=6, label="yours (theta_K %.2f deg)"
                         % float(mine["theta_K_deg"]))
             ax.axhline(0, color="0.5", lw=0.8)
-            ax.set(xlabel="pitch beta (deg)", ylabel="dP/dbeta (MW per rad)",
+            ax.set(xlabel=axl("pitch"), ylabel=axl("dp_dbeta"),
                    title="Pitch sensitivity along the rated-power line")
             ax.grid(alpha=0.3)
             ax.legend(fontsize=8)

@@ -4,7 +4,7 @@
 named_errors_control_G.py -- control G (the supervisor of a wind turbine: start from rest, normal
 operation, shutdown above cut-out or on overspeed, restart with hysteresis): the graded
 functions written standalone, as a student's module would be, with a switch for each likely
-mistake listed under `named_errors:` in family_control_G.yaml (docs/PLAN.md decision 19).  make_cases_control_G.py
+mistake listed under `named_errors:` in family_control_G.yaml (3_support/docs/PLAN.md decision 19).  make_cases_control_G.py
 uses it (1) to check it against the reference (turbine_dynamics tdyn.control.supervisor,
 step 10e), (2) to compute each error's outputs on every case (its signature, kept in the
 Gradescope cases) and (3) to write the reference solution and a sample submission per error.

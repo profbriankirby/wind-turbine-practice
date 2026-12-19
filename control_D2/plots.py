@@ -19,6 +19,7 @@ Packages: numpy, matplotlib.
 
 import numpy as np
 import matplotlib.pyplot as plt
+from courseware.axis_labels import label as axl   # labels from 1_edit/00_axis_labels.yaml
 
 RPM = 30 / np.pi                                    # rad/s -> rpm
 
@@ -49,7 +50,7 @@ def plots(cases, res, curves):
                 ax.plot(t[:len(mine["Omega_rad_s"])],
                         np.asarray(mine["Omega_rad_s"], float) * RPM, "--", color="C3",
                         lw=1.3, label="yours")
-            ax.set(xlabel="time (s)", ylabel="rotor speed (rpm)",
+            ax.set(xlabel=axl("time"), ylabel=axl("rotor_speed"),
                    title="Rotor speed: %s" % c["name"].split(": ", 1)[-1])
             ax.grid(alpha=0.3)
             ax.legend(fontsize=8, loc="lower right")
@@ -66,7 +67,7 @@ def plots(cases, res, curves):
                 ax.plot(W, np.asarray(mine["Q_gen_Nm"], float) / 1e6, "s", color="C3", ms=5,
                         mfc="none", label="Q_gen, yours")
             ax.axhline(0, color="0.5", lw=0.8)
-            ax.set(xlabel="rotor speed (rpm)", ylabel="torque on the rotor (MN m)",
+            ax.set(xlabel=axl("rotor_speed"), ylabel=axl("rotor_torque"),
                    title="Torques: %s" % c["name"].split(": ", 1)[-1])
             ax.grid(alpha=0.3)
             ax.legend(fontsize=8, loc="best")

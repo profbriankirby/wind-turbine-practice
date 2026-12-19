@@ -24,6 +24,7 @@ Packages: numpy, matplotlib.
 
 import numpy as np
 import matplotlib.pyplot as plt
+from courseware.axis_labels import label as axl
 
 
 def _stretches(names):
@@ -65,8 +66,8 @@ def plots(details, reference, cfg, design=None):
     ax.axhline(16 / 27, color="0.7", ls=":", lw=1)
     ax.text(ev["tsr"][0], 16 / 27, " Betz limit 16/27", va="bottom", fontsize=8,
             color="0.4")
-    ax.set(xlabel="tip-speed ratio  lambda = Omega R / U  (-)",
-           ylabel="power coefficient Cp (-)",
+    ax.set(xlabel=axl("tsr"),
+           ylabel=axl("cp"),
            title="Power coefficient at U = %.2f m/s (steady BEM, tip loss, polars at "
                  "own Re)" % spec["U_m_s"])
     ax.set_ylim(0, 0.62)
@@ -84,11 +85,11 @@ def plots(details, reference, cfg, design=None):
     lo, hi = spec["rules"]["chord_m"]
     ax[0].axhline(hi, color="0.6", ls=":", lw=1, label="chord limit %.2f m" % hi)
     ax[0].axhline(lo, color="0.6", ls=":", lw=1)
-    ax[0].set(xlabel="r / R (-)", ylabel="chord c (m)",
+    ax[0].set(xlabel=axl("r_over_R"), ylabel=axl("chord"),
               title="chord: falls toward the tip within each airfoil")
     ax[0].set_ylim(bottom=0)
     ax[1].axhline(0, color="0.7", lw=0.8)
-    ax[1].set(xlabel="r / R (-)", ylabel="twist theta (deg)",
+    ax[1].set(xlabel=axl("r_over_R"), ylabel=axl("twist"),
               title="twist: large at the root, small at the tip")
     for a in ax:
         a.set_xlim(0, 1)
@@ -106,7 +107,7 @@ def plots(details, reference, cfg, design=None):
                 label="your alpha (%s)" % n if n else "your alpha")
         ax.plot(r[s:e] / R, best[s:e], "--", color=color.get(n, "C3"), lw=1.2,
                 label="best L/D angle (%s)" % n if n else "best L/D angle")
-    ax.set(xlabel="r / R (-)", ylabel="angle of attack alpha (deg)", xlim=(0, 1),
+    ax.set(xlabel=axl("r_over_R"), ylabel=axl("aoa"), xlim=(0, 1),
            title="Angle of attack at your design TSR %.2f vs each airfoil's best "
                  "lift-to-drag angle" % (design["design_TSR"] if design else np.nan))
     ax.grid(alpha=0.3)

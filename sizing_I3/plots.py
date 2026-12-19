@@ -20,6 +20,7 @@ import textwrap
 
 import numpy as np
 import matplotlib.pyplot as plt
+from courseware.axis_labels import label as axl, unit_only   # labels from 1_edit/00_axis_labels.yaml
 
 
 def _student(res, i):
@@ -93,7 +94,7 @@ def _panel(ax, ptitle, unit, items):
     ax.set_xlim(-0.75, len(bars) - 0.25)
     ax.set_xticks(x)
     ax.set_xticklabels([textwrap.fill(it[0], 9) for it in bars], fontsize=8)
-    ax.set_ylabel(ul if ul else "(-)")
+    ax.set_ylabel(unit_only(ul))                    # bars of one unit; none if dimensionless
     ax.set_title(ptitle, fontsize=9)
     ax.axhline(0, color="k", lw=0.6)
     ax.grid(alpha=0.3, axis="y")
@@ -131,7 +132,7 @@ def plots(cases, res, curves):
             if mine:
                 ax.plot(inp["t_s"], mine["U_m_s"], "--", color="C3", lw=1.3,
                         label="yours (V_gust %.2f m/s)" % mine["V_gust_m_s"][0])
-            ax.set(xlabel="time (s)", ylabel="hub-height wind (m/s)",
+            ax.set(xlabel=axl("time"), ylabel=axl("hub_wind"),
                    title="Extreme operating gust: %s" % c["name"].split(": ", 1)[-1])
             ax.grid(alpha=0.3)
             ax.legend(fontsize=8)
@@ -143,7 +144,7 @@ def plots(cases, res, curves):
             ax.bar(mid, ref["p"], 0.8 * np.diff(e), color="0.75", label="reference")
             if mine:
                 ax.plot(mid, mine["p"], "o", color="C3", mfc="none", ms=8, label="yours")
-            ax.set(xlabel="mean wind of the bin (m/s)", ylabel="probability",
+            ax.set(xlabel=axl("bin_wind"), ylabel=axl("probability"),
                    title="Rayleigh bins, mean wind %.1f m/s (sum %.3f)"
                    % (inp["V_ave_m_s"], sum(ref["p"])))
             ax.grid(alpha=0.3, axis="y")
@@ -155,15 +156,15 @@ def plots(cases, res, curves):
             for k, x in enumerate(inp["histories"]):
                 ax[0].plot(np.asarray(x, float), lw=0.8, color=str(0.15 + 0.25 * k),
                            label="history %d (x %.3g in the life)" % (k + 1, inp["repeats"][k]))
-            unit = ("flapwise root moment (N m)" if "flapwise" in c["name"]
-                    else "load (-): the standard's example")
-            ax[0].set(xlabel="sample", ylabel=unit,
+            flap = "flapwise" in c["name"]
+            unit = axl("flap_moment") if flap else axl("load", extra=" (the standard's example)")
+            ax[0].set(xlabel=axl("sample"), ylabel=unit,
                       title="Fatigue: %s" % c["name"].split(": ", 1)[-1])
             ax[0].legend(fontsize=7)
             ax[0].grid(alpha=0.3)
             _bars(ax[1], ["DEL (m %g, N_eq %.3g)" % (inp["m"], inp["n_eq"])], ref["DEL"],
-                  mine["DEL"] if mine else None, "DEL, " + unit.split(" (")[0]
-                  + (" (N m)" if "N m" in unit else " (-)"))
+                  mine["DEL"] if mine else None,
+                  axl("del_load", unit="N m" if flap else ""))
             ax[1].set_title("cycles counted: reference %.4g%s" % (
                 ref["cycles"][0], ", yours %.4g" % mine["cycles"][0] if mine else ""),
                 fontsize=9)
@@ -177,7 +178,7 @@ def plots(cases, res, curves):
             if mine:
                 ax.plot(b, mine["M_flap_b_Nm"], "o", color="C3", mfc="none", label="flapwise, yours")
                 ax.plot(b, mine["M_edge_b_Nm"], "s", color="C3", mfc="none", label="edgewise, yours")
-            ax.set(xlabel="pitch (deg)", ylabel="root moment in the blade frame (N m)",
+            ax.set(xlabel=axl("pitch"), ylabel=axl("root_moment_bf"),
                    title="The same rotor-frame moments seen by the pitched blade")
             ax.grid(alpha=0.3)
             ax.legend(fontsize=8)

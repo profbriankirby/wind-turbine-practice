@@ -19,6 +19,7 @@ import textwrap
 
 import numpy as np
 import matplotlib.pyplot as plt
+from courseware.axis_labels import label as axl, unit_only   # labels from 1_edit/00_axis_labels.yaml
 
 
 def _student(res, i):
@@ -93,7 +94,7 @@ def _panel(ax, ptitle, unit, items):
     ax.set_xlim(-0.75, len(bars) - 0.25)
     ax.set_xticks(x)
     ax.set_xticklabels([textwrap.fill(it[0], 9) for it in bars], fontsize=8)
-    ax.set_ylabel(ul if ul else "(-)")
+    ax.set_ylabel(unit_only(ul))                    # bars of one unit; none if dimensionless
     ax.set_title(ptitle, fontsize=9)
     ax.axhline(0, color="k", lw=0.6)
     ax.grid(alpha=0.3, axis="y")
@@ -140,7 +141,7 @@ def plots(cases, res, curves):
             keys = ["sigma_b_Pa", "tau_Pa", "sigma_a_Pa", "von_mises_Pa"]
             fig, ax = plt.subplots(figsize=(7, 3.4))
             _bars(ax, ["bending", "torsion", "axial", "von Mises"], [ref[k][0] / 1e6 for k in keys],
-                  [mine[k][0] / 1e6 for k in keys] if mine else None, "stress (MPa)")
+                  [mine[k][0] / 1e6 for k in keys] if mine else None, axl("stress"))
             ax.set_title("Stresses in the shaft under the design loads (d = %.3g m)" % inp["d_m"], fontsize=10)
             out.append(("stresses", c["name"], fig))
         elif f == "shaft_check":
@@ -166,12 +167,12 @@ def plots(cases, res, curves):
             ax[0].plot(dd, use * allow / 1e6, "k-", label="von Mises, design loads")
             ax[0].axhline(allow / 1e6, color="k", ls="--", lw=0.9,
                           label="allowable S_y / gamma_m = %.0f MPa" % (allow / 1e6))
-            ax[0].set(xlabel="outer diameter (m)", ylabel="stress (MPa)",
+            ax[0].set(xlabel=axl("diameter"), ylabel=axl("stress"),
                       ylim=(0, 3 * allow / 1e6), title="Static: stress falls as 1 / d^3")
             ax[1].plot(dd, nf, "k-", label="n_f (DE-Goodman)")
             ax[1].axhline(inp["n_f_req"], color="k", ls="--", lw=0.9,
                           label="required n_f = %.3g" % inp["n_f_req"])
-            ax[1].set(xlabel="outer diameter (m)", ylabel="fatigue safety factor n_f (-)",
+            ax[1].set(xlabel=axl("diameter"), ylabel=axl("safety_factor"),
                       ylim=(0, 3 * inp["n_f_req"]), title="Fatigue: n_f grows as d^3")
             for a in ax:
                 for key, ls in (("d_static_m", ":"), ("d_fatigue_m", "-.")):
@@ -193,7 +194,7 @@ def plots(cases, res, curves):
             ax.axhline(inp["W_N"] * inp["L1_m"], color="0.5", ls="--", label="weight alone, W L1")
             if mine:
                 ax.plot(n, mine["M_bend_Nm"], "o", color="C3", mfc="none", label="yours")
-            ax.set(xlabel="wind bin (low to high)", ylabel="moment (N m)",
+            ax.set(xlabel=axl("wind_bin"), ylabel=axl("moment"),
                    title="Bending moment at the front bearing (design %.3g N m)" % ref["M_design_Nm"][0])
             ax.grid(alpha=0.3)
             ax.legend(fontsize=8)

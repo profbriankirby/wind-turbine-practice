@@ -19,6 +19,7 @@ import textwrap
 
 import numpy as np
 import matplotlib.pyplot as plt
+from courseware.axis_labels import label as axl, unit_only   # labels from 1_edit/00_axis_labels.yaml
 
 
 def _student(res, i):
@@ -93,7 +94,7 @@ def _panel(ax, ptitle, unit, items):
     ax.set_xlim(-0.75, len(bars) - 0.25)
     ax.set_xticks(x)
     ax.set_xticklabels([textwrap.fill(it[0], 9) for it in bars], fontsize=8)
-    ax.set_ylabel(ul if ul else "(-)")
+    ax.set_ylabel(unit_only(ul))                    # bars of one unit; none if dimensionless
     ax.set_title(ptitle, fontsize=9)
     ax.axhline(0, color="k", lw=0.6)
     ax.grid(alpha=0.3, axis="y")
@@ -143,7 +144,7 @@ def plots(cases, res, curves):
             ax.axhline(ref["M_grav_Nm"][0], color="0.5", ls=":", label="RNA weight alone")
             if mine:
                 ax.plot(U, mine["M_fa_Nm"], "o", color="C3", mfc="none", label="fore-aft (yours)")
-            ax.set(xlabel="wind speed (m/s)", ylabel="moment (N m)",
+            ax.set(xlabel=axl("wind_speed"), ylabel=axl("moment"),
                    title="Tower-top moments (design fore-aft %.3g N m)" % ref["M_fa_design_Nm"][0])
             ax.grid(alpha=0.3)
             ax.legend(fontsize=8)
@@ -177,7 +178,7 @@ def plots(cases, res, curves):
             ax.plot(n, ref["alpha"], "k--", label="alpha (reference)")
             if mine:
                 ax.plot(n, mine["chi"], "o", color="C3", mfc="none", label="chi (yours)")
-            ax.set(xlabel="station (base to top)", ylabel="factor", ylim=(0, 1.1),
+            ax.set(xlabel=axl("station_tower"), ylabel=axl("factor"), ylim=(0, 1.1),
                    title="Shell buckling: reduction chi and imperfection factor alpha")
             ax.grid(alpha=0.3)
             ax.legend(fontsize=8)
@@ -191,7 +192,7 @@ def plots(cases, res, curves):
             ax.plot(n, 1e3 * np.asarray(ref["t_m"]), "k-", lw=2, label="wall (reference)")
             if mine:
                 ax.plot(n, 1e3 * np.asarray(mine["t_m"]), "o", color="C3", mfc="none", label="yours")
-            ax.set(xlabel="station (base to top)", ylabel="wall thickness (mm)",
+            ax.set(xlabel=axl("station_tower"), ylabel=axl("wall"),
                    title="The wall each criterion needs; the largest is built")
             ax.grid(alpha=0.3)
             ax.legend(fontsize=8)
@@ -205,7 +206,7 @@ def plots(cases, res, curves):
             if mine:
                 ax.axvline(mine["f1_Hz"][0], color="C3", ls="--", lw=1.5, label="f1 (yours)")
             lo, hi = ref["window_lo_Hz"][0], ref["window_hi_Hz"][0]
-            ax.set(xlabel="frequency (Hz)", yticks=[],
+            ax.set(xlabel=axl("frequency"), yticks=[],
                    title="First tower frequency %.3g Hz; soft-stiff window %s"
                    % (ref["f1_Hz"][0], "%.3g-%.3g Hz" % (lo, hi) if lo < hi else "none (1P reaches 3P)"))
             ax.set_xlim(0, 1.2 * max(3 * n2, ref["f1_Hz"][0]))

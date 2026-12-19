@@ -18,6 +18,7 @@ Packages: numpy, matplotlib.
 
 import numpy as np
 import matplotlib.pyplot as plt
+from courseware.axis_labels import label as axl   # labels from 1_edit/00_axis_labels.yaml
 
 REGION_COLOR = {0: "0.85", 2: "#d5f5e3", 3: "#fdebd0"}
 
@@ -59,7 +60,7 @@ def plots(cases, res, curves):
             ax.plot(U, np.asarray(mine["P_elec_W"], float) / 1e6, "o", color="C3", ms=5,
                     label="yours")
         ax.axhline(tb["rated_power_W"] / 1e6, color="0.5", ls=":", lw=0.8)
-        ax.set(xlabel="wind speed U (m/s)", ylabel="electrical power (MW)",
+        ax.set(xlabel=axl("wind_speed"), ylabel=axl("elec_power"),
                title="Power curve (green: below rated, orange: above rated, gray: parked)")
         ax.grid(alpha=0.3)
         ax.legend(fontsize=8, loc="upper left")
@@ -80,9 +81,9 @@ def plots(cases, res, curves):
                        label="yours (converted to rpm)")
             ax[1].plot(U, np.asarray(mine["pitch_deg"], float), "o", color="C3", ms=5,
                        label="yours")
-        ax[0].set(xlabel="wind speed U (m/s)", ylabel="rotor speed (rpm)",
+        ax[0].set(xlabel=axl("wind_speed"), ylabel=axl("rotor_speed"),
                   title="Rotor speed: minimum, proportional to U, rated")
-        ax[1].set(xlabel="wind speed U (m/s)", ylabel="pitch (deg)",
+        ax[1].set(xlabel=axl("wind_speed"), ylabel=axl("pitch"),
                   title="Pitch: best value below rated, feathering above",
                   ylim=(-5, 35))
         for a in ax:
@@ -107,7 +108,7 @@ def plots(cases, res, curves):
             ok = run & (U > 0)
             ax.plot(Om[ok] * tb["R_m"] / U[ok], np.asarray(mine["pitch_deg"], float)[ok], "o",
                     color="C3", ms=5, label="yours")
-        ax.set(xlabel="tip-speed ratio lambda = Omega R / U (-)", ylabel="pitch (deg)",
+        ax.set(xlabel=axl("tsr"), ylabel=axl("pitch"),
                xlim=(0, 16), ylim=(-2, 30),
                title="Operating points on the Cp map (gray contours: Cp)")
         ax.grid(alpha=0.3)

@@ -18,6 +18,7 @@ Packages: numpy, matplotlib.
 
 import numpy as np
 import matplotlib.pyplot as plt
+from courseware.axis_labels import label as axl   # labels from 1_edit/00_axis_labels.yaml
 
 
 def _student(res, i):
@@ -35,14 +36,14 @@ def plots(cases, res, curves):
             b = np.asarray(inp["beta_deg"], float)
             lo, hi = inp["params"]["schedule_range_deg"]
             fig, ax = plt.subplots(1, 2, figsize=(10, 3.8))
-            for a, key, lab in ((ax[0], "Kp_deg_s", "Kp (deg per rad/s)"),
-                                (ax[1], "Ki_deg", "Ki (deg per rad)")):
+            for a, key, lab in ((ax[0], "Kp_deg_s", axl("kp")),
+                                (ax[1], "Ki_deg", axl("ki"))):
                 a.axvspan(lo, hi, color="0.93", lw=0, label="schedule's range")
                 a.plot(b, ref[key], "kx", ms=8, label="reference")
                 if mine:
                     a.plot(b, np.asarray(mine[key], float), "o", color="C3", mfc="none",
                            ms=6, label="yours")
-                a.set(xlabel="pitch (deg)", ylabel=lab)
+                a.set(xlabel=axl("pitch"), ylabel=lab)
                 a.grid(alpha=0.3)
             ax[0].legend(fontsize=8)
             fig.suptitle("Scheduled gains: %s" % c["name"].split(": ", 1)[-1], fontsize=10)
@@ -58,7 +59,7 @@ def plots(cases, res, curves):
             if mine:
                 ax.plot(lam, np.asarray(mine["pitch_deg"], float), "o", color="C3",
                         mfc="none", ms=6, label="yours")
-            ax.set(xlabel="tip-speed ratio lambda", ylabel="start-up pitch (deg)",
+            ax.set(xlabel=axl("tsr"), ylabel=axl("start_pitch"),
                    xlim=(0, max(lam.max(), 12)),
                    title="Start-up pitch of largest torque coefficient CQ")
             ax.grid(alpha=0.3)
@@ -71,14 +72,14 @@ def plots(cases, res, curves):
             fig, ax = plt.subplots(2, 1, figsize=(8, 5.5), sharex=True)
             ax[0].plot(t, 100 * (np.asarray(inp["Omega_f_rad_s"]) / Om - 1), "k-", lw=1.2)
             ax[0].axhline(0, color="0.5", lw=0.8)
-            ax[0].set(ylabel="speed error (% of set point)",
+            ax[0].set(ylabel=axl("speed_error"),
                       title="Pitch controller: %s" % c["name"].split(": ", 1)[-1])
             ax[1].plot(t, ref["beta_dem_deg"], "-", color="0.6", lw=1.2, label="demand, reference")
             ax[1].plot(t, ref["beta_deg"], "k-", lw=1.4, label="pitch, reference")
             if mine:
                 ax[1].plot(t, np.asarray(mine["beta_deg"], float), "--", color="C3", lw=1.3,
                            label="pitch, yours")
-            ax[1].set(xlabel="time (s)", ylabel="pitch (deg)")
+            ax[1].set(xlabel=axl("time"), ylabel=axl("pitch"))
             for a in ax:
                 a.grid(alpha=0.3)
             ax[1].legend(fontsize=8, loc="best")
