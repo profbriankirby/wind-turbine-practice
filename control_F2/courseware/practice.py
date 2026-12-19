@@ -32,6 +32,8 @@ from courseware.grader import grade
 
 def _png(fig):
     import matplotlib.pyplot as plt
+    from courseware.axis_labels import scale_units
+    scale_units(fig)                    # [MN.m] instead of a "1e6" offset (axis_labels.py)
     buf = io.BytesIO()
     fig.savefig(buf, format="png", dpi=110, bbox_inches="tight")
     plt.close(fig)

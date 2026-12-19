@@ -127,12 +127,12 @@ def plots(cases, res, curves):
         mine = _student(res, i)
         inp, ref, f = c["inputs"], c["outputs"], c["function"]
         if f == "eb_element":
-            fig = _values("Euler-Bernoulli element, L = %.3g m (EI = %.3g N m^2, m = %.4g kg/m): "
-                          "the diagonal of K and M" % (inp["L_m"], inp["EI_Nm2"], inp["m_kg_m"]),
+            fig = _values("Euler-Bernoulli element, $L$ = %.3g m ($EI$ = %.3g N$\\cdot$m$^2$, $m$ = %.4g kg/m): "
+                          "the diagonal of $K$ and $M$" % (inp["L_m"], inp["EI_Nm2"], inp["m_kg_m"]),
                           _element_groups(ref, mine), figsize=(12.5, 3.6))
             out.append(("eb", c["name"], fig))
         elif f == "timoshenko_element":
-            fig = _values("Timoshenko element, L = %.3g m (kGA = %.3g N): the diagonal of K and M"
+            fig = _values("Timoshenko element, $L$ = %.3g m ($\\kappa G A$ = %.3g N): the diagonal of $K$ and $M$"
                           % (inp["L_m"], inp["kGA_N"]), _element_groups(ref, mine),
                           figsize=(12.5, 3.6))
             out.append(("timo", c["name"], fig))
@@ -170,7 +170,7 @@ def plots(cases, res, curves):
                     items.append(("mode %d exact" % (k + 1), curves["f_exact"][k], None, "given"))
                     items.append(("mode %d FE" % (k + 1), fe[k], None if fm is None else fm[k]))
                 title = ("Uniform cantilever, %d elements: the finite elements' frequencies against "
-                         "the exact ones (beta_n L = 1.875, 4.694, 7.855, 10.996)"
+                         "the exact ones ($\\beta_n L$ = 1.875, 4.694, 7.855, 10.996)"
                          % (len(inp["K"]) // 2 - 1))
             else:
                 items = [("mode %d" % (k + 1), fe[k], None if fm is None else fm[k])

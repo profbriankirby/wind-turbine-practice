@@ -194,7 +194,7 @@ def plots(cases, res, curves):
         elif f == "ring_life":
             fig = _values("%s pitch ring: rating against load, life against the requirement"
                           % inp["kind"],
-                          [("Basic rating C_a and equivalent load P_a", "N",
+                          [("Basic rating $C_a$ and equivalent load $P_a$", "N",
                             [("C_a", _v(ref, "C_a_N"), _v(mine, "C_a_N")),
                              ("P_a", _v(ref, "P_a_N"), _v(mine, "P_a_N"))]),
                            ("Life L10 against the required revolutions", "rev",

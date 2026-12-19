@@ -138,7 +138,47 @@ def unit(key):
 
 
 # ---------------------------------------------------------------------------
-# 3. Fonts: Computer Modern, as in the LaTeX documents
+# 3. Scaled units instead of matplotlib's "1e6" offset
+# ---------------------------------------------------------------------------
+_SI = {3: "k", 6: "M", 9: "G"}
+_PREFIXABLE = ("N", "N$\\cdot$m", "W", "Pa", "J", "Wh", "N/m", "N$\\cdot$m/rad", "N$\\cdot$m$^{2}$")
+
+
+def scale_units(fig):
+    """Replace every axis's power-of-ten offset ("1e6" in the corner) by a scaled unit in its
+    label: [N.m] -> [MN.m] where an SI prefix fits, else [10^6 kg]; the tick numbers are
+    divided to match.  Call after plotting and before saving (the quiz modules' _save, the
+    practice page's figure export)."""
+    import re
+    from matplotlib.ticker import FuncFormatter, ScalarFormatter
+    try:
+        fig.canvas.draw()
+    except Exception:
+        return
+    for ax in fig.axes:
+        for axis in (ax.xaxis, ax.yaxis):
+            fmt = axis.get_major_formatter()
+            if not isinstance(fmt, ScalarFormatter) or not axis.get_offset_text().get_text():
+                continue
+            e = int(getattr(fmt, "orderOfMagnitude", 0))
+            if e == 0 or getattr(fmt, "offset", 0):
+                continue
+            lab = axis.label.get_text()
+            m = re.search(r"\[([^\]]*)\]\s*$", lab)
+            unit = m.group(1) if m else ""
+            if unit in _PREFIXABLE and e in _SI:
+                new = _SI[e] + unit
+            elif unit == "kg" and e == 3:
+                new = "t"                                       # tonnes
+            else:
+                new = ("10$^{%d}$" % e) + (r"$\,$" + unit if unit else "")
+            lab = (lab[:m.start()] if m else lab.rstrip() + " ") + "[%s]" % new
+            axis.set_major_formatter(FuncFormatter(lambda v, p, s=10.0**e: "%g" % round(v / s, 10)))
+            axis.label.set_text(lab)
+
+
+# ---------------------------------------------------------------------------
+# 4. Fonts: Computer Modern, as in the LaTeX documents
 # ---------------------------------------------------------------------------
 try:
     import matplotlib

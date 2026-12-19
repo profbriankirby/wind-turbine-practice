@@ -150,10 +150,10 @@ def plots(cases, res, curves):
             fig = _values("Shaft of %.3g m under the design loads" % inp["d_m"],
                           [("Static: von Mises stress", "Pa",
                             [("von Mises", vm(ref), vm(mine)),
-                             ("S_y / gamma_m", allow, None, "limit")]),
+                             ("$S_y/\\gamma_m$", allow, None, "limit")]),
                            ("Fatigue: endurance limit", "Pa",
                             [("S_e (Marin)", _v(ref, "S_e_Pa"), _v(mine, "S_e_Pa")),
-                             ("0.5 S_ut", 0.5 * inp["S_ut_Pa"], None, "limit")]),
+                             ("$0.5\\,S_{ut}$", 0.5 * inp["S_ut_Pa"], None, "limit")]),
                            ("Fatigue safety factor (DE-Goodman)", "",
                             [("n_f", _v(ref, "n_f"), _v(mine, "n_f")),
                              ("fails below", 1.0, None, "limit")])])
@@ -242,7 +242,7 @@ def plots(cases, res, curves):
                            ("Brake and rated torque", "N m",
                             [("brake T_b", inp["T_brake_Nm"], None, "given"),
                              ("rated Q", inp["Q_rated_Nm"], None, "given")]),
-                           ("T_b / Q_rated", "", [("ratio", _v(ref, "brake_over_rated"),
+                           ("$T_b/Q_\\mathrm{rated}$", "", [("ratio", _v(ref, "brake_over_rated"),
                                                    _v(mine, "brake_over_rated"))])])
             out.append(("brake", c["name"], fig))
     return out

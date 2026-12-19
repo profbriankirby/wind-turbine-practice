@@ -151,8 +151,8 @@ def plots(cases, res, curves):
             ax.legend(fontsize=8)
             out.append(("bins", c["name"], fig))
         elif f == "fatigue_del":
-            fig, ax = plt.subplots(2, 1, figsize=(8, 5.6),
-                                   gridspec_kw={"height_ratios": [2, 1]})
+            fig, ax = plt.subplots(2, 1, figsize=(8, 6.2),
+                                   gridspec_kw={"height_ratios": [2, 1], "hspace": 0.55})
             for k, x in enumerate(inp["histories"]):
                 ax[0].plot(np.asarray(x, float), lw=0.8, color=str(0.15 + 0.25 * k),
                            label="history %d ($\\times$%.3g in the life)" % (k + 1, inp["repeats"][k]))
@@ -162,7 +162,7 @@ def plots(cases, res, curves):
                       title="Fatigue: %s" % c["name"].split(": ", 1)[-1])
             ax[0].legend(fontsize=7)
             ax[0].grid(alpha=0.3)
-            _bars(ax[1], ["DEL (m %g, N_eq %.3g)" % (inp["m"], inp["n_eq"])], ref["DEL"],
+            _bars(ax[1], ["DEL ($m$ = %g, $N_\\mathrm{eq}$ = %.3g)" % (inp["m"], inp["n_eq"])], ref["DEL"],
                   mine["DEL"] if mine else None,
                   axl("del_load", unit="N m" if flap else ""))
             ax[1].set_title("cycles counted: reference %.4g%s" % (

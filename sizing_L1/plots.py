@@ -152,7 +152,7 @@ def plots(cases, res, curves):
         elif f == "yaw_ring_life":
             fig = _values("%s yaw ring: equivalent load, and life against the requirement"
                           % inp["kind"],
-                          [("Rating C_a and equivalent load P_a", "N",
+                          [("Rating $C_a$ and equivalent load $P_a$", "N",
                             [("rating C_a", inp["C_a_N"], None, "given"),
                              ("P_a", _v(ref, "P_a_N"), _v(mine, "P_a_N"))]),
                            ("Life L10 and the revolutions required", "rev",

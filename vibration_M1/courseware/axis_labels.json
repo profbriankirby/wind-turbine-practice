@@ -447,7 +447,7 @@
  "power_density": [
   "weighted power",
   "P(U)\\,f(U)",
-  "MW/(m/s)"
+  "MW s/m"
  ],
  "power_span": [
   "power per span",
@@ -566,7 +566,7 @@
  ],
  "speed_error": [
   "speed error",
-  "(\\Omega - \\Omega_\\mathrm{ref})/\\Omega_\\mathrm{ref}",
+  "\\Delta\\Omega/\\Omega_\\mathrm{ref}",
   "%"
  ],
  "speed_error_scl": [
