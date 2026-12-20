@@ -60,7 +60,49 @@
 </details>
 
 <p class="note">The assignment (problem statement, equations, what to submit) is in your course homework.  This page only runs the checks.</p>
-
+<details class="interfaces" open><summary><b>Function interfaces -- what each function takes and returns</b> (click to collapse)</summary>
+<h3><code>controller_params(sheet, table)</code></h3>
+<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
+<tr><td><code>sheet</code></td><td>dict</td><td></td><td>the turbine data sheet (windpower/data/turbines/&lt;turbine&gt;.json): rotor, drivetrain, operation, torque_law, pitch_control, supervisor and reference blocks</td></tr>
+<tr><td><code>table</code></td><td>dict</td><td></td><td>the turbine&#x27;s performance table (windpower/data/tables/&lt;turbine&gt;.json): lambda, pitch_deg, Cp, CQ, CT</td></tr>
+<tr><td colspan='4'><i>returns:</i> a dict of plain data (dicts, lists, numbers): your controller&#x27;s parameters, computed once before the run and passed to every controller_step; suggested keys torque, pitch and supervisor, each the params of your control E, F and G step functions</td></tr>
+</table>
+<h3><code>controller_step(state, meas, params)</code></h3>
+<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
+<tr><td><code>state</code></td><td>dict or None</td><td></td><td>None at the first step, else the new_state you returned last time (keep the states of your torque, pitch and supervisor steps in it)</td></tr>
+<tr><td><code>meas</code></td><td>dict</td><td></td><td>the measurements of this step (exact)</td></tr>
+<tr><td><code>&nbsp;&nbsp;meas[&quot;t_s&quot;]</code></td><td>float</td><td>s</td><td>time $t$</td></tr>
+<tr><td><code>&nbsp;&nbsp;meas[&quot;dt_s&quot;]</code></td><td>float</td><td>s</td><td>time step $\Delta t$</td></tr>
+<tr><td><code>&nbsp;&nbsp;meas[&quot;Omega_rad_s&quot;]</code></td><td>float</td><td>rad/s</td><td>rotor speed $\Omega$</td></tr>
+<tr><td><code>&nbsp;&nbsp;meas[&quot;pitch_deg&quot;]</code></td><td>float</td><td>deg</td><td>actual pitch $\beta$</td></tr>
+<tr><td><code>&nbsp;&nbsp;meas[&quot;U_m_s&quot;]</code></td><td>float</td><td>m/s</td><td>wind speed at the nacelle (the hub point, not the rotor average)</td></tr>
+<tr><td><code>params</code></td><td>dict</td><td></td><td>what your controller_params returned</td></tr>
+<tr><td colspan='4'><i>returns:</i> a tuple (commands, new_state): commands is a dict with the keys below</td></tr>
+<tr><th>key of outputs</th><th></th><th></th><th></th></tr>
+<tr><td><code>Q_gen_Nm</code></td><td>float</td><td>N&middot;m</td><td>generator torque command on the rotor ($\le 0$: it brakes the rotor)</td></tr>
+<tr><td><code>pitch_dem_deg</code></td><td>float</td><td>deg</td><td>pitch demand $\beta_{dem}$ (the plant&#x27;s actuator moves the pitch toward it at its rate limit)</td></tr>
+<tr><td><code>brake_on</code></td><td>bool</td><td></td><td>True to apply the mechanical brake</td></tr>
+<tr><td><code>mode</code></td><td>optional int</td><td></td><td>supervisor mode, for the figures only</td></tr>
+</table>
+<h3><code>closed_loop_run (the grader&#x27;s run of your controller_step)</code></h3>
+<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
+<tr><td><code>sheet</code></td><td>dict</td><td></td><td>the turbine data sheet (a package file)</td></tr>
+<tr><td><code>table</code></td><td>dict</td><td></td><td>the performance table (a package file)</td></tr>
+<tr><td><code>U_rotor</code></td><td>list of $n+1$ floats</td><td>m/s</td><td>rotor-averaged wind at $t = k\Delta t$ (drives the aerodynamics)</td></tr>
+<tr><td><code>U_nacelle</code></td><td>list of $n+1$ floats</td><td>m/s</td><td>nacelle wind at the same times (what your controller measures)</td></tr>
+<tr><td><code>dt_s</code></td><td>float</td><td>s</td><td>time step $\Delta t$</td></tr>
+<tr><td><code>Omega0_rad_s</code></td><td>float</td><td>rad/s</td><td>rotor speed at the start (0: parked and feathered, brake applied)</td></tr>
+<tr><td><code>pitch0_deg</code></td><td>float or None</td><td>deg</td><td>pitch at the start (None: feathered)</td></tr>
+<tr><th>returned key</th><th></th><th></th><th></th></tr>
+<tr><td><code>energy_J</code></td><td>float</td><td>J</td><td>electrical energy produced, $\int P_{elec}\,\mathrm{d}t$ (trapezoid)</td></tr>
+<tr><td><code>peak_speed_rel</code></td><td>float</td><td></td><td>highest rotor speed divided by the rated speed $\Omega_{ref}$</td></tr>
+<tr><td><code>pitch_travel_deg</code></td><td>float</td><td>deg</td><td>total pitch travel $\sum|\Delta\beta|$ (actuator wear)</td></tr>
+<tr><td><code>n_stops</code></td><td>int</td><td></td><td>physical stops: the rotor falling from above half rated speed to below a tenth of it</td></tr>
+<tr><td><code>t_above_cutout_turning_s</code></td><td>float</td><td>s</td><td>time the rotor kept turning while the filtered wind had been above cut-out for more than 120 s</td></tr>
+<tr><td><code>torque_overrequest_Nm</code></td><td>float</td><td>N&middot;m</td><td>largest generator torque request beyond the generator&#x27;s limit</td></tr>
+<tr><td><code>duration_s</code></td><td>float</td><td>s</td><td>length of the run</td></tr>
+</table>
+</details>
 
 <div class="bar">
   <button id="load-starter">Load the starter file</button>

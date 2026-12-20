@@ -60,7 +60,31 @@
 </details>
 
 <p class="note">The assignment (problem statement, equations, what to submit) is in your course homework.  This page only runs the checks.</p>
-
+<details class="interfaces" open><summary><b>Function interfaces -- what each function takes and returns</b> (click to collapse)</summary>
+<h3><code>glauert_optimum(lam_r)</code></h3>
+<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
+<tr><td><code>lam_r</code></td><td>float or list of $n$ floats</td><td></td><td>local speed ratios $\lambda_r = \lambda r/R$</td></tr>
+<tr><td colspan='4'><i>returns:</i> a tuple (a, ap, phi) of three 1-D numpy arrays, each as long as lam_r</td></tr>
+<tr><th>tuple elements, in order (as the grader names them)</th><th></th><th></th><th></th></tr>
+<tr><td><code>a</code></td><td>array of $n$ floats</td><td></td><td>optimum axial induction factor $a$ ($1/4 < a < 1/3$)</td></tr>
+<tr><td><code>ap</code></td><td>array of $n$ floats</td><td></td><td>optimum tangential induction factor $a'$</td></tr>
+<tr><td><code>phi_rad</code></td><td>array of $n$ floats</td><td>rad</td><td>inflow angle $\phi$</td></tr>
+</table>
+<h3><code>design_geometry(TSR, r, R, B, cl_d, alpha_d, cap)</code></h3>
+<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
+<tr><td><code>TSR</code></td><td>float</td><td></td><td>design tip-speed ratio $\lambda$</td></tr>
+<tr><td><code>r</code></td><td>list of $n$ floats</td><td>m</td><td>radius $r$ of each blade station</td></tr>
+<tr><td><code>R</code></td><td>float</td><td>m</td><td>tip radius $R$</td></tr>
+<tr><td><code>B</code></td><td>int</td><td></td><td>number of blades $B$</td></tr>
+<tr><td><code>cl_d</code></td><td>float or list of $n$ floats</td><td></td><td>design lift coefficient $C_{L,d}$ at each station</td></tr>
+<tr><td><code>alpha_d</code></td><td>float or list of $n$ floats</td><td>deg</td><td>design angle of attack $\alpha_d$ at each station</td></tr>
+<tr><td><code>cap</code></td><td>float or None</td><td>m</td><td>largest allowed chord (None: no limit)</td></tr>
+<tr><td colspan='4'><i>returns:</i> a tuple (chord, twist) of two 1-D numpy arrays, each as long as r</td></tr>
+<tr><th>tuple elements, in order (as the grader names them)</th><th></th><th></th><th></th></tr>
+<tr><td><code>chord_m</code></td><td>array of $n$ floats</td><td>m</td><td>chord $c$ of the optimum blade (with the tip-loss factor $F$)</td></tr>
+<tr><td><code>twist_deg</code></td><td>array of $n$ floats</td><td>deg</td><td>twist $\theta = \phi - \alpha_d$</td></tr>
+</table>
+</details>
 
 <div class="bar">
   <button id="load-starter">Load the starter file</button>

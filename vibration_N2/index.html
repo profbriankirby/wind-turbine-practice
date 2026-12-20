@@ -60,7 +60,46 @@
 </details>
 
 <p class="note">The assignment (problem statement, equations, what to submit) is in your course homework.  This page only runs the checks.</p>
-
+<details class="interfaces" open><summary><b>Function interfaces -- what each function takes and returns</b> (click to collapse)</summary>
+<h3><code>section_properties(x1_m, x2_m, i, j, t_m, E_Pa, G_Pa, rho_kg_m3, web)</code></h3>
+<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
+<tr><td><code>x1_m</code></td><td>list of $p$ floats</td><td>m</td><td>flapwise coordinate $x_1$ (normal to the chord) of each node of the section&#x27;s midline</td></tr>
+<tr><td><code>x2_m</code></td><td>list of $p$ floats</td><td>m</td><td>edgewise coordinate $x_2$ (along the chord) of each node</td></tr>
+<tr><td><code>i</code></td><td>list of $s$ ints</td><td></td><td>first node of each segment</td></tr>
+<tr><td><code>j</code></td><td>list of $s$ ints</td><td></td><td>second node of each segment</td></tr>
+<tr><td><code>t_m</code></td><td>list of $s$ floats</td><td>m</td><td>wall thickness $t$ of each segment</td></tr>
+<tr><td><code>E_Pa</code></td><td>list of $s$ floats</td><td>Pa</td><td>Young&#x27;s modulus $E$ along the blade, of each segment</td></tr>
+<tr><td><code>G_Pa</code></td><td>list of $s$ floats</td><td>Pa</td><td>shear modulus $G$ of each segment</td></tr>
+<tr><td><code>rho_kg_m3</code></td><td>list of $s$ floats</td><td>kg/m<sup>3</sup></td><td>density $\rho$ of each segment</td></tr>
+<tr><td><code>web</code></td><td>list of $s$ ints</td><td></td><td>1 for a shear-web segment, 0 for the outer shell</td></tr>
+<tr><th>returned key</th><th></th><th></th><th></th></tr>
+<tr><td><code>m_kg_m</code></td><td>float</td><td>kg/m</td><td>mass per unit length $m$</td></tr>
+<tr><td><code>EA_N</code></td><td>float</td><td>N</td><td>axial stiffness $EA$</td></tr>
+<tr><td><code>center_m</code></td><td>list of 2 floats</td><td>m</td><td>tension center $[c_1, c_2]$</td></tr>
+<tr><td><code>EI_flap_Nm2</code></td><td>float</td><td>N&middot;m<sup>2</sup></td><td>flapwise bending stiffness about the tension center</td></tr>
+<tr><td><code>EI_edge_Nm2</code></td><td>float</td><td>N&middot;m<sup>2</sup></td><td>edgewise bending stiffness about the tension center</td></tr>
+<tr><td><code>GJ_Nm2</code></td><td>float</td><td>N&middot;m<sup>2</sup></td><td>torsional stiffness of the closed shell (Bredt-Batho)</td></tr>
+</table>
+<h3><code>blade_modes(r_m, m_kg_m, EI_flap_Nm2, EI_edge_Nm2, n_modes)</code></h3>
+<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
+<tr><td><code>r_m</code></td><td>list of $n$ floats</td><td>m</td><td>radius of each blade station (the first is the clamped root)</td></tr>
+<tr><td><code>m_kg_m</code></td><td>list of $n$ floats</td><td>kg/m</td><td>mass per unit length at each station</td></tr>
+<tr><td><code>EI_flap_Nm2</code></td><td>list of $n$ floats</td><td>N&middot;m<sup>2</sup></td><td>flapwise bending stiffness</td></tr>
+<tr><td><code>EI_edge_Nm2</code></td><td>list of $n$ floats</td><td>N&middot;m<sup>2</sup></td><td>edgewise bending stiffness</td></tr>
+<tr><td><code>n_modes</code></td><td>int</td><td></td><td>how many frequencies of each direction to return</td></tr>
+<tr><th>returned key</th><th></th><th></th><th></th></tr>
+<tr><td><code>mass_kg</code></td><td>float</td><td>kg</td><td>blade mass, $\int m\,\mathrm{d}r$ (trapezoids)</td></tr>
+<tr><td><code>f_flap_Hz</code></td><td>list of n_modes floats</td><td>Hz</td><td>lowest flapwise natural frequencies (not rotating)</td></tr>
+<tr><td><code>f_edge_Hz</code></td><td>list of n_modes floats</td><td>Hz</td><td>lowest edgewise natural frequencies (not rotating)</td></tr>
+</table>
+<h3><code>mode_shape_poly(x, phi)</code></h3>
+<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
+<tr><td><code>x</code></td><td>list of $n$ floats</td><td></td><td>normalized span position $(r - r_{root})/L$ from 0 to 1</td></tr>
+<tr><td><code>phi</code></td><td>list of $n$ floats</td><td></td><td>mode-shape deflection at each position (any scale)</td></tr>
+<tr><th>returned key</th><th></th><th></th><th></th></tr>
+<tr><td><code>coeffs</code></td><td>list of 5 floats</td><td></td><td>ElastoDyn polynomial coefficients $c_2 \dots c_6$ of the tip-normalized shape, summing to 1</td></tr>
+</table>
+</details>
 
 <div class="bar">
   <button id="load-starter">Load the starter file</button>

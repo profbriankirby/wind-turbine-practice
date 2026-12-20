@@ -60,7 +60,69 @@
 </details>
 
 <p class="note">The assignment (problem statement, equations, what to submit) is in your course homework.  This page only runs the checks.</p>
-
+<details class="interfaces" open><summary><b>Function interfaces -- what each function takes and returns</b> (click to collapse)</summary>
+<h3><code>geometric_stiffness(r_m, m_kg_m, Omega_rad_s, r_hub_m)</code></h3>
+<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
+<tr><td><code>r_m</code></td><td>list of $n$ floats</td><td>m</td><td>station positions $s$ along the blade from its root (the first is the root)</td></tr>
+<tr><td><code>m_kg_m</code></td><td>list of $n$ floats</td><td>kg/m</td><td>mass per unit length at each station</td></tr>
+<tr><td><code>Omega_rad_s</code></td><td>float</td><td>rad/s</td><td>rotor speed $\Omega$</td></tr>
+<tr><td><code>r_hub_m</code></td><td>float</td><td>m</td><td>hub radius $r_h$ (the blade root&#x27;s distance from the shaft)</td></tr>
+<tr><th>returned key</th><th></th><th></th><th></th></tr>
+<tr><td><code>T_N</code></td><td>list of $n$ floats</td><td>N</td><td>centrifugal tension $T$ at each station (zero at the tip)</td></tr>
+<tr><td><code>Kg</code></td><td>$2n \times 2n$ nested list</td><td></td><td>geometric stiffness matrix $K_g$ on ($w$, $\theta$) of every station, root included</td></tr>
+</table>
+<h3><code>blade_campbell(r_m, m_kg_m, EI_flap_Nm2, EI_edge_Nm2, r_hub_m, rpm, n_modes)</code></h3>
+<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
+<tr><td><code>r_m</code></td><td>list of $n$ floats</td><td>m</td><td>station positions along the blade from its root</td></tr>
+<tr><td><code>m_kg_m</code></td><td>list of $n$ floats</td><td>kg/m</td><td>mass per unit length</td></tr>
+<tr><td><code>EI_flap_Nm2</code></td><td>list of $n$ floats</td><td>N&middot;m<sup>2</sup></td><td>flapwise bending stiffness</td></tr>
+<tr><td><code>EI_edge_Nm2</code></td><td>list of $n$ floats</td><td>N&middot;m<sup>2</sup></td><td>edgewise bending stiffness</td></tr>
+<tr><td><code>r_hub_m</code></td><td>float</td><td>m</td><td>hub radius $r_h$</td></tr>
+<tr><td><code>rpm</code></td><td>list of $k$ floats</td><td>rpm</td><td>rotor speeds</td></tr>
+<tr><td><code>n_modes</code></td><td>int</td><td></td><td>how many frequencies of each direction</td></tr>
+<tr><th>returned key</th><th></th><th></th><th></th></tr>
+<tr><td><code>f_flap_Hz</code></td><td>$k$ lists of n_modes floats</td><td>Hz</td><td>lowest flapwise frequencies at each rotor speed</td></tr>
+<tr><td><code>f_edge_Hz</code></td><td>$k$ lists of n_modes floats</td><td>Hz</td><td>lowest edgewise frequencies at each rotor speed (with spin softening)</td></tr>
+</table>
+<h3><code>southwell(rpm, f_Hz)</code></h3>
+<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
+<tr><td><code>rpm</code></td><td>list of $k$ floats</td><td>rpm</td><td>rotor speeds $n$</td></tr>
+<tr><td><code>f_Hz</code></td><td>list of $k$ floats</td><td>Hz</td><td>one mode&#x27;s frequency at each speed</td></tr>
+<tr><th>returned key</th><th></th><th></th><th></th></tr>
+<tr><td><code>f0_Hz</code></td><td>float</td><td>Hz</td><td>frequency at standstill $f_0$ (square root of the fit&#x27;s intercept)</td></tr>
+<tr><td><code>S</code></td><td>float</td><td></td><td>Southwell coefficient $S$ of $f^2 = f_0^2 + S (n/60)^2$</td></tr>
+</table>
+<h3><code>coleman(m_q_kg, s_q_kgm, I_b_kgm2, k_q_N_m, J_tilt_kgm2, J_yaw_kgm2, k_tilt_Nm_rad, k_yaw_Nm_rad, Omega_rad_s, psi1_rad)</code></h3>
+<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
+<tr><td><code>m_q_kg</code></td><td>float</td><td>kg</td><td>modal mass $m_q$ of a blade&#x27;s first flap mode</td></tr>
+<tr><td><code>s_q_kgm</code></td><td>float</td><td>kg&middot;m</td><td>its first moment $s_q = \int m\phi R\,\mathrm{d}r$</td></tr>
+<tr><td><code>I_b_kgm2</code></td><td>float</td><td>kg&middot;m<sup>2</sup></td><td>blade inertia $I_b = \int m R^2\,\mathrm{d}r$ about the rotor center</td></tr>
+<tr><td><code>k_q_N_m</code></td><td>float</td><td>N/m</td><td>modal stiffness $k_q$ of the flap mode (rotating)</td></tr>
+<tr><td><code>J_tilt_kgm2</code></td><td>float</td><td>kg&middot;m<sup>2</sup></td><td>inertia $J_{tilt}$ of the mount in tilt</td></tr>
+<tr><td><code>J_yaw_kgm2</code></td><td>float</td><td>kg&middot;m<sup>2</sup></td><td>inertia $J_{yaw}$ of the mount in yaw</td></tr>
+<tr><td><code>k_tilt_Nm_rad</code></td><td>float</td><td>N&middot;m/rad</td><td>tilt spring $k_{tilt}$</td></tr>
+<tr><td><code>k_yaw_Nm_rad</code></td><td>float</td><td>N&middot;m/rad</td><td>yaw spring $k_{yaw}$</td></tr>
+<tr><td><code>Omega_rad_s</code></td><td>float</td><td>rad/s</td><td>rotor speed $\Omega$</td></tr>
+<tr><td><code>psi1_rad</code></td><td>float</td><td>rad</td><td>azimuth $\psi_1$ of blade 1 (the result must not depend on it)</td></tr>
+<tr><th>returned key</th><th></th><th></th><th></th></tr>
+<tr><td><code>M_B</code></td><td>5 x 5 nested list</td><td></td><td>mass matrix in the multi-blade coordinates $[q_0, q_c, q_s, \alpha, \gamma]$</td></tr>
+<tr><td><code>C_B</code></td><td>5 x 5 nested list</td><td></td><td>damping and gyroscopic matrix in those coordinates</td></tr>
+<tr><td><code>K_B</code></td><td>5 x 5 nested list</td><td></td><td>stiffness matrix in those coordinates</td></tr>
+<tr><td><code>f_Hz</code></td><td>list of 5 floats</td><td>Hz</td><td>natural frequencies seen from the nacelle, ascending</td></tr>
+</table>
+<h3><code>nP_crossings(rpm, f_Hz, harmonics, rpm_min, rpm_max)</code></h3>
+<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
+<tr><td><code>rpm</code></td><td>list of $k$ floats</td><td>rpm</td><td>rotor speeds (ascending)</td></tr>
+<tr><td><code>f_Hz</code></td><td>$k$ lists of $c$ floats</td><td>Hz</td><td>frequency curves: one row per speed, one column per curve</td></tr>
+<tr><td><code>harmonics</code></td><td>list of ints</td><td></td><td>rotor orders $h$ to cross (e.g. 1, 3, 6, 9)</td></tr>
+<tr><td><code>rpm_min</code></td><td>float</td><td>rpm</td><td>lowest operating speed</td></tr>
+<tr><td><code>rpm_max</code></td><td>float</td><td>rpm</td><td>highest operating speed</td></tr>
+<tr><th>returned key</th><th></th><th></th><th></th></tr>
+<tr><td><code>rpm</code></td><td>list of $x$ floats</td><td>rpm</td><td>rotor speed of each crossing in the range</td></tr>
+<tr><td><code>curve</code></td><td>list of $x$ ints</td><td></td><td>column of the crossing curve (0 = first)</td></tr>
+<tr><td><code>harmonic</code></td><td>list of $x$ ints</td><td></td><td>the rotor order $h$ crossed</td></tr>
+</table>
+</details>
 
 <div class="bar">
   <button id="load-starter">Load the starter file</button>

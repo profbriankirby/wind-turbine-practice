@@ -28,7 +28,18 @@ def eb_element(EI_Nm2, m_kg_m, L_m):
                     [6L, 2L^2, -6L, 4L^2]]
       M = m L / 420 [[156, 22L, 54, -13L], [22L, 4L^2, 13L, -3L^2], [54, 13L, 156, -22L],
                      [-13L, -3L^2, -22L, 4L^2]]   (the consistent mass matrix)
-    Returns {"K": 4x4, "M": 4x4} (nested lists or numpy arrays)."""
+
+    Inputs (from the interface table):
+      EI_Nm2 (float, N m^2): bending stiffness EI of the element
+      m_kg_m (float, kg/m): mass per unit length m
+      L_m (float, m): element length L
+
+    Returns (from the interface table):
+      A dict with the keys:
+        K (4 x 4 nested list or array, N/m, N, N m): stiffness matrix on the degrees of
+            freedom (w_1, theta_1, w_2, theta_2): deflections in m, rotations in rad
+        M (4 x 4 nested list or array, kg, kg m, kg m^2): consistent mass matrix on the same
+            degrees of freedom"""
     raise NotImplementedError
 
 
@@ -41,7 +52,20 @@ def timoshenko_element(EI_Nm2, kGA_N, m_kg_m, rhoI_kg_m, L_m):
       K = EI / L [[0, 0, 0, 0], [0, 1, 0, -1], [0, 0, 0, 0], [0, -1, 0, 1]] + kGA L B_s^T B_s,
       M: m L / 6 [[2, 1], [1, 2]] on (w_1, w_2) and rhoI L / 6 [[2, 1], [1, 2]] on
          (theta_1, theta_2)
-    Returns {"K": 4x4, "M": 4x4}."""
+
+    Inputs (from the interface table):
+      EI_Nm2 (float, N m^2): bending stiffness EI
+      kGA_N (float, N): shear stiffness kappa GA
+      m_kg_m (float, kg/m): mass per unit length m
+      rhoI_kg_m (float, kg m): rotary inertia per unit length rho I
+      L_m (float, m): element length L
+
+    Returns (from the interface table):
+      A dict with the keys:
+        K (4 x 4 nested list or array, N/m, N, N m): stiffness matrix on (w_1, theta_1, w_2,
+            theta_2), bending plus one-point shear
+        M (4 x 4 nested list or array, kg, kg m^2): mass matrix: translational and rotary
+            parts"""
     raise NotImplementedError
 
 
@@ -49,14 +73,33 @@ def assemble(K_elements, M_elements):
     """The matrices of a chain of elements (element e from node e to node e + 1):
     add each element's 4x4 K and M into the global matrices at rows and columns 2e .. 2e+3;
     neighboring elements share a node, so their blocks overlap by 2 x 2.
-    Returns {"K": N x N, "M": N x N}, N = 2 (number of elements + 1)."""
+
+    Inputs (from the interface table):
+      K_elements (list of E 4 x 4 matrices): stiffness matrix of each element, element e from
+          node e to node e+1
+      M_elements (list of E 4 x 4 matrices): mass matrix of each element
+
+    Returns (from the interface table):
+      A dict with the keys:
+        K (N times N nested list or array): global stiffness matrix, N = 2(E+1)
+        M (N times N nested list or array): global mass matrix"""
     raise NotImplementedError
 
 
 def natural_modes(K, M, fixed_dofs, n_modes):
     """The lowest natural frequencies: remove the rows and columns of the fixed
     degrees of freedom, solve K phi = omega^2 M phi (scipy.linalg.eigh(K, M)), and convert:
-    f = omega / (2 pi).  Returns {"f_Hz": [the lowest n_modes, ascending]}."""
+    f = omega / (2 pi).
+
+    Inputs (from the interface table):
+      K (N times N nested list): global stiffness matrix
+      M (N times N nested list): global mass matrix
+      fixed_dofs (list of ints): indices of the degrees of freedom held at zero (the supports)
+      n_modes (int): how many frequencies to return
+
+    Returns (from the interface table):
+      A dict with the keys:
+        f_Hz (list of n_modes floats, Hz): lowest natural frequencies, ascending"""
     raise NotImplementedError
 
 
@@ -66,5 +109,19 @@ def tower_modes(z_m, EI_Nm2, m_kg_m, M_top_kg, J_top_kg_m2, n_per_segment, n_mod
     each interval between stations into n_per_segment equal Euler-Bernoulli elements, each
     with EI and m interpolated linearly at its middle; assemble; add the rotor-nacelle mass
     M_top to the top node's deflection and its rotary inertia J_top to the top node's
-    rotation; clamp the base (w = theta = 0).  Returns {"f_Hz": [the lowest n_modes]}."""
+    rotation; clamp the base (w = theta = 0).
+
+    Inputs (from the interface table):
+      z_m (list of s floats, m): height of each station above the tower base
+      EI_Nm2 (list of s floats, N m^2): bending stiffness at each station
+      m_kg_m (list of s floats, kg/m): mass per unit length at each station
+      M_top_kg (float, kg): mass of the rotor-nacelle assembly on the top node
+      J_top_kg_m2 (float, kg m^2): its rotary inertia, on the top node's rotation
+      n_per_segment (int): Euler-Bernoulli elements between two stations
+      n_modes (int): how many frequencies to return
+
+    Returns (from the interface table):
+      A dict with the keys:
+        f_Hz (list of n_modes floats, Hz): lowest natural frequencies of the clamped tower
+            with its top mass"""
     raise NotImplementedError

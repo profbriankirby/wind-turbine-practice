@@ -34,7 +34,20 @@ def frame_element(EA_N, EI_Nm2, GJ_Nm2, m_kg_m, Ip_kg_m, L_m):
       axial (u3):    EA / L [[1, -1], [-1, 1]],   m L / 6 [[2, 1], [1, 2]]
       torsion (th3): GJ / L [[1, -1], [-1, 1]],   Ip L / 6 [[2, 1], [1, 2]]
     (m: mass per length, kg/m; Ip: torsional mass moment of inertia per length, kg m).
-    Returns {"K": 12x12 list of lists, "M": 12x12 list of lists}."""
+
+    Inputs (from the interface table):
+      EA_N (float, N): axial stiffness EA
+      EI_Nm2 (float, N m^2): bending stiffness EI (the same in both planes)
+      GJ_Nm2 (float, N m^2): torsional stiffness GJ
+      m_kg_m (float, kg/m): mass per unit length m
+      Ip_kg_m (float, kg m): torsional mass moment of inertia per unit length I_p
+      L_m (float, m): element length L
+
+    Returns (from the interface table):
+      A dict with the keys:
+        K (12 x 12 nested list): stiffness matrix on (u_1, u_2, u_3, theta_1, theta_2,
+            theta_3) of node 1, then of node 2 (displacements in m, rotations in rad)
+        M (12 x 12 nested list): consistent mass matrix on the same degrees of freedom"""
     raise NotImplementedError
 
 
@@ -44,7 +57,16 @@ def rna_rigid_body(m_kg, c_m, J_c_kgm2):
     J_c (3x3, kg m^2) about its center of mass:
         M6 = [[ m I,     -m [c]x            ],
               [ m [c]x,   J_c - m [c]x [c]x ]],     [c]x w = c x w (cross-product matrix)
-    Returns {"M6": 6x6 list of lists}."""
+
+    Inputs (from the interface table):
+      m_kg (float, kg): mass m of the rotor-nacelle assembly
+      c_m (list of 3 floats, m): its center of mass [c_1, c_2, c_3] from the tower-top node
+      J_c_kgm2 (3 x 3 nested list, kg m^2): its inertia tensor about its center of mass
+
+    Returns (from the interface table):
+      A dict with the keys:
+        M6 (6 x 6 nested list): rigid-body mass matrix about the tower-top node (kg, kg m, kg
+            m^2 blocks)"""
     raise NotImplementedError
 
 
@@ -55,8 +77,21 @@ def footing_springs(G_Pa, nu, r0_m, h_m):
         k_z   = 4 G r0 / (1 - nu) (1 + 0.6 (1 - nu) a)                           (N/m)
         k_psi = 8 G r0^3 / (3 (1 - nu)) (1 + 1.2 (1 - nu) a + 0.2 (2 - nu) a^3)  (N m/rad)
         k_phi = 16 G r0^3 / 3                                                     (N m/rad)
-    Returns {"k_x_N_m", "k_z_N_m", "k_psi_Nm_rad", "k_phi_Nm_rad",
-             "K6": diag(k_x, k_x, k_z, k_psi, k_psi, k_phi) as a 6x6 list of lists}."""
+
+    Inputs (from the interface table):
+      G_Pa (float, Pa): soil shear modulus G
+      nu (float): soil Poisson's ratio nu
+      r0_m (float, m): footing (or pile) radius r_0
+      h_m (float, m): embedment depth h
+
+    Returns (from the interface table):
+      A dict with the keys:
+        k_x_N_m (float, N/m): lateral spring k_x
+        k_z_N_m (float, N/m): vertical spring k_z
+        k_psi_Nm_rad (float, N m/rad): rocking spring k_psi
+        k_phi_Nm_rad (float, N m/rad): torsional spring k_phi
+        K6 (6 x 6 nested list): diag(k_x, k_x, k_z, k_psi, k_psi, k_phi), for support_modes
+            (not graded)"""
     raise NotImplementedError
 
 
@@ -74,9 +109,32 @@ def support_modes(z_m, D_m, t_m, E_Pa, G_Pa, rho_kg_m3, outfitting, M6_top, K6_b
     side-side DOFs (u2, th1, th3) of every node (they do not couple here); label each mode by
     its kinetic energy phi_g^T M_gg phi_g: "fore-aft" (u1, th2) or "axial" (u3); "side-side"
     (u2, th1) or "torsion" (th3).
-    Returns {"f_Hz": the lowest n_modes of both sets, ascending (Hz), "kind": their labels,
-             "f_fore_aft_Hz": the lowest fore-aft mode, "f_side_side_Hz": the lowest side-side
-             mode, "mass_kg": the tube's mass, sum of m L}."""
+
+    Inputs (from the interface table):
+      z_m (list of s floats, m): height of each station from the base (two equal heights: a
+          wall step)
+      D_m (list of s floats, m): outer diameter at each station
+      t_m (list of s floats, m): wall thickness at each station
+      E_Pa (float, Pa): Young's modulus
+      G_Pa (float, Pa): shear modulus
+      rho_kg_m3 (float, kg/m^3): density of the steel
+      outfitting (float): factor on the mass for flanges, platforms and paint
+      M6_top (6 x 6 nested list): rigid-body mass matrix of the rotor-nacelle assembly (from
+          rna_rigid_body)
+      K6_base (6 x 6 nested list or None): foundation springs (from footing_springs); None
+          clamps the base
+      point_masses (list of [z, m] pairs, m, kg): extra masses (e.g. a transition piece) at
+          heights z
+      n_per_piece (int): frame elements between two stations
+      n_modes (int): how many frequencies to return
+
+    Returns (from the interface table):
+      A dict with the keys:
+        f_Hz (list of n_modes floats, Hz): lowest frequencies of both planes, ascending
+        kind (list of n_modes str): label of each: fore-aft, axial, side-side or torsion
+        f_fore_aft_Hz (float, Hz): lowest fore-aft bending frequency
+        f_side_side_Hz (float, Hz): lowest side-side bending frequency
+        mass_kg (float, kg): mass of the tube (with the outfitting factor)"""
     raise NotImplementedError
 
 
@@ -86,8 +144,21 @@ def soft_stiff_window(f1_Hz, n_min_rpm, n_max_rpm, n_blades, margin):
     band (check 1P first), else "soft-soft" (below 1P), "soft-stiff" (between) or
     "stiff-stiff" (above NP).  Clearance to a band [lo, hi]: f1 / hi - 1 above it, 1 - f1 / lo
     below it, -min(f1 / lo - 1, 1 - f1 / hi) inside; clearance = the smaller of the two bands'.
-    Returns {"f_1P_Hz": [lo, hi], "f_NP_Hz": [lo, hi], "regime": text, "clearance": number,
-             "ok": clearance >= margin}."""
+
+    Inputs (from the interface table):
+      f1_Hz (float, Hz): first tower frequency
+      n_min_rpm (float, rpm): lowest operating rotor speed
+      n_max_rpm (float, rpm): highest operating rotor speed
+      n_blades (int): number of blades N
+      margin (float): required relative clearance to both bands (e.g. 0.1)
+
+    Returns (from the interface table):
+      A dict with the keys:
+        f_1P_Hz (list of 2 floats, Hz): 1P band [lo, hi]
+        f_NP_Hz (list of 2 floats, Hz): blade-passing (NP) band [lo, hi]
+        regime (str): "soft-soft", "soft-stiff", "stiff-stiff", "in 1P band" or "in NP band"
+        clearance (float): relative clearance to the nearer band (negative inside a band)
+        ok (bool): clearance ge margin"""
     raise NotImplementedError
 
 
@@ -103,5 +174,25 @@ def frequency_sensitivity(case, parameter, rel_step):
       "soil_shear_modulus" the soil's G times the factor
       "steel_modulus"      the steel's E and G times the factor
     Build M6_top with your rna_rigid_body and K6_base with your footing_springs.
-    Returns {"S_fore_aft", "S_side_side", "f0_Hz": [f_fore_aft, f_side_side] at p}."""
+
+    Inputs (from the interface table):
+      case (dict): the support structure
+        case["tower"] (dict): z_m, D_m, t_m, E_Pa, G_Pa, rho_kg_m3, outfitting (as in
+            support_modes)
+        case["rna"] (dict): m_kg, c_m, J_c_kgm2 (as in rna_rigid_body)
+        case["soil"] (dict or None): G_Pa, nu, r0_m, h_m (as in footing_springs); None:
+            clamped base
+        case["point_masses"] (list of [z, m] pairs, m, kg): extra masses
+        case["n_per_piece"] (int): frame elements between two stations
+      parameter (str): "wall_thickness", "tower_diameter", "rna_mass", "soil_shear_modulus" or
+          "steel_modulus"
+      rel_step (float): relative step h of the central difference
+
+    Returns (from the interface table):
+      A dict with the keys:
+        S_fore_aft (float): elasticity of the first fore-aft frequency: % change per % change
+            of the parameter
+        S_side_side (float): elasticity of the first side-side frequency
+        f0_Hz (list of 2 floats, Hz): the two frequencies at the unchanged parameter (not
+            graded)"""
     raise NotImplementedError

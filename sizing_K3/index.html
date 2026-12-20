@@ -60,7 +60,132 @@
 </details>
 
 <p class="note">The assignment (problem statement, equations, what to submit) is in your course homework.  This page only runs the checks.</p>
-
+<details class="interfaces" open><summary><b>Function interfaces -- what each function takes and returns</b> (click to collapse)</summary>
+<h3><code>shaft_stresses(d_m, k, M_Nm, Q_Nm, F_N)</code></h3>
+<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
+<tr><td><code>d_m</code></td><td>float</td><td>m</td><td>outer diameter $d$ of the hollow shaft</td></tr>
+<tr><td><code>k</code></td><td>float</td><td></td><td>hollow ratio $k$ = inner / outer diameter</td></tr>
+<tr><td><code>M_Nm</code></td><td>float</td><td>N&middot;m</td><td>bending moment $M$</td></tr>
+<tr><td><code>Q_Nm</code></td><td>float</td><td>N&middot;m</td><td>torque $Q$</td></tr>
+<tr><td><code>F_N</code></td><td>float</td><td>N</td><td>axial force $F$</td></tr>
+<tr><th>returned key</th><th></th><th></th><th></th></tr>
+<tr><td><code>sigma_b_Pa</code></td><td>list of 1 float</td><td>Pa</td><td>bending stress $\sigma_b$ at the surface</td></tr>
+<tr><td><code>tau_Pa</code></td><td>list of 1 float</td><td>Pa</td><td>torsional shear stress $\tau$ at the surface</td></tr>
+<tr><td><code>sigma_a_Pa</code></td><td>list of 1 float</td><td>Pa</td><td>axial stress $\sigma_a$</td></tr>
+<tr><td><code>von_mises_Pa</code></td><td>list of 1 float</td><td>Pa</td><td>von Mises stress $\sqrt{(\sigma_b + \sigma_a)^2 + 3\tau^2}$</td></tr>
+</table>
+<h3><code>shaft_check(d_m, k, M_design_Nm, Q_design_Nm, F_design_N, M_alt_Nm, Q_mean_Nm, Q_alt_Nm, F_mean_N, S_y_Pa, S_ut_Pa, k_b, K_f, K_fs, gamma_m)</code></h3>
+<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
+<tr><td><code>d_m</code></td><td>float</td><td>m</td><td>outer diameter $d$</td></tr>
+<tr><td><code>k</code></td><td>float</td><td></td><td>hollow ratio $k$</td></tr>
+<tr><td><code>M_design_Nm</code></td><td>float</td><td>N&middot;m</td><td>design (ultimate) bending moment</td></tr>
+<tr><td><code>Q_design_Nm</code></td><td>float</td><td>N&middot;m</td><td>design torque</td></tr>
+<tr><td><code>F_design_N</code></td><td>float</td><td>N</td><td>design axial force</td></tr>
+<tr><td><code>M_alt_Nm</code></td><td>float</td><td>N&middot;m</td><td>alternating bending moment amplitude (the shaft turns: bending is fully reversed)</td></tr>
+<tr><td><code>Q_mean_Nm</code></td><td>float</td><td>N&middot;m</td><td>mean torque</td></tr>
+<tr><td><code>Q_alt_Nm</code></td><td>float</td><td>N&middot;m</td><td>alternating torque amplitude</td></tr>
+<tr><td><code>F_mean_N</code></td><td>float</td><td>N</td><td>mean axial force</td></tr>
+<tr><td><code>S_y_Pa</code></td><td>float</td><td>Pa</td><td>yield strength $S_y$</td></tr>
+<tr><td><code>S_ut_Pa</code></td><td>float</td><td>Pa</td><td>ultimate tensile strength $S_{ut}$</td></tr>
+<tr><td><code>k_b</code></td><td>float</td><td></td><td>Marin size factor $k_b$</td></tr>
+<tr><td><code>K_f</code></td><td>float</td><td></td><td>fatigue stress-concentration factor in bending $K_f$</td></tr>
+<tr><td><code>K_fs</code></td><td>float</td><td></td><td>fatigue stress-concentration factor in torsion $K_{fs}$</td></tr>
+<tr><td><code>gamma_m</code></td><td>float</td><td></td><td>partial safety factor of the material for the static check</td></tr>
+<tr><th>returned key</th><th></th><th></th><th></th></tr>
+<tr><td><code>S_e_Pa</code></td><td>list of 1 float</td><td>Pa</td><td>endurance limit $S_e = k_a k_b\,0.5\,S_{ut}$</td></tr>
+<tr><td><code>n_f</code></td><td>list of 1 float</td><td></td><td>fatigue safety factor by DE-Goodman</td></tr>
+<tr><td><code>static_use</code></td><td>list of 1 float</td><td></td><td>static utilization: von Mises / ($S_y/\gamma_m$), at most 1 to pass</td></tr>
+</table>
+<h3><code>shaft_diameter(k, M_design_Nm, Q_design_Nm, F_design_N, M_alt_Nm, Q_mean_Nm, Q_alt_Nm, F_mean_N, S_y_Pa, S_ut_Pa, k_b, K_f, K_fs, gamma_m, n_f_req)</code></h3>
+<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
+<tr><td><code>k</code></td><td>float</td><td></td><td>hollow ratio $k$ (kept)</td></tr>
+<tr><td><code>M_design_Nm</code></td><td>float</td><td>N&middot;m</td><td>design bending moment</td></tr>
+<tr><td><code>Q_design_Nm</code></td><td>float</td><td>N&middot;m</td><td>design torque</td></tr>
+<tr><td><code>F_design_N</code></td><td>float</td><td>N</td><td>design axial force</td></tr>
+<tr><td><code>M_alt_Nm</code></td><td>float</td><td>N&middot;m</td><td>alternating bending moment amplitude</td></tr>
+<tr><td><code>Q_mean_Nm</code></td><td>float</td><td>N&middot;m</td><td>mean torque</td></tr>
+<tr><td><code>Q_alt_Nm</code></td><td>float</td><td>N&middot;m</td><td>alternating torque amplitude</td></tr>
+<tr><td><code>F_mean_N</code></td><td>float</td><td>N</td><td>mean axial force</td></tr>
+<tr><td><code>S_y_Pa</code></td><td>float</td><td>Pa</td><td>yield strength</td></tr>
+<tr><td><code>S_ut_Pa</code></td><td>float</td><td>Pa</td><td>ultimate tensile strength</td></tr>
+<tr><td><code>k_b</code></td><td>float</td><td></td><td>Marin size factor</td></tr>
+<tr><td><code>K_f</code></td><td>float</td><td></td><td>fatigue stress-concentration factor in bending</td></tr>
+<tr><td><code>K_fs</code></td><td>float</td><td></td><td>fatigue stress-concentration factor in torsion</td></tr>
+<tr><td><code>gamma_m</code></td><td>float</td><td></td><td>partial safety factor of the material (static)</td></tr>
+<tr><td><code>n_f_req</code></td><td>float</td><td></td><td>required fatigue safety factor</td></tr>
+<tr><th>returned key</th><th></th><th></th><th></th></tr>
+<tr><td><code>d_static_m</code></td><td>list of 1 float</td><td>m</td><td>smallest diameter that passes the static check</td></tr>
+<tr><td><code>d_fatigue_m</code></td><td>list of 1 float</td><td>m</td><td>smallest diameter that passes the fatigue check</td></tr>
+<tr><td><code>d_m</code></td><td>list of 1 float</td><td>m</td><td>shaft diameter: the larger of the two</td></tr>
+</table>
+<h3><code>hub_moment(W_N, L1_m, M_tilt_Nm, M_yaw_Nm, M_tilt_design_Nm, M_yaw_design_Nm, gamma_f)</code></h3>
+<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
+<tr><td><code>W_N</code></td><td>float</td><td>N</td><td>rotor weight $W$</td></tr>
+<tr><td><code>L1_m</code></td><td>float</td><td>m</td><td>distance from the rotor center to the front main bearing</td></tr>
+<tr><td><code>M_tilt_Nm</code></td><td>list of $b$ floats</td><td>N&middot;m</td><td>aerodynamic tilt moment at the hub in each wind bin (positive nose-down)</td></tr>
+<tr><td><code>M_yaw_Nm</code></td><td>list of $b$ floats</td><td>N&middot;m</td><td>aerodynamic yaw moment at the hub in each wind bin</td></tr>
+<tr><td><code>M_tilt_design_Nm</code></td><td>float</td><td>N&middot;m</td><td>characteristic design tilt moment</td></tr>
+<tr><td><code>M_yaw_design_Nm</code></td><td>float</td><td>N&middot;m</td><td>characteristic design yaw moment</td></tr>
+<tr><td><code>gamma_f</code></td><td>float</td><td></td><td>partial safety factor of the load</td></tr>
+<tr><th>returned key</th><th></th><th></th><th></th></tr>
+<tr><td><code>M_bend_Nm</code></td><td>list of $b$ floats</td><td>N&middot;m</td><td>bending moment at the front bearing in each bin</td></tr>
+<tr><td><code>M_design_Nm</code></td><td>list of 1 float</td><td>N&middot;m</td><td>design bending moment at the front bearing</td></tr>
+</table>
+<h3><code>bearing_ratings(W_N, L2_m, M_bend_Nm, T_N, Omega_rad_s, t_frac, years, e, Y1, Y2)</code></h3>
+<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
+<tr><td><code>W_N</code></td><td>float</td><td>N</td><td>rotor weight $W$</td></tr>
+<tr><td><code>L2_m</code></td><td>float</td><td>m</td><td>distance between the two main bearings</td></tr>
+<tr><td><code>M_bend_Nm</code></td><td>list of $b$ floats</td><td>N&middot;m</td><td>bending moment at the front bearing in each bin</td></tr>
+<tr><td><code>T_N</code></td><td>list of $b$ floats</td><td>N</td><td>rotor thrust in each bin</td></tr>
+<tr><td><code>Omega_rad_s</code></td><td>list of $b$ floats</td><td>rad/s</td><td>rotor speed in each bin</td></tr>
+<tr><td><code>t_frac</code></td><td>list of $b$ floats</td><td></td><td>fraction of the time spent in each bin</td></tr>
+<tr><td><code>years</code></td><td>float</td><td>years</td><td>design life</td></tr>
+<tr><td><code>e</code></td><td>float</td><td></td><td>the rear bearing&#x27;s limit ratio $e$ of axial to radial load</td></tr>
+<tr><td><code>Y1</code></td><td>float</td><td></td><td>axial load factor below $e$</td></tr>
+<tr><td><code>Y2</code></td><td>float</td><td></td><td>axial load factor above $e$</td></tr>
+<tr><th>returned key</th><th></th><th></th><th></th></tr>
+<tr><td><code>P_front_N</code></td><td>list of 1 float</td><td>N</td><td>equivalent dynamic load of the front bearing over the life</td></tr>
+<tr><td><code>P_rear_N</code></td><td>list of 1 float</td><td>N</td><td>equivalent dynamic load of the rear bearing</td></tr>
+<tr><td><code>revolutions</code></td><td>list of 1 float</td><td>rev</td><td>rotor revolutions in the design life</td></tr>
+<tr><td><code>C_front_N</code></td><td>list of 1 float</td><td>N</td><td>required dynamic rating of the front bearing</td></tr>
+<tr><td><code>C_rear_N</code></td><td>list of 1 float</td><td>N</td><td>required dynamic rating of the rear bearing</td></tr>
+</table>
+<h3><code>gear_stages(n_gen_rpm, n_rotor_rpm, g_max, Q_rotor_Nm)</code></h3>
+<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
+<tr><td><code>n_gen_rpm</code></td><td>float</td><td>rpm</td><td>generator speed at rated</td></tr>
+<tr><td><code>n_rotor_rpm</code></td><td>float</td><td>rpm</td><td>rotor speed at rated</td></tr>
+<tr><td><code>g_max</code></td><td>float</td><td></td><td>largest ratio of one gear stage</td></tr>
+<tr><td><code>Q_rotor_Nm</code></td><td>float</td><td>N&middot;m</td><td>rated rotor torque</td></tr>
+<tr><th>returned key</th><th></th><th></th><th></th></tr>
+<tr><td><code>G</code></td><td>list of 1 float</td><td></td><td>overall gear ratio $G = n_{gen}/n_{rotor}$</td></tr>
+<tr><td><code>stages</code></td><td>list of 1 float</td><td></td><td>number of stages (a whole number, as a float)</td></tr>
+<tr><td><code>T_gen_Nm</code></td><td>list of 1 float</td><td>N&middot;m</td><td>generator torque $Q/G$</td></tr>
+</table>
+<h3><code>generator_size(T_Nm, sigma_Pa, aspect, r_pub_m, L_pub_m)</code></h3>
+<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
+<tr><td><code>T_Nm</code></td><td>float</td><td>N&middot;m</td><td>generator torque $T$</td></tr>
+<tr><td><code>sigma_Pa</code></td><td>float</td><td>Pa</td><td>air-gap shear stress $\sigma$</td></tr>
+<tr><td><code>aspect</code></td><td>float</td><td></td><td>aspect ratio $L/D$ of the active part</td></tr>
+<tr><td><code>r_pub_m</code></td><td>float</td><td>m</td><td>air-gap radius of a published machine</td></tr>
+<tr><td><code>L_pub_m</code></td><td>float</td><td>m</td><td>active length of that machine</td></tr>
+<tr><th>returned key</th><th></th><th></th><th></th></tr>
+<tr><td><code>r_m</code></td><td>list of 1 float</td><td>m</td><td>air-gap radius $r$</td></tr>
+<tr><td><code>L_m</code></td><td>list of 1 float</td><td>m</td><td>active length $L$</td></tr>
+<tr><td><code>D2L_m3</code></td><td>list of 1 float</td><td>m<sup>3</sup></td><td>$D^2 L$, the size measure of the machine</td></tr>
+<tr><td><code>sigma_pub_Pa</code></td><td>list of 1 float</td><td>Pa</td><td>air-gap shear stress of the published machine at torque $T$</td></tr>
+</table>
+<h3><code>brake_stop(J_kg_m2, Omega0_rad_s, T_brake_Nm, Q_rated_Nm)</code></h3>
+<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
+<tr><td><code>J_kg_m2</code></td><td>float</td><td>kg&middot;m<sup>2</sup></td><td>drivetrain inertia on the rotor shaft</td></tr>
+<tr><td><code>Omega0_rad_s</code></td><td>float</td><td>rad/s</td><td>rotor speed when the brake is applied</td></tr>
+<tr><td><code>T_brake_Nm</code></td><td>float</td><td>N&middot;m</td><td>brake torque on the rotor shaft</td></tr>
+<tr><td><code>Q_rated_Nm</code></td><td>float</td><td>N&middot;m</td><td>rated rotor torque</td></tr>
+<tr><th>returned key</th><th></th><th></th><th></th></tr>
+<tr><td><code>t_stop_s</code></td><td>list of 1 float</td><td>s</td><td>stopping time $J\Omega_0/T_b$</td></tr>
+<tr><td><code>E_J</code></td><td>list of 1 float</td><td>J</td><td>heat absorbed by the brake (the rotor&#x27;s kinetic energy)</td></tr>
+<tr><td><code>brake_over_rated</code></td><td>list of 1 float</td><td></td><td>brake torque / rated torque</td></tr>
+</table>
+</details>
 
 <div class="bar">
   <button id="load-starter">Load the starter file</button>

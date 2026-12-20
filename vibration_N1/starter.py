@@ -31,7 +31,27 @@ def section_properties(x1_m, x2_m, i, j, t_m, E_Pa, G_Pa, rho_kg_m3, web):
                 with y = p - c                          (N m^2)
       GJ = 4 A^2 / sum L / (G t), the sum over the SHELL segments only (web = 0), A the area
            the shell's midline encloses (the shoelace formula)   (Bredt-Batho, N m^2)
-    Returns {"m_kg_m", "EA_N", "center_m": [x1, x2], "EI_flap_Nm2", "EI_edge_Nm2", "GJ_Nm2"}."""
+
+    Inputs (from the interface table):
+      x1_m (list of p floats, m): flapwise coordinate x_1 (normal to the chord) of each node
+          of the section's midline
+      x2_m (list of p floats, m): edgewise coordinate x_2 (along the chord) of each node
+      i (list of s ints): first node of each segment
+      j (list of s ints): second node of each segment
+      t_m (list of s floats, m): wall thickness t of each segment
+      E_Pa (list of s floats, Pa): Young's modulus E along the blade, of each segment
+      G_Pa (list of s floats, Pa): shear modulus G of each segment
+      rho_kg_m3 (list of s floats, kg/m^3): density rho of each segment
+      web (list of s ints): 1 for a shear-web segment, 0 for the outer shell
+
+    Returns (from the interface table):
+      A dict with the keys:
+        m_kg_m (float, kg/m): mass per unit length m
+        EA_N (float, N): axial stiffness EA
+        center_m (list of 2 floats, m): tension center [c_1, c_2]
+        EI_flap_Nm2 (float, N m^2): flapwise bending stiffness about the tension center
+        EI_edge_Nm2 (float, N m^2): edgewise bending stiffness about the tension center
+        GJ_Nm2 (float, N m^2): torsional stiffness of the closed shell (Bredt-Batho)"""
     raise NotImplementedError
 
 
@@ -40,8 +60,21 @@ def blade_modes(r_m, m_kg_m, EI_flap_Nm2, EI_edge_Nm2, n_modes):
     interval between stations, each with the MEAN of its two stations' m and EI.  Flap and edge
     separately (uncoupled, untwisted, not rotating): K phi = omega^2 M phi with the root's
     deflection and rotation removed; f = omega / (2 pi).
-    Returns {"mass_kg": trapezoidal integral of m over r,
-             "f_flap_Hz": [lowest n_modes], "f_edge_Hz": [lowest n_modes]}."""
+
+    Inputs (from the interface table):
+      r_m (list of n floats, m): radius of each blade station (the first is the clamped root)
+      m_kg_m (list of n floats, kg/m): mass per unit length at each station
+      EI_flap_Nm2 (list of n floats, N m^2): flapwise bending stiffness
+      EI_edge_Nm2 (list of n floats, N m^2): edgewise bending stiffness
+      n_modes (int): how many frequencies of each direction to return
+
+    Returns (from the interface table):
+      A dict with the keys:
+        mass_kg (float, kg): blade mass, int m dr (trapezoids)
+        f_flap_Hz (list of n_modes floats, Hz): lowest flapwise natural frequencies (not
+            rotating)
+        f_edge_Hz (list of n_modes floats, Hz): lowest edgewise natural frequencies (not
+            rotating)"""
     raise NotImplementedError
 
 
@@ -49,5 +82,14 @@ def mode_shape_poly(x, phi):
     """ElastoDyn's mode-shape polynomial phi(x) = c2 x^2 + c3 x^3 + ... + c6 x^6,
     x = (r - r_root) / blade length.  Divide phi by its value at the tip (x = 1), then find
     the least-squares c2 .. c6 with c2 + c3 + c4 + c5 + c6 = 1 (substitute c6 = 1 - c2 - c3 -
-    c4 - c5 and solve for c2 .. c5).  Returns {"coeffs": [c2, c3, c4, c5, c6]}."""
+    c4 - c5 and solve for c2 .. c5).
+
+    Inputs (from the interface table):
+      x (list of n floats): normalized span position (r - r_root)/L from 0 to 1
+      phi (list of n floats): mode-shape deflection at each position (any scale)
+
+    Returns (from the interface table):
+      A dict with the keys:
+        coeffs (list of 5 floats): ElastoDyn polynomial coefficients c_2 dots c_6 of the tip-
+            normalized shape, summing to 1"""
     raise NotImplementedError

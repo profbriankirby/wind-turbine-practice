@@ -60,7 +60,16 @@
 </details>
 
 <p class="note">The assignment (problem statement, equations, what to submit) is in your course homework.  This page only runs the checks.</p>
-
+<details class="interfaces" open><summary><b>Design file fields</b> (click to collapse)</summary>
+<h3><code>blade.json</code></h3>
+<table class='iface'><tr><th>field</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
+<tr><td><code>design_TSR</code></td><td>float</td><td></td><td>the tip-speed ratio $\lambda$ at which you state your blade works best</td></tr>
+<tr><td><code>r_m</code></td><td>list of $n$ floats</td><td>m</td><td>radius $r$ of each section from the shaft, hub to tip, ascending; 10 to 40 sections</td></tr>
+<tr><td><code>chord_m</code></td><td>list of $n$ floats</td><td>m</td><td>chord $c$ of each section, within your version&#x27;s chord limits</td></tr>
+<tr><td><code>twist_deg</code></td><td>list of $n$ floats</td><td>deg</td><td>twist $\theta$ of each section (positive toward feather)</td></tr>
+<tr><td><code>airfoil</code></td><td>list of $n$ str</td><td></td><td>airfoil of each section, one of your version&#x27;s allowed airfoils</td></tr>
+</table>
+</details>
 
 <div class="bar">
   <button id="load-starter">Load the starter file</button>

@@ -60,7 +60,43 @@
 </details>
 
 <p class="note">The assignment (problem statement, equations, what to submit) is in your course homework.  This page only runs the checks.</p>
-
+<details class="interfaces" open><summary><b>Function interfaces -- what each function takes and returns</b> (click to collapse)</summary>
+<h3><code>rotor_acceleration(Omega_rad_s, U_m_s, pitch_deg, turbine)</code></h3>
+<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
+<tr><td><code>Omega_rad_s</code></td><td>list of $n$ floats</td><td>rad/s</td><td>rotor speeds $\Omega$ (&gt; 0)</td></tr>
+<tr><td><code>U_m_s</code></td><td>list of $n$ floats</td><td>m/s</td><td>wind speeds $U$, paired with the rotor speeds</td></tr>
+<tr><td><code>pitch_deg</code></td><td>float</td><td>deg</td><td>collective pitch $\beta$ (held fixed)</td></tr>
+<tr><td><code>turbine</code></td><td>dict</td><td></td><td>the drivetrain and the rotor&#x27;s aerodynamics</td></tr>
+<tr><td><code>&nbsp;&nbsp;turbine[&quot;J_kg_m2&quot;]</code></td><td>float</td><td>kg&middot;m<sup>2</sup></td><td>inertia $J$ of rotor and drivetrain on the rotor (low-speed) shaft</td></tr>
+<tr><td><code>&nbsp;&nbsp;turbine[&quot;R_m&quot;]</code></td><td>float</td><td>m</td><td>rotor radius $R$</td></tr>
+<tr><td><code>&nbsp;&nbsp;turbine[&quot;rho_kg_m3&quot;]</code></td><td>float</td><td>kg/m<sup>3</sup></td><td>air density $\rho$</td></tr>
+<tr><td><code>&nbsp;&nbsp;turbine[&quot;k_gen_Nms2&quot;]</code></td><td>float</td><td>N&middot;m&middot;s<sup>2</sup></td><td>generator gain $k$ of the torque law $Q_{gen} = -k\Omega^2$</td></tr>
+<tr><td><code>&nbsp;&nbsp;turbine[&quot;aero&quot;]</code></td><td>dict</td><td></td><td>either {&quot;kind&quot;: &quot;table&quot;, &quot;cp_table&quot;: the performance table} ($Q_{aero} = P/\Omega$ with $C_P$ from the table) or {&quot;kind&quot;: &quot;constant&quot;, &quot;Q_Nm&quot;: $Q$} (a constant torque, for a check with a closed form)</td></tr>
+<tr><th>returned key</th><th></th><th></th><th></th></tr>
+<tr><td><code>Q_aero_Nm</code></td><td>list of $n$ floats</td><td>N&middot;m</td><td>aerodynamic torque $Q_{aero}$</td></tr>
+<tr><td><code>Q_gen_Nm</code></td><td>list of $n$ floats</td><td>N&middot;m</td><td>generator torque $Q_{gen} = -k\Omega^2$ (negative: it brakes the rotor)</td></tr>
+<tr><td><code>dOmega_dt_rad_s2</code></td><td>list of $n$ floats</td><td>rad/s<sup>2</sup></td><td>angular acceleration $\mathrm{d}\Omega/\mathrm{d}t = (Q_{aero} + Q_{gen})/J$</td></tr>
+</table>
+<h3><code>simulate(turbine, wind, pitch_deg, Omega0_rad_s, t_end_s, dt_s)</code></h3>
+<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
+<tr><td><code>turbine</code></td><td>dict</td><td></td><td>the drivetrain and the rotor&#x27;s aerodynamics</td></tr>
+<tr><td><code>&nbsp;&nbsp;turbine[&quot;J_kg_m2&quot;]</code></td><td>float</td><td>kg&middot;m<sup>2</sup></td><td>inertia $J$ of rotor and drivetrain on the rotor (low-speed) shaft</td></tr>
+<tr><td><code>&nbsp;&nbsp;turbine[&quot;R_m&quot;]</code></td><td>float</td><td>m</td><td>rotor radius $R$</td></tr>
+<tr><td><code>&nbsp;&nbsp;turbine[&quot;rho_kg_m3&quot;]</code></td><td>float</td><td>kg/m<sup>3</sup></td><td>air density $\rho$</td></tr>
+<tr><td><code>&nbsp;&nbsp;turbine[&quot;k_gen_Nms2&quot;]</code></td><td>float</td><td>N&middot;m&middot;s<sup>2</sup></td><td>generator gain $k$ of the torque law $Q_{gen} = -k\Omega^2$</td></tr>
+<tr><td><code>&nbsp;&nbsp;turbine[&quot;aero&quot;]</code></td><td>dict</td><td></td><td>either {&quot;kind&quot;: &quot;table&quot;, &quot;cp_table&quot;: the performance table} ($Q_{aero} = P/\Omega$ with $C_P$ from the table) or {&quot;kind&quot;: &quot;constant&quot;, &quot;Q_Nm&quot;: $Q$} (a constant torque, for a check with a closed form)</td></tr>
+<tr><td><code>wind</code></td><td>dict</td><td></td><td>the wind history: linear in time between the points, constant beyond them (numpy.interp)</td></tr>
+<tr><td><code>&nbsp;&nbsp;wind[&quot;t_s&quot;]</code></td><td>list of $m$ floats</td><td>s</td><td>times of the points</td></tr>
+<tr><td><code>&nbsp;&nbsp;wind[&quot;U_m_s&quot;]</code></td><td>list of $m$ floats</td><td>m/s</td><td>wind speed at those times</td></tr>
+<tr><td><code>pitch_deg</code></td><td>float</td><td>deg</td><td>collective pitch $\beta$ (held fixed)</td></tr>
+<tr><td><code>Omega0_rad_s</code></td><td>float</td><td>rad/s</td><td>rotor speed at $t = 0$</td></tr>
+<tr><td><code>t_end_s</code></td><td>float</td><td>s</td><td>end time</td></tr>
+<tr><td><code>dt_s</code></td><td>float</td><td>s</td><td>fixed RK4 time step $h$</td></tr>
+<tr><th>returned key</th><th></th><th></th><th></th></tr>
+<tr><td><code>t_s</code></td><td>list of $N+1$ floats</td><td>s</td><td>times $0, h, 2h, \dots$ ($N$ = round(t_end_s/dt_s)); for the figures, not graded</td></tr>
+<tr><td><code>Omega_rad_s</code></td><td>list of $N+1$ floats</td><td>rad/s</td><td>rotor speed $\Omega$ at those times</td></tr>
+</table>
+</details>
 
 <div class="bar">
   <button id="load-starter">Load the starter file</button>

@@ -60,7 +60,57 @@
 </details>
 
 <p class="note">The assignment (problem statement, equations, what to submit) is in your course homework.  This page only runs the checks.</p>
-
+<details class="interfaces" open><summary><b>Function interfaces -- what each function takes and returns</b> (click to collapse)</summary>
+<h3><code>eb_element(EI_Nm2, m_kg_m, L_m)</code></h3>
+<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
+<tr><td><code>EI_Nm2</code></td><td>float</td><td>N&middot;m<sup>2</sup></td><td>bending stiffness $EI$ of the element</td></tr>
+<tr><td><code>m_kg_m</code></td><td>float</td><td>kg/m</td><td>mass per unit length $m$</td></tr>
+<tr><td><code>L_m</code></td><td>float</td><td>m</td><td>element length $L$</td></tr>
+<tr><th>returned key</th><th></th><th></th><th></th></tr>
+<tr><td><code>K</code></td><td>4 x 4 nested list or array</td><td>N/m,&middot;N,&middot;N&middot;m</td><td>stiffness matrix on the degrees of freedom ($w_1$, $\theta_1$, $w_2$, $\theta_2$): deflections in m, rotations in rad</td></tr>
+<tr><td><code>M</code></td><td>4 x 4 nested list or array</td><td>kg,&middot;kg&middot;m,&middot;kg&middot;m<sup>2</sup></td><td>consistent mass matrix on the same degrees of freedom</td></tr>
+</table>
+<h3><code>timoshenko_element(EI_Nm2, kGA_N, m_kg_m, rhoI_kg_m, L_m)</code></h3>
+<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
+<tr><td><code>EI_Nm2</code></td><td>float</td><td>N&middot;m<sup>2</sup></td><td>bending stiffness $EI$</td></tr>
+<tr><td><code>kGA_N</code></td><td>float</td><td>N</td><td>shear stiffness $\kappa GA$</td></tr>
+<tr><td><code>m_kg_m</code></td><td>float</td><td>kg/m</td><td>mass per unit length $m$</td></tr>
+<tr><td><code>rhoI_kg_m</code></td><td>float</td><td>kg&middot;m</td><td>rotary inertia per unit length $\rho I$</td></tr>
+<tr><td><code>L_m</code></td><td>float</td><td>m</td><td>element length $L$</td></tr>
+<tr><th>returned key</th><th></th><th></th><th></th></tr>
+<tr><td><code>K</code></td><td>4 x 4 nested list or array</td><td>N/m,&middot;N,&middot;N&middot;m</td><td>stiffness matrix on ($w_1$, $\theta_1$, $w_2$, $\theta_2$), bending plus one-point shear</td></tr>
+<tr><td><code>M</code></td><td>4 x 4 nested list or array</td><td>kg,&middot;kg&middot;m<sup>2</sup></td><td>mass matrix: translational and rotary parts</td></tr>
+</table>
+<h3><code>assemble(K_elements, M_elements)</code></h3>
+<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
+<tr><td><code>K_elements</code></td><td>list of $E$ 4 x 4 matrices</td><td></td><td>stiffness matrix of each element, element $e$ from node $e$ to node $e+1$</td></tr>
+<tr><td><code>M_elements</code></td><td>list of $E$ 4 x 4 matrices</td><td></td><td>mass matrix of each element</td></tr>
+<tr><th>returned key</th><th></th><th></th><th></th></tr>
+<tr><td><code>K</code></td><td>$N \times N$ nested list or array</td><td></td><td>global stiffness matrix, $N = 2(E+1)$</td></tr>
+<tr><td><code>M</code></td><td>$N \times N$ nested list or array</td><td></td><td>global mass matrix</td></tr>
+</table>
+<h3><code>natural_modes(K, M, fixed_dofs, n_modes)</code></h3>
+<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
+<tr><td><code>K</code></td><td>$N \times N$ nested list</td><td></td><td>global stiffness matrix</td></tr>
+<tr><td><code>M</code></td><td>$N \times N$ nested list</td><td></td><td>global mass matrix</td></tr>
+<tr><td><code>fixed_dofs</code></td><td>list of ints</td><td></td><td>indices of the degrees of freedom held at zero (the supports)</td></tr>
+<tr><td><code>n_modes</code></td><td>int</td><td></td><td>how many frequencies to return</td></tr>
+<tr><th>returned key</th><th></th><th></th><th></th></tr>
+<tr><td><code>f_Hz</code></td><td>list of n_modes floats</td><td>Hz</td><td>lowest natural frequencies, ascending</td></tr>
+</table>
+<h3><code>tower_modes(z_m, EI_Nm2, m_kg_m, M_top_kg, J_top_kg_m2, n_per_segment, n_modes)</code></h3>
+<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
+<tr><td><code>z_m</code></td><td>list of $s$ floats</td><td>m</td><td>height of each station above the tower base</td></tr>
+<tr><td><code>EI_Nm2</code></td><td>list of $s$ floats</td><td>N&middot;m<sup>2</sup></td><td>bending stiffness at each station</td></tr>
+<tr><td><code>m_kg_m</code></td><td>list of $s$ floats</td><td>kg/m</td><td>mass per unit length at each station</td></tr>
+<tr><td><code>M_top_kg</code></td><td>float</td><td>kg</td><td>mass of the rotor-nacelle assembly on the top node</td></tr>
+<tr><td><code>J_top_kg_m2</code></td><td>float</td><td>kg&middot;m<sup>2</sup></td><td>its rotary inertia, on the top node&#x27;s rotation</td></tr>
+<tr><td><code>n_per_segment</code></td><td>int</td><td></td><td>Euler-Bernoulli elements between two stations</td></tr>
+<tr><td><code>n_modes</code></td><td>int</td><td></td><td>how many frequencies to return</td></tr>
+<tr><th>returned key</th><th></th><th></th><th></th></tr>
+<tr><td><code>f_Hz</code></td><td>list of n_modes floats</td><td>Hz</td><td>lowest natural frequencies of the clamped tower with its top mass</td></tr>
+</table>
+</details>
 
 <div class="bar">
   <button id="load-starter">Load the starter file</button>

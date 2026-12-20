@@ -63,15 +63,15 @@
 <details class="interfaces" open><summary><b>Function interfaces -- what each function takes and returns</b> (click to collapse)</summary>
 <h3><code>imbalance_response(rpm, dS_kgm, f_Hz, m_modal_kg, zeta)</code></h3>
 <table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
-<tr><td><code>rpm</code></td><td>list of n floats</td><td>rpm</td><td>rotor speeds n</td></tr>
+<tr><td><code>rpm</code></td><td>list of $n$ floats</td><td>rpm</td><td>rotor speeds $n$</td></tr>
 <tr><td><code>dS_kgm</code></td><td>float</td><td>kg&middot;m</td><td>residual first mass moment of the rotor (the imbalance)</td></tr>
 <tr><td><code>f_Hz</code></td><td>float</td><td>Hz</td><td>natural frequency of the tower&#x27;s side-side mode</td></tr>
 <tr><td><code>m_modal_kg</code></td><td>float</td><td>kg</td><td>its modal mass, with the tower-top deflection as the coordinate</td></tr>
 <tr><td><code>zeta</code></td><td>float</td><td></td><td>its damping ratio</td></tr>
 <tr><th>returned key</th><th></th><th></th><th></th></tr>
-<tr><td><code>F_N</code></td><td>list of n floats</td><td>N</td><td>imbalance force dS Omega^2 at each speed</td></tr>
-<tr><td><code>DAF</code></td><td>list of n floats</td><td></td><td>dynamic amplification factor at each speed</td></tr>
-<tr><td><code>x_m</code></td><td>list of n floats</td><td>m</td><td>steady amplitude of the tower-top deflection at each speed</td></tr>
+<tr><td><code>F_N</code></td><td>list of $n$ floats</td><td>N</td><td>imbalance force $\Delta S\,\Omega^2$ at each speed</td></tr>
+<tr><td><code>DAF</code></td><td>list of $n$ floats</td><td></td><td>dynamic amplification factor at each speed</td></tr>
+<tr><td><code>x_m</code></td><td>list of $n$ floats</td><td>m</td><td>steady amplitude of the tower-top deflection at each speed</td></tr>
 </table>
 <h3><code>pitch_imbalance(rho, R_m, U_m_s, dCT_dbeta_per_rad, dtheta_deg, r_T_m, n_blades)</code></h3>
 <table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
@@ -88,8 +88,8 @@
 </table>
 <h3><code>aero_damping(lambda_, CT, U_m_s, Omega_rad_s, R_m, rho, m_modal_kg, f_Hz)</code></h3>
 <table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
-<tr><td><code>lambda_</code></td><td>list of n floats</td><td></td><td>tip-speed ratios of the table</td></tr>
-<tr><td><code>CT</code></td><td>list of n floats</td><td></td><td>thrust coefficients at those ratios (the operating pitch)</td></tr>
+<tr><td><code>lambda_</code></td><td>list of $n$ floats</td><td></td><td>tip-speed ratios of the table</td></tr>
+<tr><td><code>CT</code></td><td>list of $n$ floats</td><td></td><td>thrust coefficients at those ratios (the operating pitch)</td></tr>
 <tr><td><code>U_m_s</code></td><td>float</td><td>m/s</td><td>wind speed</td></tr>
 <tr><td><code>Omega_rad_s</code></td><td>float</td><td>rad/s</td><td>rotor speed</td></tr>
 <tr><td><code>R_m</code></td><td>float</td><td>m</td><td>rotor radius</td></tr>
@@ -97,28 +97,28 @@
 <tr><td><code>m_modal_kg</code></td><td>float</td><td>kg</td><td>modal mass of the fore-aft mode</td></tr>
 <tr><td><code>f_Hz</code></td><td>float</td><td>Hz</td><td>its natural frequency</td></tr>
 <tr><th>returned key</th><th></th><th></th><th></th></tr>
-<tr><td><code>lambda</code></td><td>float</td><td></td><td>the operating tip-speed ratio Omega R / U</td></tr>
-<tr><td><code>CT</code></td><td>float</td><td></td><td>C_T at that ratio (linear interpolation)</td></tr>
+<tr><td><code>lambda</code></td><td>float</td><td></td><td>the operating tip-speed ratio $\Omega R/U$</td></tr>
+<tr><td><code>CT</code></td><td>float</td><td></td><td>$C_T$ at that ratio (linear interpolation)</td></tr>
 <tr><td><code>dCT_dlambda</code></td><td>float</td><td></td><td>its slope (central difference, step 0.01)</td></tr>
 <tr><td><code>dTdU_N_s_m</code></td><td>float</td><td>N&middot;s/m</td><td>thrust change per wind-speed change at constant rotor speed and pitch</td></tr>
 <tr><td><code>zeta_aero</code></td><td>float</td><td></td><td>aerodynamic damping ratio of the fore-aft mode</td></tr>
 </table>
 <h3><code>newmark_modal(t_s, F_N, m_kg, f_Hz, zeta, x0, v0)</code></h3>
 <table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
-<tr><td><code>t_s</code></td><td>list of n floats</td><td>s</td><td>equally spaced times</td></tr>
-<tr><td><code>F_N</code></td><td>list of n floats, or n lists of k floats</td><td>N</td><td>modal force of each of the k modes at each time</td></tr>
-<tr><td><code>m_kg</code></td><td>float or list of k floats</td><td>kg</td><td>modal masses</td></tr>
-<tr><td><code>f_Hz</code></td><td>float or list of k floats</td><td>Hz</td><td>natural frequencies</td></tr>
-<tr><td><code>zeta</code></td><td>float or list of k floats</td><td></td><td>damping ratios</td></tr>
-<tr><td><code>x0</code></td><td>float or list of k floats</td><td>m</td><td>initial displacements</td></tr>
-<tr><td><code>v0</code></td><td>float or list of k floats</td><td>m/s</td><td>initial velocities</td></tr>
+<tr><td><code>t_s</code></td><td>list of $n$ floats</td><td>s</td><td>equally spaced times</td></tr>
+<tr><td><code>F_N</code></td><td>list of $n$ floats, or $n$ lists of $k$ floats</td><td>N</td><td>modal force of each of the $k$ modes at each time</td></tr>
+<tr><td><code>m_kg</code></td><td>float or list of $k$ floats</td><td>kg</td><td>modal masses</td></tr>
+<tr><td><code>f_Hz</code></td><td>float or list of $k$ floats</td><td>Hz</td><td>natural frequencies</td></tr>
+<tr><td><code>zeta</code></td><td>float or list of $k$ floats</td><td></td><td>damping ratios</td></tr>
+<tr><td><code>x0</code></td><td>float or list of $k$ floats</td><td>m</td><td>initial displacements</td></tr>
+<tr><td><code>v0</code></td><td>float or list of $k$ floats</td><td>m/s</td><td>initial velocities</td></tr>
 <tr><th>returned key</th><th></th><th></th><th></th></tr>
-<tr><td><code>x_m</code></td><td>n lists of k floats</td><td>m</td><td>modal displacement of each mode at each time</td></tr>
+<tr><td><code>x_m</code></td><td>$n$ lists of $k$ floats</td><td>m</td><td>modal displacement of each mode at each time</td></tr>
 </table>
 <h3><code>dynamic_amplification(M_qs_Nm, M_dyn_Nm, m, n_eq)</code></h3>
 <table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
-<tr><td><code>M_qs_Nm</code></td><td>list of n floats</td><td>N&middot;m</td><td>the rigid (quasi-static) moment history</td></tr>
-<tr><td><code>M_dyn_Nm</code></td><td>list of n floats</td><td>N&middot;m</td><td>the flexible (dynamic) moment history of the same wind</td></tr>
+<tr><td><code>M_qs_Nm</code></td><td>list of $n$ floats</td><td>N&middot;m</td><td>the rigid (quasi-static) moment history</td></tr>
+<tr><td><code>M_dyn_Nm</code></td><td>list of $n$ floats</td><td>N&middot;m</td><td>the flexible (dynamic) moment history of the same wind</td></tr>
 <tr><td><code>m</code></td><td>float</td><td></td><td>S-N slope of the damage-equivalent load</td></tr>
 <tr><td><code>n_eq</code></td><td>float</td><td></td><td>equivalent number of cycles</td></tr>
 <tr><th>returned key</th><th></th><th></th><th></th></tr>
@@ -128,8 +128,8 @@
 </table>
 <h3><code>lifetime_recheck(DEL_bins_Nm, probs, n_eq_10min, life_years, W_m3, dsigma_C_Pa, m, gamma_F, gamma_M)</code></h3>
 <table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
-<tr><td><code>DEL_bins_Nm</code></td><td>list of b floats</td><td>N&middot;m</td><td>damage-equivalent moment of each wind bin, n_eq_10min cycles per 10 minutes</td></tr>
-<tr><td><code>probs</code></td><td>list of b floats</td><td></td><td>probability of each bin</td></tr>
+<tr><td><code>DEL_bins_Nm</code></td><td>list of $b$ floats</td><td>N&middot;m</td><td>damage-equivalent moment of each wind bin, n_eq_10min cycles per 10 minutes</td></tr>
+<tr><td><code>probs</code></td><td>list of $b$ floats</td><td></td><td>probability of each bin</td></tr>
 <tr><td><code>n_eq_10min</code></td><td>float</td><td></td><td>equivalent cycles per 10 minutes</td></tr>
 <tr><td><code>life_years</code></td><td>float</td><td>years</td><td>design life</td></tr>
 <tr><td><code>W_m3</code></td><td>float</td><td>m<sup>3</sup></td><td>section modulus of the welded section</td></tr>

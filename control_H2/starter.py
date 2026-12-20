@@ -28,13 +28,23 @@ def controller_params(sheet, table):
     once before the run from the turbine data sheet `sheet` (windpower/data/turbines) and its
     coefficient table `table` (windpower/data/tables).
 
+    Inputs (from the interface table):
+      sheet (dict): the turbine data sheet (windpower/data/turbines/<turbine>.json): rotor,
+          drivetrain, operation, torque_law, pitch_control, supervisor and reference blocks
+      table (dict): the turbine's performance table (windpower/data/tables/<turbine>.json):
+          lambda, pitch_deg, Cp, CQ, CT
+
     Suggested layout: {"torque": the torque law's params (sheet["torque_law"]),
     "pitch": the pitch controller's params (J, Omega_ref, dP/dbeta_0, theta_K, w_n, zeta,
     schedule range, pitch limits, rate: from the sheet's drivetrain, operation, reference and
     pitch_control blocks), "supervisor": the supervisor's params (sheet["supervisor"] and
     sheet["operation"], with the start schedule from your start_pitch on the table's
     tip-speed ratios and the feather pitch from your feather_pitch)}.
-    """
+
+    Returns (from the interface table):
+      A dict of plain data (dicts, lists, numbers): your controller's parameters, computed
+        once before the run and passed to every controller_step; suggested keys torque, pitch
+        and supervisor, each the params of your control E, F and G step functions."""
     # replace
     return {}
 
@@ -42,11 +52,17 @@ def controller_params(sheet, table):
 def controller_step(state, meas, params):
     """ONE time step of the controller.
 
-    meas: t_s, dt_s, Omega_rad_s (rotor speed), pitch_deg (the actual pitch), U_m_s (the
-    wind at the nacelle).  state: None at the first step, else what you returned last time
-    (keep the states of your torque, pitch and supervisor steps in it).
-    Returns (commands, new_state); commands: Q_gen_Nm (<= 0: the generator brakes the rotor),
-    pitch_dem_deg, brake_on (True/False), and mode (optional, for the figures).
+    Inputs (from the interface table):
+      state (dict or None): None at the first step, else the new_state you returned last time
+          (keep the states of your torque, pitch and supervisor steps in it)
+      meas (dict): the measurements of this step (exact)
+        meas["t_s"] (float, s): time t
+        meas["dt_s"] (float, s): time step Delta t
+        meas["Omega_rad_s"] (float, rad/s): rotor speed Omega
+        meas["pitch_deg"] (float, deg): actual pitch beta
+        meas["U_m_s"] (float, m/s): wind speed at the nacelle (the hub point, not the rotor
+            average)
+      params (dict): what your controller_params returned
 
     The rules of the reference controller (your homework explains why each is needed):
       1. supervisor_step decides the mode and its commands.
@@ -59,6 +75,15 @@ def controller_step(state, meas, params):
          its pitch rate x dt (and restart the pitch controller); else pitch_step with
          Omega_set_rad_s = the supervisor's speed reference and pitch_min_deg = its pitch
          floor.
-    """
+
+    Returns (from the interface table):
+      A tuple (commands, new_state): commands is a dict with the keys below.
+      Keys of outputs:
+        Q_gen_Nm (float, N m): generator torque command on the rotor (le 0: it brakes the
+            rotor)
+        pitch_dem_deg (float, deg): pitch demand beta_dem (the plant's actuator moves the
+            pitch toward it at its rate limit)
+        brake_on (bool): True to apply the mechanical brake
+        mode (optional int): supervisor mode, for the figures only"""
     # replace
     return {"Q_gen_Nm": 0.0, "pitch_dem_deg": 90.0, "brake_on": True}, state

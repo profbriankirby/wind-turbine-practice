@@ -60,7 +60,91 @@
 </details>
 
 <p class="note">The assignment (problem statement, equations, what to submit) is in your course homework.  This page only runs the checks.</p>
-
+<details class="interfaces" open><summary><b>Function interfaces -- what each function takes and returns</b> (click to collapse)</summary>
+<h3><code>frame_element(EA_N, EI_Nm2, GJ_Nm2, m_kg_m, Ip_kg_m, L_m)</code></h3>
+<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
+<tr><td><code>EA_N</code></td><td>float</td><td>N</td><td>axial stiffness $EA$</td></tr>
+<tr><td><code>EI_Nm2</code></td><td>float</td><td>N&middot;m<sup>2</sup></td><td>bending stiffness $EI$ (the same in both planes)</td></tr>
+<tr><td><code>GJ_Nm2</code></td><td>float</td><td>N&middot;m<sup>2</sup></td><td>torsional stiffness $GJ$</td></tr>
+<tr><td><code>m_kg_m</code></td><td>float</td><td>kg/m</td><td>mass per unit length $m$</td></tr>
+<tr><td><code>Ip_kg_m</code></td><td>float</td><td>kg&middot;m</td><td>torsional mass moment of inertia per unit length $I_p$</td></tr>
+<tr><td><code>L_m</code></td><td>float</td><td>m</td><td>element length $L$</td></tr>
+<tr><th>returned key</th><th></th><th></th><th></th></tr>
+<tr><td><code>K</code></td><td>12 x 12 nested list</td><td></td><td>stiffness matrix on ($u_1, u_2, u_3, \theta_1, \theta_2, \theta_3$) of node 1, then of node 2 (displacements in m, rotations in rad)</td></tr>
+<tr><td><code>M</code></td><td>12 x 12 nested list</td><td></td><td>consistent mass matrix on the same degrees of freedom</td></tr>
+</table>
+<h3><code>rna_rigid_body(m_kg, c_m, J_c_kgm2)</code></h3>
+<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
+<tr><td><code>m_kg</code></td><td>float</td><td>kg</td><td>mass $m$ of the rotor-nacelle assembly</td></tr>
+<tr><td><code>c_m</code></td><td>list of 3 floats</td><td>m</td><td>its center of mass $[c_1, c_2, c_3]$ from the tower-top node</td></tr>
+<tr><td><code>J_c_kgm2</code></td><td>3 x 3 nested list</td><td>kg&middot;m<sup>2</sup></td><td>its inertia tensor about its center of mass</td></tr>
+<tr><th>returned key</th><th></th><th></th><th></th></tr>
+<tr><td><code>M6</code></td><td>6 x 6 nested list</td><td></td><td>rigid-body mass matrix about the tower-top node (kg, kg m, kg m$^2$ blocks)</td></tr>
+</table>
+<h3><code>footing_springs(G_Pa, nu, r0_m, h_m)</code></h3>
+<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
+<tr><td><code>G_Pa</code></td><td>float</td><td>Pa</td><td>soil shear modulus $G$</td></tr>
+<tr><td><code>nu</code></td><td>float</td><td></td><td>soil Poisson&#x27;s ratio $\nu$</td></tr>
+<tr><td><code>r0_m</code></td><td>float</td><td>m</td><td>footing (or pile) radius $r_0$</td></tr>
+<tr><td><code>h_m</code></td><td>float</td><td>m</td><td>embedment depth $h$</td></tr>
+<tr><th>returned key</th><th></th><th></th><th></th></tr>
+<tr><td><code>k_x_N_m</code></td><td>float</td><td>N/m</td><td>lateral spring $k_x$</td></tr>
+<tr><td><code>k_z_N_m</code></td><td>float</td><td>N/m</td><td>vertical spring $k_z$</td></tr>
+<tr><td><code>k_psi_Nm_rad</code></td><td>float</td><td>N&middot;m/rad</td><td>rocking spring $k_\psi$</td></tr>
+<tr><td><code>k_phi_Nm_rad</code></td><td>float</td><td>N&middot;m/rad</td><td>torsional spring $k_\phi$</td></tr>
+<tr><td><code>K6</code></td><td>6 x 6 nested list</td><td></td><td>diag($k_x, k_x, k_z, k_\psi, k_\psi, k_\phi$), for support_modes (not graded)</td></tr>
+</table>
+<h3><code>support_modes(z_m, D_m, t_m, E_Pa, G_Pa, rho_kg_m3, outfitting, M6_top, K6_base, point_masses, n_per_piece, n_modes)</code></h3>
+<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
+<tr><td><code>z_m</code></td><td>list of $s$ floats</td><td>m</td><td>height of each station from the base (two equal heights: a wall step)</td></tr>
+<tr><td><code>D_m</code></td><td>list of $s$ floats</td><td>m</td><td>outer diameter at each station</td></tr>
+<tr><td><code>t_m</code></td><td>list of $s$ floats</td><td>m</td><td>wall thickness at each station</td></tr>
+<tr><td><code>E_Pa</code></td><td>float</td><td>Pa</td><td>Young&#x27;s modulus</td></tr>
+<tr><td><code>G_Pa</code></td><td>float</td><td>Pa</td><td>shear modulus</td></tr>
+<tr><td><code>rho_kg_m3</code></td><td>float</td><td>kg/m<sup>3</sup></td><td>density of the steel</td></tr>
+<tr><td><code>outfitting</code></td><td>float</td><td></td><td>factor on the mass for flanges, platforms and paint</td></tr>
+<tr><td><code>M6_top</code></td><td>6 x 6 nested list</td><td></td><td>rigid-body mass matrix of the rotor-nacelle assembly (from rna_rigid_body)</td></tr>
+<tr><td><code>K6_base</code></td><td>6 x 6 nested list or None</td><td></td><td>foundation springs (from footing_springs); None clamps the base</td></tr>
+<tr><td><code>point_masses</code></td><td>list of [z, m] pairs</td><td>m,&middot;kg</td><td>extra masses (e.g. a transition piece) at heights z</td></tr>
+<tr><td><code>n_per_piece</code></td><td>int</td><td></td><td>frame elements between two stations</td></tr>
+<tr><td><code>n_modes</code></td><td>int</td><td></td><td>how many frequencies to return</td></tr>
+<tr><th>returned key</th><th></th><th></th><th></th></tr>
+<tr><td><code>f_Hz</code></td><td>list of n_modes floats</td><td>Hz</td><td>lowest frequencies of both planes, ascending</td></tr>
+<tr><td><code>kind</code></td><td>list of n_modes str</td><td></td><td>label of each: fore-aft, axial, side-side or torsion</td></tr>
+<tr><td><code>f_fore_aft_Hz</code></td><td>float</td><td>Hz</td><td>lowest fore-aft bending frequency</td></tr>
+<tr><td><code>f_side_side_Hz</code></td><td>float</td><td>Hz</td><td>lowest side-side bending frequency</td></tr>
+<tr><td><code>mass_kg</code></td><td>float</td><td>kg</td><td>mass of the tube (with the outfitting factor)</td></tr>
+</table>
+<h3><code>soft_stiff_window(f1_Hz, n_min_rpm, n_max_rpm, n_blades, margin)</code></h3>
+<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
+<tr><td><code>f1_Hz</code></td><td>float</td><td>Hz</td><td>first tower frequency</td></tr>
+<tr><td><code>n_min_rpm</code></td><td>float</td><td>rpm</td><td>lowest operating rotor speed</td></tr>
+<tr><td><code>n_max_rpm</code></td><td>float</td><td>rpm</td><td>highest operating rotor speed</td></tr>
+<tr><td><code>n_blades</code></td><td>int</td><td></td><td>number of blades $N$</td></tr>
+<tr><td><code>margin</code></td><td>float</td><td></td><td>required relative clearance to both bands (e.g. 0.1)</td></tr>
+<tr><th>returned key</th><th></th><th></th><th></th></tr>
+<tr><td><code>f_1P_Hz</code></td><td>list of 2 floats</td><td>Hz</td><td>1P band [lo, hi]</td></tr>
+<tr><td><code>f_NP_Hz</code></td><td>list of 2 floats</td><td>Hz</td><td>blade-passing ($N$P) band [lo, hi]</td></tr>
+<tr><td><code>regime</code></td><td>str</td><td></td><td>&quot;soft-soft&quot;, &quot;soft-stiff&quot;, &quot;stiff-stiff&quot;, &quot;in 1P band&quot; or &quot;in NP band&quot;</td></tr>
+<tr><td><code>clearance</code></td><td>float</td><td></td><td>relative clearance to the nearer band (negative inside a band)</td></tr>
+<tr><td><code>ok</code></td><td>bool</td><td></td><td>clearance $\ge$ margin</td></tr>
+</table>
+<h3><code>frequency_sensitivity(case, parameter, rel_step)</code></h3>
+<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
+<tr><td><code>case</code></td><td>dict</td><td></td><td>the support structure</td></tr>
+<tr><td><code>&nbsp;&nbsp;case[&quot;tower&quot;]</code></td><td>dict</td><td></td><td>z_m, D_m, t_m, E_Pa, G_Pa, rho_kg_m3, outfitting (as in support_modes)</td></tr>
+<tr><td><code>&nbsp;&nbsp;case[&quot;rna&quot;]</code></td><td>dict</td><td></td><td>m_kg, c_m, J_c_kgm2 (as in rna_rigid_body)</td></tr>
+<tr><td><code>&nbsp;&nbsp;case[&quot;soil&quot;]</code></td><td>dict or None</td><td></td><td>G_Pa, nu, r0_m, h_m (as in footing_springs); None: clamped base</td></tr>
+<tr><td><code>&nbsp;&nbsp;case[&quot;point_masses&quot;]</code></td><td>list of [z, m] pairs</td><td>m,&middot;kg</td><td>extra masses</td></tr>
+<tr><td><code>&nbsp;&nbsp;case[&quot;n_per_piece&quot;]</code></td><td>int</td><td></td><td>frame elements between two stations</td></tr>
+<tr><td><code>parameter</code></td><td>str</td><td></td><td>&quot;wall_thickness&quot;, &quot;tower_diameter&quot;, &quot;rna_mass&quot;, &quot;soil_shear_modulus&quot; or &quot;steel_modulus&quot;</td></tr>
+<tr><td><code>rel_step</code></td><td>float</td><td></td><td>relative step $h$ of the central difference</td></tr>
+<tr><th>returned key</th><th></th><th></th><th></th></tr>
+<tr><td><code>S_fore_aft</code></td><td>float</td><td></td><td>elasticity of the first fore-aft frequency: % change per % change of the parameter</td></tr>
+<tr><td><code>S_side_side</code></td><td>float</td><td></td><td>elasticity of the first side-side frequency</td></tr>
+<tr><td><code>f0_Hz</code></td><td>list of 2 floats</td><td>Hz</td><td>the two frequencies at the unchanged parameter (not graded)</td></tr>
+</table>
+</details>
 
 <div class="bar">
   <button id="load-starter">Load the starter file</button>

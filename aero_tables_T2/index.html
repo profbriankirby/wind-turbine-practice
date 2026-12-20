@@ -60,7 +60,112 @@
 </details>
 
 <p class="note">The assignment (problem statement, equations, what to submit) is in your course homework.  This page only runs the checks.</p>
-
+<details class="interfaces" open><summary><b>Function interfaces -- what each function takes and returns</b> (click to collapse)</summary>
+<h3><code>bem_sections(rotor, U_m_s, Omega_rad_s, pitch_deg)</code></h3>
+<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
+<tr><td><code>rotor</code></td><td>dict</td><td></td><td>the rotor, read with windpower.given.load_rotor from windpower/data/rotors/&lt;rotor&gt;.json</td></tr>
+<tr><td><code>&nbsp;&nbsp;rotor[&quot;blade&quot;]</code></td><td>dict</td><td></td><td>the blade</td></tr>
+<tr><td><code>&nbsp;&nbsp;&nbsp;&nbsp;rotor[&quot;blade&quot;][&quot;B&quot;]</code></td><td>int</td><td></td><td>number of blades $B$</td></tr>
+<tr><td><code>&nbsp;&nbsp;&nbsp;&nbsp;rotor[&quot;blade&quot;][&quot;R&quot;]</code></td><td>float</td><td>m</td><td>tip radius $R$</td></tr>
+<tr><td><code>&nbsp;&nbsp;&nbsp;&nbsp;rotor[&quot;blade&quot;][&quot;r_hub&quot;]</code></td><td>float</td><td>m</td><td>hub radius</td></tr>
+<tr><td><code>&nbsp;&nbsp;&nbsp;&nbsp;rotor[&quot;blade&quot;][&quot;r_m&quot;]</code></td><td>list of $n$ floats</td><td>m</td><td>radius $r$ of each section (its midpoint)</td></tr>
+<tr><td><code>&nbsp;&nbsp;&nbsp;&nbsp;rotor[&quot;blade&quot;][&quot;dr_m&quot;]</code></td><td>list of $n$ floats</td><td>m</td><td>radial width $\mathrm{d}r$ of each section</td></tr>
+<tr><td><code>&nbsp;&nbsp;&nbsp;&nbsp;rotor[&quot;blade&quot;][&quot;chord_m&quot;]</code></td><td>list of $n$ floats</td><td>m</td><td>chord $c$ of each section</td></tr>
+<tr><td><code>&nbsp;&nbsp;&nbsp;&nbsp;rotor[&quot;blade&quot;][&quot;twist_deg&quot;]</code></td><td>list of $n$ floats</td><td>deg</td><td>twist $\theta$ of each section</td></tr>
+<tr><td><code>&nbsp;&nbsp;&nbsp;&nbsp;rotor[&quot;blade&quot;][&quot;airfoil&quot;]</code></td><td>list of $n$ str</td><td></td><td>name of each section&#x27;s polar (a key of polars)</td></tr>
+<tr><td><code>&nbsp;&nbsp;rotor[&quot;polars&quot;]</code></td><td>dict</td><td></td><td>the polars by name, each for windpower.given.polar_at</td></tr>
+<tr><td><code>&nbsp;&nbsp;rotor[&quot;air&quot;]</code></td><td>dict</td><td></td><td>the air</td></tr>
+<tr><td><code>&nbsp;&nbsp;&nbsp;&nbsp;rotor[&quot;air&quot;][&quot;rho_kg_m3&quot;]</code></td><td>float</td><td>kg/m<sup>3</sup></td><td>density $\rho$</td></tr>
+<tr><td><code>&nbsp;&nbsp;&nbsp;&nbsp;rotor[&quot;air&quot;][&quot;nu_m2_s&quot;]</code></td><td>float</td><td>m<sup>2</sup>/s</td><td>kinematic viscosity $\nu$ (for the Reynolds number)</td></tr>
+<tr><td><code>U_m_s</code></td><td>float</td><td>m/s</td><td>wind speed $U$</td></tr>
+<tr><td><code>Omega_rad_s</code></td><td>float</td><td>rad/s</td><td>rotor speed $\Omega$</td></tr>
+<tr><td><code>pitch_deg</code></td><td>float</td><td>deg</td><td>collective pitch $\beta$</td></tr>
+<tr><th>returned key</th><th></th><th></th><th></th></tr>
+<tr><td><code>a</code></td><td>list of $n$ floats</td><td></td><td>axial induction factor $a$ of each section</td></tr>
+<tr><td><code>ap</code></td><td>list of $n$ floats</td><td></td><td>tangential induction factor $a'$ of each section</td></tr>
+<tr><td><code>phi_deg</code></td><td>list of $n$ floats</td><td>deg</td><td>inflow angle $\phi$ of each section</td></tr>
+<tr><td><code>alpha_deg</code></td><td>list of $n$ floats</td><td>deg</td><td>angle of attack $\alpha = \phi - (\theta + \beta)$</td></tr>
+<tr><td><code>cl</code></td><td>list of $n$ floats</td><td></td><td>lift coefficient $C_L$ at that angle of attack</td></tr>
+<tr><td><code>cd</code></td><td>list of $n$ floats</td><td></td><td>drag coefficient $C_D$ at that angle of attack</td></tr>
+<tr><td><code>Fn_N_m</code></td><td>list of $n$ floats</td><td>N/m</td><td>normal (out-of-plane) force $F_n$ per blade and unit span</td></tr>
+<tr><td><code>Ft_N_m</code></td><td>list of $n$ floats</td><td>N/m</td><td>tangential (in-plane) force $F_t$ per blade and unit span</td></tr>
+</table>
+<h3><code>rotor_coefficients(rotor, U_m_s, Omega_rad_s, pitch_deg)</code></h3>
+<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
+<tr><td><code>rotor</code></td><td>dict</td><td></td><td>the rotor, read with windpower.given.load_rotor from windpower/data/rotors/&lt;rotor&gt;.json</td></tr>
+<tr><td><code>&nbsp;&nbsp;rotor[&quot;blade&quot;]</code></td><td>dict</td><td></td><td>the blade</td></tr>
+<tr><td><code>&nbsp;&nbsp;&nbsp;&nbsp;rotor[&quot;blade&quot;][&quot;B&quot;]</code></td><td>int</td><td></td><td>number of blades $B$</td></tr>
+<tr><td><code>&nbsp;&nbsp;&nbsp;&nbsp;rotor[&quot;blade&quot;][&quot;R&quot;]</code></td><td>float</td><td>m</td><td>tip radius $R$</td></tr>
+<tr><td><code>&nbsp;&nbsp;&nbsp;&nbsp;rotor[&quot;blade&quot;][&quot;r_hub&quot;]</code></td><td>float</td><td>m</td><td>hub radius</td></tr>
+<tr><td><code>&nbsp;&nbsp;&nbsp;&nbsp;rotor[&quot;blade&quot;][&quot;r_m&quot;]</code></td><td>list of $n$ floats</td><td>m</td><td>radius $r$ of each section (its midpoint)</td></tr>
+<tr><td><code>&nbsp;&nbsp;&nbsp;&nbsp;rotor[&quot;blade&quot;][&quot;dr_m&quot;]</code></td><td>list of $n$ floats</td><td>m</td><td>radial width $\mathrm{d}r$ of each section</td></tr>
+<tr><td><code>&nbsp;&nbsp;&nbsp;&nbsp;rotor[&quot;blade&quot;][&quot;chord_m&quot;]</code></td><td>list of $n$ floats</td><td>m</td><td>chord $c$ of each section</td></tr>
+<tr><td><code>&nbsp;&nbsp;&nbsp;&nbsp;rotor[&quot;blade&quot;][&quot;twist_deg&quot;]</code></td><td>list of $n$ floats</td><td>deg</td><td>twist $\theta$ of each section</td></tr>
+<tr><td><code>&nbsp;&nbsp;&nbsp;&nbsp;rotor[&quot;blade&quot;][&quot;airfoil&quot;]</code></td><td>list of $n$ str</td><td></td><td>name of each section&#x27;s polar (a key of polars)</td></tr>
+<tr><td><code>&nbsp;&nbsp;rotor[&quot;polars&quot;]</code></td><td>dict</td><td></td><td>the polars by name, each for windpower.given.polar_at</td></tr>
+<tr><td><code>&nbsp;&nbsp;rotor[&quot;air&quot;]</code></td><td>dict</td><td></td><td>the air</td></tr>
+<tr><td><code>&nbsp;&nbsp;&nbsp;&nbsp;rotor[&quot;air&quot;][&quot;rho_kg_m3&quot;]</code></td><td>float</td><td>kg/m<sup>3</sup></td><td>density $\rho$</td></tr>
+<tr><td><code>&nbsp;&nbsp;&nbsp;&nbsp;rotor[&quot;air&quot;][&quot;nu_m2_s&quot;]</code></td><td>float</td><td>m<sup>2</sup>/s</td><td>kinematic viscosity $\nu$ (for the Reynolds number)</td></tr>
+<tr><td><code>U_m_s</code></td><td>list of $k$ floats</td><td>m/s</td><td>wind speed $U$ of each operating point</td></tr>
+<tr><td><code>Omega_rad_s</code></td><td>list of $k$ floats</td><td>rad/s</td><td>rotor speed $\Omega$ of each operating point</td></tr>
+<tr><td><code>pitch_deg</code></td><td>list of $k$ floats</td><td>deg</td><td>collective pitch $\beta$ of each operating point</td></tr>
+<tr><th>returned key</th><th></th><th></th><th></th></tr>
+<tr><td><code>T_N</code></td><td>list of $k$ floats</td><td>N</td><td>rotor thrust $T$</td></tr>
+<tr><td><code>Q_Nm</code></td><td>list of $k$ floats</td><td>N&middot;m</td><td>aerodynamic torque $Q$</td></tr>
+<tr><td><code>P_W</code></td><td>list of $k$ floats</td><td>W</td><td>aerodynamic power $P = \Omega Q$</td></tr>
+<tr><td><code>Cp</code></td><td>list of $k$ floats</td><td></td><td>power coefficient $C_P$</td></tr>
+<tr><td><code>CT</code></td><td>list of $k$ floats</td><td></td><td>thrust coefficient $C_T$</td></tr>
+<tr><td><code>CQ</code></td><td>list of $k$ floats</td><td></td><td>torque coefficient $C_Q$</td></tr>
+</table>
+<h3><code>performance_tables(rotor, lambda_, pitch_deg, U_ref_m_s)</code></h3>
+<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
+<tr><td><code>rotor</code></td><td>dict</td><td></td><td>the rotor, read with windpower.given.load_rotor from windpower/data/rotors/&lt;rotor&gt;.json</td></tr>
+<tr><td><code>&nbsp;&nbsp;rotor[&quot;blade&quot;]</code></td><td>dict</td><td></td><td>the blade</td></tr>
+<tr><td><code>&nbsp;&nbsp;&nbsp;&nbsp;rotor[&quot;blade&quot;][&quot;B&quot;]</code></td><td>int</td><td></td><td>number of blades $B$</td></tr>
+<tr><td><code>&nbsp;&nbsp;&nbsp;&nbsp;rotor[&quot;blade&quot;][&quot;R&quot;]</code></td><td>float</td><td>m</td><td>tip radius $R$</td></tr>
+<tr><td><code>&nbsp;&nbsp;&nbsp;&nbsp;rotor[&quot;blade&quot;][&quot;r_hub&quot;]</code></td><td>float</td><td>m</td><td>hub radius</td></tr>
+<tr><td><code>&nbsp;&nbsp;&nbsp;&nbsp;rotor[&quot;blade&quot;][&quot;r_m&quot;]</code></td><td>list of $n$ floats</td><td>m</td><td>radius $r$ of each section (its midpoint)</td></tr>
+<tr><td><code>&nbsp;&nbsp;&nbsp;&nbsp;rotor[&quot;blade&quot;][&quot;dr_m&quot;]</code></td><td>list of $n$ floats</td><td>m</td><td>radial width $\mathrm{d}r$ of each section</td></tr>
+<tr><td><code>&nbsp;&nbsp;&nbsp;&nbsp;rotor[&quot;blade&quot;][&quot;chord_m&quot;]</code></td><td>list of $n$ floats</td><td>m</td><td>chord $c$ of each section</td></tr>
+<tr><td><code>&nbsp;&nbsp;&nbsp;&nbsp;rotor[&quot;blade&quot;][&quot;twist_deg&quot;]</code></td><td>list of $n$ floats</td><td>deg</td><td>twist $\theta$ of each section</td></tr>
+<tr><td><code>&nbsp;&nbsp;&nbsp;&nbsp;rotor[&quot;blade&quot;][&quot;airfoil&quot;]</code></td><td>list of $n$ str</td><td></td><td>name of each section&#x27;s polar (a key of polars)</td></tr>
+<tr><td><code>&nbsp;&nbsp;rotor[&quot;polars&quot;]</code></td><td>dict</td><td></td><td>the polars by name, each for windpower.given.polar_at</td></tr>
+<tr><td><code>&nbsp;&nbsp;rotor[&quot;air&quot;]</code></td><td>dict</td><td></td><td>the air</td></tr>
+<tr><td><code>&nbsp;&nbsp;&nbsp;&nbsp;rotor[&quot;air&quot;][&quot;rho_kg_m3&quot;]</code></td><td>float</td><td>kg/m<sup>3</sup></td><td>density $\rho$</td></tr>
+<tr><td><code>&nbsp;&nbsp;&nbsp;&nbsp;rotor[&quot;air&quot;][&quot;nu_m2_s&quot;]</code></td><td>float</td><td>m<sup>2</sup>/s</td><td>kinematic viscosity $\nu$ (for the Reynolds number)</td></tr>
+<tr><td><code>lambda_</code></td><td>list of $n_\lambda$ floats</td><td></td><td>tip-speed ratios $\lambda$ (the rows)</td></tr>
+<tr><td><code>pitch_deg</code></td><td>list of $n_\beta$ floats</td><td>deg</td><td>pitch angles $\beta$ (the columns)</td></tr>
+<tr><td><code>U_ref_m_s</code></td><td>float</td><td>m/s</td><td>wind speed at which the tables are computed ($\Omega = \lambda U/R$)</td></tr>
+<tr><th>returned key</th><th></th><th></th><th></th></tr>
+<tr><td><code>Cp</code></td><td>$n_\lambda$ lists of $n_\beta$ floats</td><td></td><td>power coefficient $C_P$; row $i$ at lambda_[i], column $j$ at pitch_deg[j]</td></tr>
+<tr><td><code>CQ</code></td><td>$n_\lambda$ lists of $n_\beta$ floats</td><td></td><td>torque coefficient $C_Q$, the same grid</td></tr>
+<tr><td><code>CT</code></td><td>$n_\lambda$ lists of $n_\beta$ floats</td><td></td><td>thrust coefficient $C_T$, the same grid</td></tr>
+</table>
+<h3><code>pitch_sensitivity(rotor, U_m_s, Omega_rad_s, pitch_deg)</code></h3>
+<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
+<tr><td><code>rotor</code></td><td>dict</td><td></td><td>the rotor, read with windpower.given.load_rotor from windpower/data/rotors/&lt;rotor&gt;.json</td></tr>
+<tr><td><code>&nbsp;&nbsp;rotor[&quot;blade&quot;]</code></td><td>dict</td><td></td><td>the blade</td></tr>
+<tr><td><code>&nbsp;&nbsp;&nbsp;&nbsp;rotor[&quot;blade&quot;][&quot;B&quot;]</code></td><td>int</td><td></td><td>number of blades $B$</td></tr>
+<tr><td><code>&nbsp;&nbsp;&nbsp;&nbsp;rotor[&quot;blade&quot;][&quot;R&quot;]</code></td><td>float</td><td>m</td><td>tip radius $R$</td></tr>
+<tr><td><code>&nbsp;&nbsp;&nbsp;&nbsp;rotor[&quot;blade&quot;][&quot;r_hub&quot;]</code></td><td>float</td><td>m</td><td>hub radius</td></tr>
+<tr><td><code>&nbsp;&nbsp;&nbsp;&nbsp;rotor[&quot;blade&quot;][&quot;r_m&quot;]</code></td><td>list of $n$ floats</td><td>m</td><td>radius $r$ of each section (its midpoint)</td></tr>
+<tr><td><code>&nbsp;&nbsp;&nbsp;&nbsp;rotor[&quot;blade&quot;][&quot;dr_m&quot;]</code></td><td>list of $n$ floats</td><td>m</td><td>radial width $\mathrm{d}r$ of each section</td></tr>
+<tr><td><code>&nbsp;&nbsp;&nbsp;&nbsp;rotor[&quot;blade&quot;][&quot;chord_m&quot;]</code></td><td>list of $n$ floats</td><td>m</td><td>chord $c$ of each section</td></tr>
+<tr><td><code>&nbsp;&nbsp;&nbsp;&nbsp;rotor[&quot;blade&quot;][&quot;twist_deg&quot;]</code></td><td>list of $n$ floats</td><td>deg</td><td>twist $\theta$ of each section</td></tr>
+<tr><td><code>&nbsp;&nbsp;&nbsp;&nbsp;rotor[&quot;blade&quot;][&quot;airfoil&quot;]</code></td><td>list of $n$ str</td><td></td><td>name of each section&#x27;s polar (a key of polars)</td></tr>
+<tr><td><code>&nbsp;&nbsp;rotor[&quot;polars&quot;]</code></td><td>dict</td><td></td><td>the polars by name, each for windpower.given.polar_at</td></tr>
+<tr><td><code>&nbsp;&nbsp;rotor[&quot;air&quot;]</code></td><td>dict</td><td></td><td>the air</td></tr>
+<tr><td><code>&nbsp;&nbsp;&nbsp;&nbsp;rotor[&quot;air&quot;][&quot;rho_kg_m3&quot;]</code></td><td>float</td><td>kg/m<sup>3</sup></td><td>density $\rho$</td></tr>
+<tr><td><code>&nbsp;&nbsp;&nbsp;&nbsp;rotor[&quot;air&quot;][&quot;nu_m2_s&quot;]</code></td><td>float</td><td>m<sup>2</sup>/s</td><td>kinematic viscosity $\nu$ (for the Reynolds number)</td></tr>
+<tr><td><code>U_m_s</code></td><td>list of $k$ floats</td><td>m/s</td><td>wind speed $U$ of each operating point (region 3)</td></tr>
+<tr><td><code>Omega_rad_s</code></td><td>list of $k$ floats</td><td>rad/s</td><td>rotor speed $\Omega$ of each operating point</td></tr>
+<tr><td><code>pitch_deg</code></td><td>list of $k$ floats</td><td>deg</td><td>pitch $\beta$ that holds rated power at each point</td></tr>
+<tr><th>returned key</th><th></th><th></th><th></th></tr>
+<tr><td><code>dPdbeta_W_rad</code></td><td>list of $k$ floats</td><td>W/rad</td><td>frozen-wake sensitivity $\partial P/\partial\beta$ at each point</td></tr>
+<tr><td><code>dPdbeta0_W_rad</code></td><td>float</td><td>W/rad</td><td>the straight-line fit&#x27;s value at $\beta = 0$</td></tr>
+<tr><td><code>theta_K_deg</code></td><td>float</td><td>deg</td><td>$\theta_K$: the pitch at which the fitted sensitivity doubles</td></tr>
+</table>
+</details>
 
 <div class="bar">
   <button id="load-starter">Load the starter file</button>

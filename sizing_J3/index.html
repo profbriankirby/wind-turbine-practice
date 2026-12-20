@@ -60,7 +60,117 @@
 </details>
 
 <p class="note">The assignment (problem statement, equations, what to submit) is in your course homework.  This page only runs the checks.</p>
-
+<details class="interfaces" open><summary><b>Function interfaces -- what each function takes and returns</b> (click to collapse)</summary>
+<h3><code>flap_moment(r_m, Fn_N_m, r_hub_m)</code></h3>
+<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
+<tr><td><code>r_m</code></td><td>list of $n$ floats</td><td>m</td><td>radius $r$ of each blade section, from the shaft</td></tr>
+<tr><td><code>Fn_N_m</code></td><td>list of $n$ floats</td><td>N/m</td><td>out-of-plane force per unit span $F_n$ at each section</td></tr>
+<tr><td><code>r_hub_m</code></td><td>float</td><td>m</td><td>hub radius (the blade root)</td></tr>
+<tr><th>returned key</th><th></th><th></th><th></th></tr>
+<tr><td><code>M_Nm</code></td><td>list of $n+1$ floats</td><td>N&middot;m</td><td>flapwise bending moment at the hub radius, then at each section</td></tr>
+</table>
+<h3><code>cap_thickness(h_m, w_m, M_d_Nm, M_del_Nm, Xc_Pa, Xt_Pa, m, gamma_m, gamma_mf, n_eq, t_min_m)</code></h3>
+<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
+<tr><td><code>h_m</code></td><td>list of $n$ floats</td><td>m</td><td>depth $h$ between the outer faces of the two spar caps at each station</td></tr>
+<tr><td><code>w_m</code></td><td>list of $n$ floats</td><td>m</td><td>spar-cap width $w$</td></tr>
+<tr><td><code>M_d_Nm</code></td><td>list of $n$ floats</td><td>N&middot;m</td><td>design (ultimate) flapwise moment $M_d$</td></tr>
+<tr><td><code>M_del_Nm</code></td><td>list of $n$ floats</td><td>N&middot;m</td><td>fatigue damage-equivalent moment range $M_{DEL}$</td></tr>
+<tr><td><code>Xc_Pa</code></td><td>float</td><td>Pa</td><td>compressive strength $X_c$ of the cap material</td></tr>
+<tr><td><code>Xt_Pa</code></td><td>float</td><td>Pa</td><td>tensile strength $X_t$ of the cap material</td></tr>
+<tr><td><code>m</code></td><td>float</td><td></td><td>S-N slope $m$ of the cap material</td></tr>
+<tr><td><code>gamma_m</code></td><td>float</td><td></td><td>partial safety factor of the material for ultimate strength</td></tr>
+<tr><td><code>gamma_mf</code></td><td>float</td><td></td><td>partial safety factor of the material for fatigue</td></tr>
+<tr><td><code>n_eq</code></td><td>float</td><td></td><td>equivalent number of cycles $N_{eq}$ of the DEL</td></tr>
+<tr><td><code>t_min_m</code></td><td>float</td><td>m</td><td>smallest cap thickness</td></tr>
+<tr><th>returned key</th><th></th><th></th><th></th></tr>
+<tr><td><code>t_ult_m</code></td><td>list of $n$ floats</td><td>m</td><td>thickness needed for the ultimate load</td></tr>
+<tr><td><code>t_fat_m</code></td><td>list of $n$ floats</td><td>m</td><td>thickness needed for fatigue</td></tr>
+<tr><td><code>t_m</code></td><td>list of $n$ floats</td><td>m</td><td>cap thickness: the largest of the two and $t_{\min}$</td></tr>
+</table>
+<h3><code>tip_deflection(s_m, EI_Nm2, M_Nm)</code></h3>
+<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
+<tr><td><code>s_m</code></td><td>list of $n$ floats</td><td>m</td><td>distance $s$ from the blade root of each station</td></tr>
+<tr><td><code>EI_Nm2</code></td><td>list of $n$ floats</td><td>N&middot;m<sup>2</sup></td><td>flapwise bending stiffness $EI$</td></tr>
+<tr><td><code>M_Nm</code></td><td>list of $n$ floats</td><td>N&middot;m</td><td>flapwise bending moment $M$</td></tr>
+<tr><th>returned key</th><th></th><th></th><th></th></tr>
+<tr><td><code>delta_m</code></td><td>list of 1 float</td><td>m</td><td>tip deflection $\delta$</td></tr>
+</table>
+<h3><code>stiffness_factor(s_m, EI_rest_Nm2, E_Pa, w_m, h_m, t_m, M_Nm, delta_allow_m)</code></h3>
+<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
+<tr><td><code>s_m</code></td><td>list of $n$ floats</td><td>m</td><td>distance $s$ from the blade root</td></tr>
+<tr><td><code>EI_rest_Nm2</code></td><td>list of $n$ floats</td><td>N&middot;m<sup>2</sup></td><td>flapwise stiffness of everything but the caps</td></tr>
+<tr><td><code>E_Pa</code></td><td>float</td><td>Pa</td><td>modulus $E$ of the cap material along the fibers</td></tr>
+<tr><td><code>w_m</code></td><td>list of $n$ floats</td><td>m</td><td>cap width $w$</td></tr>
+<tr><td><code>h_m</code></td><td>list of $n$ floats</td><td>m</td><td>depth $h$ between the caps&#x27; outer faces</td></tr>
+<tr><td><code>t_m</code></td><td>list of $n$ floats</td><td>m</td><td>cap thickness $t$ sized for strength</td></tr>
+<tr><td><code>M_Nm</code></td><td>list of $n$ floats</td><td>N&middot;m</td><td>flapwise moment of the deflection check</td></tr>
+<tr><td><code>delta_allow_m</code></td><td>float</td><td>m</td><td>allowed tip deflection</td></tr>
+<tr><th>returned key</th><th></th><th></th><th></th></tr>
+<tr><td><code>k</code></td><td>list of 1 float</td><td></td><td>smallest factor $k \ge 1$ on the cap thicknesses that meets the allowed deflection</td></tr>
+<tr><td><code>delta_m</code></td><td>list of 1 float</td><td>m</td><td>tip deflection with the factor applied</td></tr>
+</table>
+<h3><code>tip_clearance(L_m, r_hub_m, cone_deg, tilt_deg, overhang_m, prebend_m, z_hub_m, tower_z, tower_D)</code></h3>
+<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
+<tr><td><code>L_m</code></td><td>float</td><td>m</td><td>blade length $L$</td></tr>
+<tr><td><code>r_hub_m</code></td><td>float</td><td>m</td><td>hub radius</td></tr>
+<tr><td><code>cone_deg</code></td><td>float</td><td>deg</td><td>rotor cone (precone) angle, positive away from the tower</td></tr>
+<tr><td><code>tilt_deg</code></td><td>float</td><td>deg</td><td>shaft tilt angle</td></tr>
+<tr><td><code>overhang_m</code></td><td>float</td><td>m</td><td>distance upwind from the tower axis to the rotor center</td></tr>
+<tr><td><code>prebend_m</code></td><td>float</td><td>m</td><td>upwind pre-bend of the blade tip</td></tr>
+<tr><td><code>z_hub_m</code></td><td>float</td><td>m</td><td>hub height</td></tr>
+<tr><td><code>tower_z</code></td><td>list of $m$ floats</td><td>m</td><td>heights of the tower stations</td></tr>
+<tr><td><code>tower_D</code></td><td>list of $m$ floats</td><td>m</td><td>outer diameter of the tower at those heights</td></tr>
+<tr><th>returned key</th><th></th><th></th><th></th></tr>
+<tr><td><code>clearance_m</code></td><td>list of 1 float</td><td>m</td><td>gap between the tip of the downward blade and the tower surface (undeflected)</td></tr>
+<tr><td><code>x_tip_m</code></td><td>list of 1 float</td><td>m</td><td>downwind position of that tip from the tower axis</td></tr>
+<tr><td><code>z_tip_m</code></td><td>list of 1 float</td><td>m</td><td>height of that tip</td></tr>
+</table>
+<h3><code>rotor_inertia(s_m, m_kg_m, r_hub_m, cone_deg, B, J_hub_kg_m2, J_gen_kg_m2)</code></h3>
+<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
+<tr><td><code>s_m</code></td><td>list of $n$ floats</td><td>m</td><td>distance $s$ from the blade root</td></tr>
+<tr><td><code>m_kg_m</code></td><td>list of $n$ floats</td><td>kg/m</td><td>blade mass per unit length $m(s)$</td></tr>
+<tr><td><code>r_hub_m</code></td><td>float</td><td>m</td><td>hub radius</td></tr>
+<tr><td><code>cone_deg</code></td><td>float</td><td>deg</td><td>cone angle</td></tr>
+<tr><td><code>B</code></td><td>int</td><td></td><td>number of blades</td></tr>
+<tr><td><code>J_hub_kg_m2</code></td><td>float</td><td>kg&middot;m<sup>2</sup></td><td>hub inertia about the shaft</td></tr>
+<tr><td><code>J_gen_kg_m2</code></td><td>float</td><td>kg&middot;m<sup>2</sup></td><td>generator (and gearbox) inertia referred to the rotor shaft</td></tr>
+<tr><th>returned key</th><th></th><th></th><th></th></tr>
+<tr><td><code>J_blades_kg_m2</code></td><td>list of 1 float</td><td>kg&middot;m<sup>2</sup></td><td>inertia of the blades about the shaft</td></tr>
+<tr><td><code>J_kg_m2</code></td><td>list of 1 float</td><td>kg&middot;m<sup>2</sup></td><td>drivetrain inertia on the rotor shaft, $J = J_{blades} + J_{hub} + J_{gen}$</td></tr>
+</table>
+<h3><code>ring_life(kind, d_pw_m, D_m, Z, rows, F_r_N, F_a_N, M_Nm, movement, revs_req)</code></h3>
+<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
+<tr><td><code>kind</code></td><td>str</td><td></td><td>bearing type: &quot;ball&quot; (four-point contact) or &quot;three-row roller&quot;</td></tr>
+<tr><td><code>d_pw_m</code></td><td>float</td><td>m</td><td>pitch diameter $d_{pw}$ of the rolling elements</td></tr>
+<tr><td><code>D_m</code></td><td>float</td><td>m</td><td>ball diameter, or roller diameter and length</td></tr>
+<tr><td><code>Z</code></td><td>int</td><td></td><td>rolling elements per row</td></tr>
+<tr><td><code>rows</code></td><td>int</td><td></td><td>number of rows (ball bearings)</td></tr>
+<tr><td><code>F_r_N</code></td><td>list of $c$ floats</td><td>N</td><td>radial force of each duty-cycle condition</td></tr>
+<tr><td><code>F_a_N</code></td><td>list of $c$ floats</td><td>N</td><td>axial force of each condition</td></tr>
+<tr><td><code>M_Nm</code></td><td>list of $c$ floats</td><td>N&middot;m</td><td>tilting moment of each condition</td></tr>
+<tr><td><code>movement</code></td><td>list of $c$ floats</td><td></td><td>weight of each condition: its share of the pitch movement</td></tr>
+<tr><td><code>revs_req</code></td><td>float</td><td>rev</td><td>revolutions of summed pitch movement over the design life</td></tr>
+<tr><th>returned key</th><th></th><th></th><th></th></tr>
+<tr><td><code>C_a_N</code></td><td>list of 1 float</td><td>N</td><td>basic dynamic axial load rating $C_a$</td></tr>
+<tr><td><code>P_a_N</code></td><td>list of 1 float</td><td>N</td><td>equivalent dynamic axial load $P_a$ over the duty cycle</td></tr>
+<tr><td><code>L10_Mrev</code></td><td>list of 1 float</td><td>10<sup>6</sup>&middot;rev</td><td>rating life $L_{10}$</td></tr>
+<tr><td><code>life_ratio</code></td><td>list of 1 float</td><td></td><td>$L_{10}$ / the required revolutions (at least 1 to pass)</td></tr>
+</table>
+<h3><code>actuator_torque(F_r_N, F_a_N, M_Nm, d_pw_m, mu, start_factor, J_pitch_kg_m2, alpha_rad_s2)</code></h3>
+<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
+<tr><td><code>F_r_N</code></td><td>float</td><td>N</td><td>radial force on the pitch bearing (design case)</td></tr>
+<tr><td><code>F_a_N</code></td><td>float</td><td>N</td><td>axial force</td></tr>
+<tr><td><code>M_Nm</code></td><td>float</td><td>N&middot;m</td><td>tilting moment</td></tr>
+<tr><td><code>d_pw_m</code></td><td>float</td><td>m</td><td>pitch diameter $d_{pw}$</td></tr>
+<tr><td><code>mu</code></td><td>float</td><td></td><td>friction coefficient $\mu$ of the bearing</td></tr>
+<tr><td><code>start_factor</code></td><td>float</td><td></td><td>factor on the friction torque for starting (breakaway)</td></tr>
+<tr><td><code>J_pitch_kg_m2</code></td><td>float</td><td>kg&middot;m<sup>2</sup></td><td>blade inertia about the pitch axis</td></tr>
+<tr><td><code>alpha_rad_s2</code></td><td>float</td><td>rad/s<sup>2</sup></td><td>pitch acceleration to provide</td></tr>
+<tr><th>returned key</th><th></th><th></th><th></th></tr>
+<tr><td><code>T_f_Nm</code></td><td>list of 1 float</td><td>N&middot;m</td><td>friction torque of the bearing (DG03 eq. 47)</td></tr>
+<tr><td><code>T_act_Nm</code></td><td>list of 1 float</td><td>N&middot;m</td><td>actuator torque: start_factor $\times T_f + J\alpha$</td></tr>
+</table>
+</details>
 
 <div class="bar">
   <button id="load-starter">Load the starter file</button>

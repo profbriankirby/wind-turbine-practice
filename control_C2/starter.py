@@ -24,10 +24,31 @@ _GIVEN = (np, cp)                  # numpy and cp(), for your use
 def operating_points(U_m_s, turbine):
     """The ideal steady operating point at each wind speed in the list U_m_s (m/s).
 
-    turbine (dict): R_m (rotor radius, m), rho_kg_m3 (air density), rated_power_W (rated
-    ELECTRICAL power), generator_efficiency (electrical / mechanical power),
-    rotor_speed_min_rad_s, rotor_speed_rated_rad_s, cut_in_m_s, cut_out_m_s, pitch_min_deg,
-    pitch_max_deg, feather_deg, cp_table (the table for cp()).
+    Inputs (from the interface table):
+      U_m_s (list of n floats, m/s): wind speeds U at which to find the steady operating point
+      turbine (dict): the turbine's data
+        turbine["R_m"] (float, m): rotor radius R
+        turbine["rho_kg_m3"] (float, kg/m^3): air density rho
+        turbine["rated_power_W"] (float, W): rated ELECTRICAL power P_r
+        turbine["generator_efficiency"] (float): generator efficiency eta = electrical /
+            mechanical power
+        turbine["rotor_speed_min_rad_s"] (float, rad/s): lowest allowed rotor speed Omega_min
+        turbine["rotor_speed_rated_rad_s"] (float, rad/s): rated rotor speed Omega_r (the
+            highest in steady operation)
+        turbine["cut_in_m_s"] (float, m/s): cut-in wind speed
+        turbine["cut_out_m_s"] (float, m/s): cut-out wind speed
+        turbine["pitch_min_deg"] (float, deg): lowest allowed pitch
+        turbine["pitch_max_deg"] (float, deg): highest allowed pitch
+        turbine["feather_deg"] (float, deg): pitch of the parked (feathered) rotor
+        turbine["cp_table"] (dict): the performance table
+            (windpower/data/tables/<turbine>.json), for windpower.given.cp(table, lam,
+            pitch_deg)
+          turbine["cp_table"]["lambda"] (list of n_lambda floats): tip-speed ratios of the
+              rows
+          turbine["cp_table"]["pitch_deg"] (list of n_beta floats, deg): pitch angles of the
+              columns
+          turbine["cp_table"]["Cp"] (n_lambda lists of n_beta floats): power coefficient
+              C_P(lambda, beta)
 
     Rules, for each wind speed U:
       1. Parked if U < cut_in_m_s or U > cut_out_m_s: brake on, pitch = feather_deg, rotor
@@ -46,9 +67,14 @@ def operating_points(U_m_s, turbine):
          If no pitch reaches it at rated speed, use the best pitch at lam_r.
          P_elec = efficiency x (1/2) rho pi R^2 U^3 Cp.
 
-    Returns a dict of lists, one entry per wind speed:
-      pitch_deg, Omega_rad_s, P_elec_W, brake_on (1 or 0), region (0, 2 or 3), Cp.
-    """
+    Returns (from the interface table):
+      A dict with the keys:
+        pitch_deg (list of n floats, deg): pitch beta at each wind speed
+        Omega_rad_s (list of n floats, rad/s): rotor speed Omega (0 when parked)
+        P_elec_W (list of n floats, W): electrical power P = eta (1/2) rho pi R^2 U^3 C_P
+        brake_on (list of n ints): 1 when parked with the brake on, else 0
+        region (list of n ints): control region: 0 parked, 2 below rated, 3 above rated
+        Cp (list of n floats): power coefficient C_P at the operating point"""
     n = len(U_m_s)
     out = {"pitch_deg": [0.0] * n, "Omega_rad_s": [0.0] * n, "P_elec_W": [0.0] * n,
            "brake_on": [0] * n, "region": [0] * n, "Cp": [0.0] * n}

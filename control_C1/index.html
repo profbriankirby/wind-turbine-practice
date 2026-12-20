@@ -60,7 +60,35 @@
 </details>
 
 <p class="note">The assignment (problem statement, equations, what to submit) is in your course homework.  This page only runs the checks.</p>
-
+<details class="interfaces" open><summary><b>Function interfaces -- what each function takes and returns</b> (click to collapse)</summary>
+<h3><code>operating_points(U_m_s, turbine)</code></h3>
+<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
+<tr><td><code>U_m_s</code></td><td>list of $n$ floats</td><td>m/s</td><td>wind speeds $U$ at which to find the steady operating point</td></tr>
+<tr><td><code>turbine</code></td><td>dict</td><td></td><td>the turbine&#x27;s data</td></tr>
+<tr><td><code>&nbsp;&nbsp;turbine[&quot;R_m&quot;]</code></td><td>float</td><td>m</td><td>rotor radius $R$</td></tr>
+<tr><td><code>&nbsp;&nbsp;turbine[&quot;rho_kg_m3&quot;]</code></td><td>float</td><td>kg/m<sup>3</sup></td><td>air density $\rho$</td></tr>
+<tr><td><code>&nbsp;&nbsp;turbine[&quot;rated_power_W&quot;]</code></td><td>float</td><td>W</td><td>rated ELECTRICAL power $P_r$</td></tr>
+<tr><td><code>&nbsp;&nbsp;turbine[&quot;generator_efficiency&quot;]</code></td><td>float</td><td></td><td>generator efficiency $\eta$ = electrical / mechanical power</td></tr>
+<tr><td><code>&nbsp;&nbsp;turbine[&quot;rotor_speed_min_rad_s&quot;]</code></td><td>float</td><td>rad/s</td><td>lowest allowed rotor speed $\Omega_{\min}$</td></tr>
+<tr><td><code>&nbsp;&nbsp;turbine[&quot;rotor_speed_rated_rad_s&quot;]</code></td><td>float</td><td>rad/s</td><td>rated rotor speed $\Omega_r$ (the highest in steady operation)</td></tr>
+<tr><td><code>&nbsp;&nbsp;turbine[&quot;cut_in_m_s&quot;]</code></td><td>float</td><td>m/s</td><td>cut-in wind speed</td></tr>
+<tr><td><code>&nbsp;&nbsp;turbine[&quot;cut_out_m_s&quot;]</code></td><td>float</td><td>m/s</td><td>cut-out wind speed</td></tr>
+<tr><td><code>&nbsp;&nbsp;turbine[&quot;pitch_min_deg&quot;]</code></td><td>float</td><td>deg</td><td>lowest allowed pitch</td></tr>
+<tr><td><code>&nbsp;&nbsp;turbine[&quot;pitch_max_deg&quot;]</code></td><td>float</td><td>deg</td><td>highest allowed pitch</td></tr>
+<tr><td><code>&nbsp;&nbsp;turbine[&quot;feather_deg&quot;]</code></td><td>float</td><td>deg</td><td>pitch of the parked (feathered) rotor</td></tr>
+<tr><td><code>&nbsp;&nbsp;turbine[&quot;cp_table&quot;]</code></td><td>dict</td><td></td><td>the performance table (windpower/data/tables/&lt;turbine&gt;.json), for windpower.given.cp(table, lam, pitch_deg)</td></tr>
+<tr><td><code>&nbsp;&nbsp;&nbsp;&nbsp;turbine[&quot;cp_table&quot;][&quot;lambda&quot;]</code></td><td>list of $n_\lambda$ floats</td><td></td><td>tip-speed ratios of the rows</td></tr>
+<tr><td><code>&nbsp;&nbsp;&nbsp;&nbsp;turbine[&quot;cp_table&quot;][&quot;pitch_deg&quot;]</code></td><td>list of $n_\beta$ floats</td><td>deg</td><td>pitch angles of the columns</td></tr>
+<tr><td><code>&nbsp;&nbsp;&nbsp;&nbsp;turbine[&quot;cp_table&quot;][&quot;Cp&quot;]</code></td><td>$n_\lambda$ lists of $n_\beta$ floats</td><td></td><td>power coefficient $C_P(\lambda, \beta)$</td></tr>
+<tr><th>returned key</th><th></th><th></th><th></th></tr>
+<tr><td><code>pitch_deg</code></td><td>list of $n$ floats</td><td>deg</td><td>pitch $\beta$ at each wind speed</td></tr>
+<tr><td><code>Omega_rad_s</code></td><td>list of $n$ floats</td><td>rad/s</td><td>rotor speed $\Omega$ (0 when parked)</td></tr>
+<tr><td><code>P_elec_W</code></td><td>list of $n$ floats</td><td>W</td><td>electrical power $P = \eta \tfrac{1}{2}\rho\pi R^2 U^3 C_P$</td></tr>
+<tr><td><code>brake_on</code></td><td>list of $n$ ints</td><td></td><td>1 when parked with the brake on, else 0</td></tr>
+<tr><td><code>region</code></td><td>list of $n$ ints</td><td></td><td>control region: 0 parked, 2 below rated, 3 above rated</td></tr>
+<tr><td><code>Cp</code></td><td>list of $n$ floats</td><td></td><td>power coefficient $C_P$ at the operating point</td></tr>
+</table>
+</details>
 
 <div class="bar">
   <button id="load-starter">Load the starter file</button>

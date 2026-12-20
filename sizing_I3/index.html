@@ -60,7 +60,86 @@
 </details>
 
 <p class="note">The assignment (problem statement, equations, what to submit) is in your course homework.  This page only runs the checks.</p>
-
+<details class="interfaces" open><summary><b>Function interfaces -- what each function takes and returns</b> (click to collapse)</summary>
+<h3><code>eog_wind(t_s, U_hub_m_s, D_m, z_hub_m, iec_class, turb_class, t0_s)</code></h3>
+<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
+<tr><td><code>t_s</code></td><td>list of $n$ floats</td><td>s</td><td>times at which to give the wind</td></tr>
+<tr><td><code>U_hub_m_s</code></td><td>float</td><td>m/s</td><td>hub-height wind speed $V_{hub}$ before the gust</td></tr>
+<tr><td><code>D_m</code></td><td>float</td><td>m</td><td>rotor diameter $D$</td></tr>
+<tr><td><code>z_hub_m</code></td><td>float</td><td>m</td><td>hub height $z_{hub}$</td></tr>
+<tr><td><code>iec_class</code></td><td>str</td><td></td><td>wind class: &quot;I&quot;, &quot;II&quot; or &quot;III&quot; (sets $V_{ref}$)</td></tr>
+<tr><td><code>turb_class</code></td><td>str</td><td></td><td>turbulence class: &quot;A&quot;, &quot;B&quot; or &quot;C&quot; (sets $I_{ref}$)</td></tr>
+<tr><td><code>t0_s</code></td><td>float</td><td>s</td><td>time at which the 10.5-s gust starts</td></tr>
+<tr><th>returned key</th><th></th><th></th><th></th></tr>
+<tr><td><code>U_m_s</code></td><td>list of $n$ floats</td><td>m/s</td><td>wind speed $V(t)$ at each time</td></tr>
+<tr><td><code>V_gust_m_s</code></td><td>list of 1 float</td><td>m/s</td><td>gust magnitude $V_{gust}$</td></tr>
+</table>
+<h3><code>rayleigh_bins(edges_m_s, V_ave_m_s)</code></h3>
+<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
+<tr><td><code>edges_m_s</code></td><td>list of $k+1$ floats</td><td>m/s</td><td>bin edges; bin $j$ is [edges[j], edges[j+1])</td></tr>
+<tr><td><code>V_ave_m_s</code></td><td>float</td><td>m/s</td><td>annual mean wind speed $V_{ave}$ at hub height</td></tr>
+<tr><th>returned key</th><th></th><th></th><th></th></tr>
+<tr><td><code>p</code></td><td>list of $k$ floats</td><td></td><td>probability of each bin</td></tr>
+</table>
+<h3><code>fatigue_del(histories, repeats, m, n_eq)</code></h3>
+<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
+<tr><td><code>histories</code></td><td>list of $h$ lists of floats</td><td></td><td>load histories (any load unit, e.g. N m); lengths may differ</td></tr>
+<tr><td><code>repeats</code></td><td>list of $h$ floats</td><td></td><td>how many times each history occurs in the lifetime</td></tr>
+<tr><td><code>m</code></td><td>float</td><td></td><td>S-N (Woehler) slope $m$</td></tr>
+<tr><td><code>n_eq</code></td><td>float</td><td></td><td>equivalent number of cycles $N_{eq}$ of the DEL</td></tr>
+<tr><th>returned key</th><th></th><th></th><th></th></tr>
+<tr><td><code>DEL</code></td><td>list of 1 float</td><td></td><td>lifetime damage-equivalent load range, in the histories&#x27; unit</td></tr>
+<tr><td><code>cycles</code></td><td>list of 1 float</td><td></td><td>total counted cycles, $\sum$ repeats $\times \sum_i n_i$</td></tr>
+</table>
+<h3><code>blade_frame(M_oop_Nm, M_ip_Nm, pitch_deg)</code></h3>
+<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
+<tr><td><code>M_oop_Nm</code></td><td>list of $n$ floats</td><td>N&middot;m</td><td>root moment out of the rotor plane</td></tr>
+<tr><td><code>M_ip_Nm</code></td><td>list of $n$ floats</td><td>N&middot;m</td><td>root moment in the rotor plane</td></tr>
+<tr><td><code>pitch_deg</code></td><td>list of $n$ floats</td><td>deg</td><td>pitch $\beta$ at each sample</td></tr>
+<tr><th>returned key</th><th></th><th></th><th></th></tr>
+<tr><td><code>M_flap_b_Nm</code></td><td>list of $n$ floats</td><td>N&middot;m</td><td>flapwise moment in the pitched blade&#x27;s frame</td></tr>
+<tr><td><code>M_edge_b_Nm</code></td><td>list of $n$ floats</td><td>N&middot;m</td><td>edgewise moment in the pitched blade&#x27;s frame</td></tr>
+</table>
+<h3><code>design_table(cases, channels)</code></h3>
+<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
+<tr><td><code>cases</code></td><td>list of dicts</td><td></td><td>load cases, each {&quot;name&quot;: str, &quot;class&quot;: &quot;N&quot; (normal) or &quot;A&quot; (abnormal), &quot;extremes&quot;: {channel: characteristic load}}</td></tr>
+<tr><td><code>channels</code></td><td>list of $c$ str</td><td></td><td>channel names to tabulate (keys of each case&#x27;s extremes)</td></tr>
+<tr><th>returned key</th><th></th><th></th><th></th></tr>
+<tr><td><code>design</code></td><td>list of $c$ floats</td><td></td><td>design load of each channel, $\gamma_f |F_k|$ of the governing case (the channel&#x27;s unit)</td></tr>
+<tr><td><code>governing</code></td><td>list of $c$ floats</td><td></td><td>index of the governing case of each channel (a whole number, as a float)</td></tr>
+</table>
+<h3><code>slm_loads(design)</code></h3>
+<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
+<tr><td><code>design</code></td><td>dict</td><td></td><td>the small turbine&#x27;s design data for the simplified load model of IEC 61400-2</td></tr>
+<tr><td><code>&nbsp;&nbsp;design[&quot;B&quot;]</code></td><td>int</td><td></td><td>number of blades $B$</td></tr>
+<tr><td><code>&nbsp;&nbsp;design[&quot;R&quot;]</code></td><td>float</td><td>m</td><td>rotor radius $R$</td></tr>
+<tr><td><code>&nbsp;&nbsp;design[&quot;rho&quot;]</code></td><td>float</td><td>kg/m<sup>3</sup></td><td>air density $\rho$</td></tr>
+<tr><td><code>&nbsp;&nbsp;design[&quot;P_design&quot;]</code></td><td>float</td><td>W</td><td>design electrical power</td></tr>
+<tr><td><code>&nbsp;&nbsp;design[&quot;eta&quot;]</code></td><td>float</td><td></td><td>efficiency from rotor to electrical output</td></tr>
+<tr><td><code>&nbsp;&nbsp;design[&quot;lambda_design&quot;]</code></td><td>float</td><td></td><td>design tip-speed ratio</td></tr>
+<tr><td><code>&nbsp;&nbsp;design[&quot;n_design&quot;]</code></td><td>float</td><td>rpm</td><td>design rotor speed</td></tr>
+<tr><td><code>&nbsp;&nbsp;design[&quot;n_max&quot;]</code></td><td>float</td><td>rpm</td><td>largest rotor speed</td></tr>
+<tr><td><code>&nbsp;&nbsp;design[&quot;m_B&quot;]</code></td><td>float</td><td>kg</td><td>mass of one blade</td></tr>
+<tr><td><code>&nbsp;&nbsp;design[&quot;R_cog&quot;]</code></td><td>float</td><td>m</td><td>radius of a blade&#x27;s center of gravity</td></tr>
+<tr><td><code>&nbsp;&nbsp;design[&quot;I_B&quot;]</code></td><td>float</td><td>kg&middot;m<sup>2</sup></td><td>flapwise inertia of one blade about the rotor center</td></tr>
+<tr><td><code>&nbsp;&nbsp;design[&quot;m_r&quot;]</code></td><td>float</td><td>kg</td><td>rotor mass (blades and hub)</td></tr>
+<tr><td><code>&nbsp;&nbsp;design[&quot;L_rb&quot;]</code></td><td>float</td><td>m</td><td>distance from the rotor center to the first bearing</td></tr>
+<tr><td><code>&nbsp;&nbsp;design[&quot;L_rt&quot;]</code></td><td>float</td><td>m</td><td>distance from the rotor center to the yaw axis</td></tr>
+<tr><td><code>&nbsp;&nbsp;design[&quot;A_proj_B&quot;]</code></td><td>float</td><td>m<sup>2</sup></td><td>projected (planform) area of one blade</td></tr>
+<tr><td><code>&nbsp;&nbsp;design[&quot;V_ave&quot;]</code></td><td>float</td><td>m/s</td><td>annual mean wind speed</td></tr>
+<tr><td><code>&nbsp;&nbsp;design[&quot;V_ref&quot;]</code></td><td>float</td><td>m/s</td><td>reference wind speed of the class</td></tr>
+<tr><td><code>&nbsp;&nbsp;design[&quot;V_e50&quot;]</code></td><td>float</td><td>m/s</td><td>50-year extreme wind speed</td></tr>
+<tr><td><code>&nbsp;&nbsp;design[&quot;M_brake&quot;]</code></td><td>float</td><td>N&middot;m</td><td>brake torque on the rotor shaft</td></tr>
+<tr><td><code>&nbsp;&nbsp;design[&quot;T_d&quot;]</code></td><td>float</td><td>s</td><td>response time of the brake</td></tr>
+<tr><th>returned key</th><th></th><th></th><th></th></tr>
+<tr><td><code>A_ranges</code></td><td>list of 6 floats</td><td>N or N&middot;m</td><td>case A (fatigue) ranges: $\Delta F_{zB}$ [N], $\Delta M_{xB}$, $\Delta M_{yB}$ [N m], $\Delta F_{x,shaft}$ [N], $\Delta M_{x,shaft}$, $\Delta M_{shaft}$ [N m]</td></tr>
+<tr><td><code>flap_BCHI_Nm</code></td><td>list of 4 floats</td><td>N&middot;m</td><td>blade flapwise moment $M_{yB}$ of cases B, C, H, I</td></tr>
+<tr><td><code>torque_FG_Nm</code></td><td>list of 2 floats</td><td>N&middot;m</td><td>shaft torque $M_{x,shaft}$ of cases F, G</td></tr>
+<tr><td><code>bending_BE_Nm</code></td><td>list of 2 floats</td><td>N&middot;m</td><td>shaft bending moment $M_{shaft}$ of cases B, E</td></tr>
+<tr><td><code>thrust_DH_N</code></td><td>list of 2 floats</td><td>N</td><td>shaft thrust $F_{x,shaft}$ of cases D, H</td></tr>
+<tr><td><code>design</code></td><td>list of 4 floats</td><td>N&middot;m or N</td><td>design loads, 3.0 $\times$ the largest flapwise moment [N m], thrust [N], torque [N m], bending moment [N m]</td></tr>
+</table>
+</details>
 
 <div class="bar">
   <button id="load-starter">Load the starter file</button>

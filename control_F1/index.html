@@ -60,7 +60,89 @@
 </details>
 
 <p class="note">The assignment (problem statement, equations, what to submit) is in your course homework.  This page only runs the checks.</p>
-
+<details class="interfaces" open><summary><b>Function interfaces -- what each function takes and returns</b> (click to collapse)</summary>
+<h3><code>pitch_gains(beta_deg, params)</code></h3>
+<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
+<tr><td><code>beta_deg</code></td><td>list of $n$ floats</td><td>deg</td><td>pitch angles $\beta$ at which to give the gains</td></tr>
+<tr><td><code>params</code></td><td>dict</td><td></td><td>the pitch controller&#x27;s settings</td></tr>
+<tr><td><code>&nbsp;&nbsp;params[&quot;J_kg_m2&quot;]</code></td><td>float</td><td>kg&middot;m<sup>2</sup></td><td>inertia $J$ of rotor and drivetrain on the rotor shaft</td></tr>
+<tr><td><code>&nbsp;&nbsp;params[&quot;Omega_ref_rad_s&quot;]</code></td><td>float</td><td>rad/s</td><td>speed set point $\Omega_{ref}$ (rated speed)</td></tr>
+<tr><td><code>&nbsp;&nbsp;params[&quot;dPdbeta0_W_rad&quot;]</code></td><td>float</td><td>W/rad</td><td>$\partial P/\partial\beta$ at zero pitch (negative), from the performance tables</td></tr>
+<tr><td><code>&nbsp;&nbsp;params[&quot;theta_K_deg&quot;]</code></td><td>float</td><td>deg</td><td>$\theta_K$, the pitch at which $\partial P/\partial\beta$ doubles</td></tr>
+<tr><td><code>&nbsp;&nbsp;params[&quot;wn_rad_s&quot;]</code></td><td>float</td><td>rad/s</td><td>natural frequency $\omega_n$ chosen for the closed speed loop</td></tr>
+<tr><td><code>&nbsp;&nbsp;params[&quot;zeta&quot;]</code></td><td>float</td><td></td><td>damping ratio $\zeta$ chosen for the closed speed loop</td></tr>
+<tr><td><code>&nbsp;&nbsp;params[&quot;schedule_range_deg&quot;]</code></td><td>list of 2 floats</td><td>deg</td><td>[lo, hi]: the pitch used in the schedule is held in this range</td></tr>
+<tr><td><code>&nbsp;&nbsp;params[&quot;pitch_min_deg&quot;]</code></td><td>float</td><td>deg</td><td>lowest pitch (and lowest demand)</td></tr>
+<tr><td><code>&nbsp;&nbsp;params[&quot;pitch_max_deg&quot;]</code></td><td>float</td><td>deg</td><td>highest pitch</td></tr>
+<tr><td><code>&nbsp;&nbsp;params[&quot;rate_max_deg_s&quot;]</code></td><td>float</td><td>deg/s</td><td>largest pitch rate of the actuator</td></tr>
+<tr><th>returned key</th><th></th><th></th><th></th></tr>
+<tr><td><code>Kp_deg_s</code></td><td>list of $n$ floats</td><td>deg&middot;s/rad</td><td>proportional gain $K_p$: deg of pitch per rad/s of speed error</td></tr>
+<tr><td><code>Ki_deg</code></td><td>list of $n$ floats</td><td>deg/rad</td><td>integral gain $K_i$: deg of pitch per rad of integrated speed error</td></tr>
+</table>
+<h3><code>start_pitch(lambda_, table, pitch_min_deg, pitch_max_deg)</code></h3>
+<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
+<tr><td><code>lambda_</code></td><td>list of $n$ floats</td><td></td><td>tip-speed ratios $\lambda$ at which to give the start pitch</td></tr>
+<tr><td><code>table</code></td><td>dict</td><td></td><td>the performance table (windpower/data/tables/&lt;turbine&gt;.json)</td></tr>
+<tr><td><code>&nbsp;&nbsp;table[&quot;lambda&quot;]</code></td><td>list of $n_\lambda$ floats</td><td></td><td>tip-speed ratios of the rows</td></tr>
+<tr><td><code>&nbsp;&nbsp;table[&quot;pitch_deg&quot;]</code></td><td>list of $n_\beta$ floats</td><td>deg</td><td>pitch angles of the columns</td></tr>
+<tr><td><code>&nbsp;&nbsp;table[&quot;CQ&quot;]</code></td><td>$n_\lambda$ lists of $n_\beta$ floats</td><td></td><td>torque coefficient $C_Q(\lambda, \beta)$</td></tr>
+<tr><td><code>&nbsp;&nbsp;table[&quot;Cp&quot;]</code></td><td>$n_\lambda$ lists of $n_\beta$ floats</td><td></td><td>power coefficient $C_P(\lambda, \beta)$</td></tr>
+<tr><td><code>pitch_min_deg</code></td><td>float</td><td>deg</td><td>lowest allowed pitch</td></tr>
+<tr><td><code>pitch_max_deg</code></td><td>float</td><td>deg</td><td>highest allowed pitch</td></tr>
+<tr><th>returned key</th><th></th><th></th><th></th></tr>
+<tr><td><code>pitch_deg</code></td><td>list of $n$ floats</td><td>deg</td><td>start-up pitch: the pitch of largest $C_Q$ at each $\lambda$</td></tr>
+</table>
+<h3><code>pitch_step(state, Omega_f_rad_s, beta_deg, dt_s, params)</code></h3>
+<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
+<tr><td><code>state</code></td><td>dict or None</td><td></td><td>None on the first sample, else the new_state you returned last time</td></tr>
+<tr><td><code>Omega_f_rad_s</code></td><td>float</td><td>rad/s</td><td>filtered rotor speed $\Omega_f$ of this sample</td></tr>
+<tr><td><code>beta_deg</code></td><td>float</td><td>deg</td><td>ACTUAL pitch of this sample (the gains are scheduled on it)</td></tr>
+<tr><td><code>dt_s</code></td><td>float</td><td>s</td><td>sample interval $\Delta t$</td></tr>
+<tr><td><code>params</code></td><td>dict</td><td></td><td>as in pitch_gains, and:</td></tr>
+<tr><td><code>&nbsp;&nbsp;params[&quot;J_kg_m2&quot;]</code></td><td>float</td><td>kg&middot;m<sup>2</sup></td><td>inertia $J$</td></tr>
+<tr><td><code>&nbsp;&nbsp;params[&quot;Omega_ref_rad_s&quot;]</code></td><td>float</td><td>rad/s</td><td>speed set point $\Omega_{ref}$ (the gains always use it)</td></tr>
+<tr><td><code>&nbsp;&nbsp;params[&quot;dPdbeta0_W_rad&quot;]</code></td><td>float</td><td>W/rad</td><td>$\partial P/\partial\beta$ at zero pitch</td></tr>
+<tr><td><code>&nbsp;&nbsp;params[&quot;theta_K_deg&quot;]</code></td><td>float</td><td>deg</td><td>$\theta_K$</td></tr>
+<tr><td><code>&nbsp;&nbsp;params[&quot;wn_rad_s&quot;]</code></td><td>float</td><td>rad/s</td><td>$\omega_n$</td></tr>
+<tr><td><code>&nbsp;&nbsp;params[&quot;zeta&quot;]</code></td><td>float</td><td></td><td>$\zeta$</td></tr>
+<tr><td><code>&nbsp;&nbsp;params[&quot;schedule_range_deg&quot;]</code></td><td>list of 2 floats</td><td>deg</td><td>schedule range</td></tr>
+<tr><td><code>&nbsp;&nbsp;params[&quot;pitch_min_deg&quot;]</code></td><td>float</td><td>deg</td><td>lowest demand (in control H the supervisor raises it)</td></tr>
+<tr><td><code>&nbsp;&nbsp;params[&quot;pitch_max_deg&quot;]</code></td><td>float</td><td>deg</td><td>highest demand</td></tr>
+<tr><td><code>&nbsp;&nbsp;params[&quot;rate_max_deg_s&quot;]</code></td><td>float</td><td>deg/s</td><td>actuator rate limit (pitch_actuator)</td></tr>
+<tr><td><code>&nbsp;&nbsp;params[&quot;Omega_set_rad_s&quot;]</code></td><td>optional float</td><td>rad/s</td><td>when present, the speed set point used in the error instead of $\Omega_{ref}$ (control H ramps it after a start)</td></tr>
+<tr><td colspan='4'><i>returns:</i> a tuple (outputs, new_state): outputs is a dict with the key below; new_state is any dict you need at the next sample (e.g. the integrator)</td></tr>
+<tr><th>key of outputs</th><th></th><th></th><th></th></tr>
+<tr><td><code>beta_dem_deg</code></td><td>float</td><td>deg</td><td>pitch demand $\beta_{dem}$</td></tr>
+</table>
+<h3><code>pitch_actuator(beta_deg, beta_dem_deg, dt_s, params)</code></h3>
+<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
+<tr><td><code>beta_deg</code></td><td>float</td><td>deg</td><td>pitch now</td></tr>
+<tr><td><code>beta_dem_deg</code></td><td>float</td><td>deg</td><td>pitch demand</td></tr>
+<tr><td><code>dt_s</code></td><td>float</td><td>s</td><td>time step $\Delta t$</td></tr>
+<tr><td><code>params</code></td><td>dict</td><td></td><td>as in pitch_gains (uses rate_max_deg_s, pitch_min_deg, pitch_max_deg)</td></tr>
+<tr><td colspan='4'><i>returns:</i> a float: the pitch (deg) after one step of the actuator</td></tr>
+</table>
+<h3><code>pitch_controller(Omega_f_rad_s, dt_s, params)</code></h3>
+<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
+<tr><td><code>Omega_f_rad_s</code></td><td>list of $n$ floats</td><td>rad/s</td><td>filtered rotor speed history</td></tr>
+<tr><td><code>dt_s</code></td><td>float</td><td>s</td><td>sample interval $\Delta t$</td></tr>
+<tr><td><code>params</code></td><td>dict</td><td></td><td>as in pitch_gains, and the starting pitch</td></tr>
+<tr><td><code>&nbsp;&nbsp;params[&quot;J_kg_m2&quot;]</code></td><td>float</td><td>kg&middot;m<sup>2</sup></td><td>inertia $J$ of rotor and drivetrain on the rotor shaft</td></tr>
+<tr><td><code>&nbsp;&nbsp;params[&quot;Omega_ref_rad_s&quot;]</code></td><td>float</td><td>rad/s</td><td>speed set point $\Omega_{ref}$ (rated speed)</td></tr>
+<tr><td><code>&nbsp;&nbsp;params[&quot;dPdbeta0_W_rad&quot;]</code></td><td>float</td><td>W/rad</td><td>$\partial P/\partial\beta$ at zero pitch (negative), from the performance tables</td></tr>
+<tr><td><code>&nbsp;&nbsp;params[&quot;theta_K_deg&quot;]</code></td><td>float</td><td>deg</td><td>$\theta_K$, the pitch at which $\partial P/\partial\beta$ doubles</td></tr>
+<tr><td><code>&nbsp;&nbsp;params[&quot;wn_rad_s&quot;]</code></td><td>float</td><td>rad/s</td><td>natural frequency $\omega_n$ chosen for the closed speed loop</td></tr>
+<tr><td><code>&nbsp;&nbsp;params[&quot;zeta&quot;]</code></td><td>float</td><td></td><td>damping ratio $\zeta$ chosen for the closed speed loop</td></tr>
+<tr><td><code>&nbsp;&nbsp;params[&quot;schedule_range_deg&quot;]</code></td><td>list of 2 floats</td><td>deg</td><td>[lo, hi]: the pitch used in the schedule is held in this range</td></tr>
+<tr><td><code>&nbsp;&nbsp;params[&quot;pitch_min_deg&quot;]</code></td><td>float</td><td>deg</td><td>lowest pitch (and lowest demand)</td></tr>
+<tr><td><code>&nbsp;&nbsp;params[&quot;pitch_max_deg&quot;]</code></td><td>float</td><td>deg</td><td>highest pitch</td></tr>
+<tr><td><code>&nbsp;&nbsp;params[&quot;rate_max_deg_s&quot;]</code></td><td>float</td><td>deg/s</td><td>largest pitch rate of the actuator</td></tr>
+<tr><td><code>&nbsp;&nbsp;params[&quot;beta0_deg&quot;]</code></td><td>float</td><td>deg</td><td>actual pitch at the first sample</td></tr>
+<tr><th>returned key</th><th></th><th></th><th></th></tr>
+<tr><td><code>beta_dem_deg</code></td><td>list of $n$ floats</td><td>deg</td><td>pitch demand at each sample</td></tr>
+<tr><td><code>beta_deg</code></td><td>list of $n$ floats</td><td>deg</td><td>actual pitch at each sample (before its move)</td></tr>
+</table>
+</details>
 
 <div class="bar">
   <button id="load-starter">Load the starter file</button>

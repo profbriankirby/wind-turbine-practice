@@ -60,7 +60,95 @@
 </details>
 
 <p class="note">The assignment (problem statement, equations, what to submit) is in your course homework.  This page only runs the checks.</p>
-
+<details class="interfaces" open><summary><b>Function interfaces -- what each function takes and returns</b> (click to collapse)</summary>
+<h3><code>feather_pitch(table, above_deg)</code></h3>
+<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
+<tr><td><code>table</code></td><td>dict</td><td></td><td>the performance table (windpower/data/tables/&lt;turbine&gt;.json)</td></tr>
+<tr><td><code>&nbsp;&nbsp;table[&quot;lambda&quot;]</code></td><td>list of $n_\lambda$ floats</td><td></td><td>tip-speed ratios of the rows (the first, smallest, is the rotor nearly at rest)</td></tr>
+<tr><td><code>&nbsp;&nbsp;table[&quot;pitch_deg&quot;]</code></td><td>list of $n_\beta$ floats</td><td>deg</td><td>pitch angles of the columns</td></tr>
+<tr><td><code>&nbsp;&nbsp;table[&quot;CQ&quot;]</code></td><td>$n_\lambda$ lists of $n_\beta$ floats</td><td></td><td>torque coefficient $C_Q(\lambda, \beta)$</td></tr>
+<tr><td><code>above_deg</code></td><td>float</td><td>deg</td><td>search the first row only at pitches at or above this</td></tr>
+<tr><th>returned key</th><th></th><th></th><th></th></tr>
+<tr><td><code>feather_deg</code></td><td>float</td><td>deg</td><td>feather pitch: where $C_Q$ at standstill falls to zero</td></tr>
+</table>
+<h3><code>supervisor_step(state, t_s, U_meas_m_s, Omega_rad_s, beta_deg, dt_s, params)</code></h3>
+<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
+<tr><td><code>state</code></td><td>dict or None</td><td></td><td>None on the first sample, else the new_state you returned last time</td></tr>
+<tr><td><code>t_s</code></td><td>float</td><td>s</td><td>time of this sample</td></tr>
+<tr><td><code>U_meas_m_s</code></td><td>float</td><td>m/s</td><td>measured wind speed</td></tr>
+<tr><td><code>Omega_rad_s</code></td><td>float</td><td>rad/s</td><td>rotor speed</td></tr>
+<tr><td><code>beta_deg</code></td><td>float</td><td>deg</td><td>actual pitch</td></tr>
+<tr><td><code>dt_s</code></td><td>float</td><td>s</td><td>sample interval $\Delta t$</td></tr>
+<tr><td><code>params</code></td><td>dict</td><td></td><td>the supervisor&#x27;s settings</td></tr>
+<tr><td><code>&nbsp;&nbsp;params[&quot;U_cut_in_m_s&quot;]</code></td><td>float</td><td>m/s</td><td>cut-in wind speed</td></tr>
+<tr><td><code>&nbsp;&nbsp;params[&quot;U_cut_out_m_s&quot;]</code></td><td>float</td><td>m/s</td><td>cut-out wind speed</td></tr>
+<tr><td><code>&nbsp;&nbsp;params[&quot;U_restart_m_s&quot;]</code></td><td>float</td><td>m/s</td><td>highest filtered wind at which a parked turbine restarts (below cut-out: the hysteresis)</td></tr>
+<tr><td><code>&nbsp;&nbsp;params[&quot;wind_filter_s&quot;]</code></td><td>float</td><td>s</td><td>time constant of the wind filter</td></tr>
+<tr><td><code>&nbsp;&nbsp;params[&quot;feather_deg&quot;]</code></td><td>float</td><td>deg</td><td>feather pitch (parked)</td></tr>
+<tr><td><code>&nbsp;&nbsp;params[&quot;start_tol_deg&quot;]</code></td><td>float</td><td>deg</td><td>how close the pitch must be to its target to count as reached</td></tr>
+<tr><td><code>&nbsp;&nbsp;params[&quot;start_pitch_deg&quot;]</code></td><td>float</td><td>deg</td><td>pitch held while starting</td></tr>
+<tr><td><code>&nbsp;&nbsp;params[&quot;start_schedule&quot;]</code></td><td>dict</td><td></td><td>the start-up pitch against tip-speed ratio (control F&#x27;s start_pitch)</td></tr>
+<tr><td><code>&nbsp;&nbsp;&nbsp;&nbsp;params[&quot;start_schedule&quot;][&quot;lambda&quot;]</code></td><td>list of $m$ floats</td><td></td><td>tip-speed ratios</td></tr>
+<tr><td><code>&nbsp;&nbsp;&nbsp;&nbsp;params[&quot;start_schedule&quot;][&quot;pitch_deg&quot;]</code></td><td>list of $m$ floats</td><td>deg</td><td>start-up pitch at each</td></tr>
+<tr><td><code>&nbsp;&nbsp;params[&quot;start_ramp_s&quot;]</code></td><td>float</td><td>s</td><td>time over which the speed reference ramps up to rated after a start</td></tr>
+<tr><td><code>&nbsp;&nbsp;params[&quot;overspeed_trip&quot;]</code></td><td>float</td><td></td><td>trip speed as a multiple of $\Omega_{ref}$</td></tr>
+<tr><td><code>&nbsp;&nbsp;params[&quot;Omega_ref_rad_s&quot;]</code></td><td>float</td><td>rad/s</td><td>rated (reference) rotor speed $\Omega_{ref}$</td></tr>
+<tr><td><code>&nbsp;&nbsp;params[&quot;Omega_cut_in_rad_s&quot;]</code></td><td>float</td><td>rad/s</td><td>generator cut-in speed; below it the pitch floor follows the start schedule</td></tr>
+<tr><td><code>&nbsp;&nbsp;params[&quot;R_m&quot;]</code></td><td>float</td><td>m</td><td>rotor radius $R$</td></tr>
+<tr><td><code>&nbsp;&nbsp;params[&quot;pitch_min_deg&quot;]</code></td><td>float</td><td>deg</td><td>lowest pitch in operation</td></tr>
+<tr><td><code>&nbsp;&nbsp;params[&quot;rate_max_deg_s&quot;]</code></td><td>float</td><td>deg/s</td><td>normal pitch rate</td></tr>
+<tr><td><code>&nbsp;&nbsp;params[&quot;shutdown_rate_deg_s&quot;]</code></td><td>float</td><td>deg/s</td><td>pitch rate of a cut-out stop</td></tr>
+<tr><td><code>&nbsp;&nbsp;params[&quot;emergency_rate_deg_s&quot;]</code></td><td>float</td><td>deg/s</td><td>pitch rate of an overspeed stop</td></tr>
+<tr><td><code>&nbsp;&nbsp;params[&quot;brake_speed_fraction&quot;]</code></td><td>float</td><td></td><td>the brake closes below this fraction of $\Omega_{ref}$</td></tr>
+<tr><td colspan='4'><i>returns:</i> a tuple (commands, new_state): commands is a dict with the keys below (numbers); new_state is any dict you need at the next sample</td></tr>
+<tr><th>key of outputs</th><th></th><th></th><th></th></tr>
+<tr><td><code>mode</code></td><td>int</td><td></td><td>0 parked, 1 starting, 2 running, 3 stopping</td></tr>
+<tr><td><code>U_f_m_s</code></td><td>float</td><td>m/s</td><td>filtered wind speed $U_f$</td></tr>
+<tr><td><code>brake_on</code></td><td>int</td><td></td><td>1 brake applied, else 0</td></tr>
+<tr><td><code>generator_on</code></td><td>int</td><td></td><td>1 generator connected, else 0</td></tr>
+<tr><td><code>override_on</code></td><td>int</td><td></td><td>1 when the supervisor sets the pitch (pitch target), 0 when the pitch controller does</td></tr>
+<tr><td><code>pitch_target_deg</code></td><td>float</td><td>deg</td><td>pitch target while overriding; the pitch floor while running</td></tr>
+<tr><td><code>pitch_rate_deg_s</code></td><td>float</td><td>deg/s</td><td>pitch rate to use</td></tr>
+<tr><td><code>speed_ref_rad_s</code></td><td>float</td><td>rad/s</td><td>speed reference for the pitch controller (ramped after a start)</td></tr>
+</table>
+<h3><code>supervisor(U_meas_m_s, Omega_rad_s, beta_deg, dt_s, params)</code></h3>
+<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
+<tr><td><code>U_meas_m_s</code></td><td>list of $n$ floats</td><td>m/s</td><td>measured wind history</td></tr>
+<tr><td><code>Omega_rad_s</code></td><td>list of $n$ floats</td><td>rad/s</td><td>rotor speed history</td></tr>
+<tr><td><code>beta_deg</code></td><td>list of $n$ floats</td><td>deg</td><td>pitch history</td></tr>
+<tr><td><code>dt_s</code></td><td>float</td><td>s</td><td>sample interval $\Delta t$ (sample $k$ at $t = k\Delta t$)</td></tr>
+<tr><td><code>params</code></td><td>dict</td><td></td><td>the supervisor&#x27;s settings</td></tr>
+<tr><td><code>&nbsp;&nbsp;params[&quot;U_cut_in_m_s&quot;]</code></td><td>float</td><td>m/s</td><td>cut-in wind speed</td></tr>
+<tr><td><code>&nbsp;&nbsp;params[&quot;U_cut_out_m_s&quot;]</code></td><td>float</td><td>m/s</td><td>cut-out wind speed</td></tr>
+<tr><td><code>&nbsp;&nbsp;params[&quot;U_restart_m_s&quot;]</code></td><td>float</td><td>m/s</td><td>highest filtered wind at which a parked turbine restarts (below cut-out: the hysteresis)</td></tr>
+<tr><td><code>&nbsp;&nbsp;params[&quot;wind_filter_s&quot;]</code></td><td>float</td><td>s</td><td>time constant of the wind filter</td></tr>
+<tr><td><code>&nbsp;&nbsp;params[&quot;feather_deg&quot;]</code></td><td>float</td><td>deg</td><td>feather pitch (parked)</td></tr>
+<tr><td><code>&nbsp;&nbsp;params[&quot;start_tol_deg&quot;]</code></td><td>float</td><td>deg</td><td>how close the pitch must be to its target to count as reached</td></tr>
+<tr><td><code>&nbsp;&nbsp;params[&quot;start_pitch_deg&quot;]</code></td><td>float</td><td>deg</td><td>pitch held while starting</td></tr>
+<tr><td><code>&nbsp;&nbsp;params[&quot;start_schedule&quot;]</code></td><td>dict</td><td></td><td>the start-up pitch against tip-speed ratio (control F&#x27;s start_pitch)</td></tr>
+<tr><td><code>&nbsp;&nbsp;&nbsp;&nbsp;params[&quot;start_schedule&quot;][&quot;lambda&quot;]</code></td><td>list of $m$ floats</td><td></td><td>tip-speed ratios</td></tr>
+<tr><td><code>&nbsp;&nbsp;&nbsp;&nbsp;params[&quot;start_schedule&quot;][&quot;pitch_deg&quot;]</code></td><td>list of $m$ floats</td><td>deg</td><td>start-up pitch at each</td></tr>
+<tr><td><code>&nbsp;&nbsp;params[&quot;start_ramp_s&quot;]</code></td><td>float</td><td>s</td><td>time over which the speed reference ramps up to rated after a start</td></tr>
+<tr><td><code>&nbsp;&nbsp;params[&quot;overspeed_trip&quot;]</code></td><td>float</td><td></td><td>trip speed as a multiple of $\Omega_{ref}$</td></tr>
+<tr><td><code>&nbsp;&nbsp;params[&quot;Omega_ref_rad_s&quot;]</code></td><td>float</td><td>rad/s</td><td>rated (reference) rotor speed $\Omega_{ref}$</td></tr>
+<tr><td><code>&nbsp;&nbsp;params[&quot;Omega_cut_in_rad_s&quot;]</code></td><td>float</td><td>rad/s</td><td>generator cut-in speed; below it the pitch floor follows the start schedule</td></tr>
+<tr><td><code>&nbsp;&nbsp;params[&quot;R_m&quot;]</code></td><td>float</td><td>m</td><td>rotor radius $R$</td></tr>
+<tr><td><code>&nbsp;&nbsp;params[&quot;pitch_min_deg&quot;]</code></td><td>float</td><td>deg</td><td>lowest pitch in operation</td></tr>
+<tr><td><code>&nbsp;&nbsp;params[&quot;rate_max_deg_s&quot;]</code></td><td>float</td><td>deg/s</td><td>normal pitch rate</td></tr>
+<tr><td><code>&nbsp;&nbsp;params[&quot;shutdown_rate_deg_s&quot;]</code></td><td>float</td><td>deg/s</td><td>pitch rate of a cut-out stop</td></tr>
+<tr><td><code>&nbsp;&nbsp;params[&quot;emergency_rate_deg_s&quot;]</code></td><td>float</td><td>deg/s</td><td>pitch rate of an overspeed stop</td></tr>
+<tr><td><code>&nbsp;&nbsp;params[&quot;brake_speed_fraction&quot;]</code></td><td>float</td><td></td><td>the brake closes below this fraction of $\Omega_{ref}$</td></tr>
+<tr><th>returned key</th><th></th><th></th><th></th></tr>
+<tr><td><code>mode</code></td><td>list of $n$ ints</td><td></td><td>mode at each sample</td></tr>
+<tr><td><code>U_f_m_s</code></td><td>list of $n$ floats</td><td>m/s</td><td>filtered wind</td></tr>
+<tr><td><code>brake_on</code></td><td>list of $n$ ints</td><td></td><td>brake command</td></tr>
+<tr><td><code>generator_on</code></td><td>list of $n$ ints</td><td></td><td>generator command</td></tr>
+<tr><td><code>override_on</code></td><td>list of $n$ ints</td><td></td><td>override command</td></tr>
+<tr><td><code>pitch_target_deg</code></td><td>list of $n$ floats</td><td>deg</td><td>pitch target or floor</td></tr>
+<tr><td><code>pitch_rate_deg_s</code></td><td>list of $n$ floats</td><td>deg/s</td><td>pitch rate</td></tr>
+<tr><td><code>speed_ref_rad_s</code></td><td>list of $n$ floats</td><td>rad/s</td><td>speed reference</td></tr>
+</table>
+</details>
 
 <div class="bar">
   <button id="load-starter">Load the starter file</button>
