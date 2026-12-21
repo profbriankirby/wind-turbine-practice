@@ -9,10 +9,25 @@
   "Q_\\mathrm{aero}",
   "MN m"
  ],
+ "air_density": [
+  "air density",
+  "\\rho",
+  "kg/m^3"
+ ],
  "air_gap": [
   "air-gap radius",
   "r_\\mathrm{g}",
   "m"
+ ],
+ "ambient_temp": [
+  "ambient temperature",
+  "T",
+  "C"
+ ],
+ "angle_diff": [
+  "angle difference",
+  "\\Delta\\theta",
+  "deg"
  ],
  "aoa": [
   "angle of attack",
@@ -279,6 +294,11 @@
   "F'",
   "N/m"
  ],
+ "free_fraction": [
+  "free-stream records",
+  "",
+  "%"
+ ],
  "freq_error": [
   "frequency error",
   "f_1/f_{1,\\mathrm{exact}} - 1",
@@ -459,6 +479,11 @@
   "\\Delta\\Omega",
   "rad/s"
  ],
+ "op_fraction": [
+  "records in normal operation",
+  "",
+  "%"
+ ],
  "period_err": [
   "period error of the method",
   "\\Delta T/T",
@@ -523,6 +548,11 @@
   "required rating",
   "C",
   "N"
+ ],
+ "record_count": [
+  "records",
+  "",
+  ""
  ],
  "residual": [
   "BEM residual",
@@ -824,9 +854,24 @@
   "",
   ""
  ],
+ "wind_dir": [
+  "wind direction",
+  "\\theta_w",
+  "deg"
+ ],
+ "wind_norm": [
+  "normalized wind speed",
+  "U_n",
+  "m/s"
+ ],
  "wind_speed": [
   "wind speed",
   "U",
   "m/s"
+ ],
+ "yaw_offset": [
+  "yaw-sensor offset from the farm",
+  "\\delta",
+  "deg"
  ]
 }
