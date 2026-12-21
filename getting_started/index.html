@@ -1,0 +1,128 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Getting started</title>
+<style>
+body { font-family: system-ui, sans-serif; max-width: 820px; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; color: #111; }
+h1 { margin-bottom: 0.3rem; } h2 { margin-top: 2rem; border-bottom: 1px solid #ddd; } h3 { margin-top: 1.4rem; }
+pre { background: #f4f4f4; padding: 0.6rem 0.8rem; border-radius: 4px; overflow-x: auto; }
+code { font-family: ui-monospace, Consolas, monospace; font-size: 0.92em; }
+li { margin: 0.3rem 0; }
+.claude { color:rgb(0, 64, 140) }
+.legend { font-size: 0.9rem; background: #f3f6fb; border-left: 3px solid rgb(0, 64, 140); padding: 0.4rem 0.7rem; }
+.back { font-size: 0.9rem; }
+</style></head><body>
+<p class="back"><a href="../">&larr; all assignments</a> &middot; <a href="../course_map/">course map</a></p>
+<p class='legend'>Draft: text in <span class='claude'>dark blue</span> was written by Claude and is not yet reviewed by the instructor; text in black is the instructor's.</p>
+<h1 class="claude">Getting started</h1>
+<p class="claude">This page sets up your computer for the course. You will write one Python package, <code>windpower</code>, a piece at a time: each homework adds a module (a <code>.py</code> file) to it, and later homeworks use the modules you wrote earlier. By the end of the term the package designs a blade, predicts a rotor's power, controls a turbine, sizes its structure, finds its vibrations, and predicts the energy of a wind farm. Plan on about two hours for this setup.</p>
+<h2 class="claude">What you will install</h2>
+<p class="claude">Everything here is free except the AI assistant, which needs a subscription (see below).</p>
+<ul>
+<li class="claude"><b>Python 3.12 or newer</b>, the language of the course, with three packages: <code>numpy</code> (arrays and math), <code>scipy</code> (more math) and <code>matplotlib</code> (plots).</li>
+<li class="claude"><b>Visual Studio Code</b> (VS Code), the editor you write and run your code in, with its Python extension.</li>
+<li class="claude"><b>Git</b>, which keeps the history of your code, and a free <b>GitHub</b> account, where a copy of that history lives online.</li>
+<li class="claude"><b>Claude Code</b>, an AI coding assistant that runs in VS Code's terminal. It needs a Claude subscription (Pro or higher) or an API account. You may use another assistant if you prefer; the course does not depend on one product.</li>
+</ul>
+<h2 class="claude">Two ways to work: your own computer, or GitHub Codespaces</h2>
+<p class="claude"><b>On your own computer</b> (Steps 1 to 5 below): everything runs locally, works offline, and costs nothing beyond the AI assistant. This is the usual route.</p>
+<p class="claude"><b>In GitHub Codespaces</b> (the next section, instead of Steps 1 to 5): VS Code in your web browser, running on a computer in the cloud that GitHub provides, with Python and Git already installed. Use it if you cannot install software on your computer (a Chromebook, a locked-down or shared laptop) or if a local install fails. Your files live in your GitHub repository and in the codespace, which keeps them between sessions.</p>
+<h2 class="claude">The no-install route: GitHub Codespaces</h2>
+<ol start="1">
+<li class="claude">Make a free account at <a href="https://github.com/">https://github.com/</a> and apply for the student pack, <a href="https://education.github.com/">https://education.github.com/</a>, which raises your free Codespaces hours. A personal account includes a monthly allowance of free use (in 2026 about 60 hours a month on the smallest machine; check <a href="https://github.com/features/codespaces">https://github.com/features/codespaces</a> for the current numbers).</li>
+<li class="claude">On GitHub click New repository. Name it <code>windpower</code>, choose <b>Private</b>, and tick <b>Add a README file</b> (a codespace needs a repository with at least one file). Click Create.</li>
+<li class="claude">On the repository's page click the green <b>Code</b> button, choose the <b>Codespaces</b> tab, and click <b>Create codespace on main</b>. After a minute VS Code opens in your browser, with a terminal at the bottom.</li>
+<li class="claude">In that terminal, install the packages and the start pack, and check Python:</li>
+<pre class="claude"><code>python --version
+python -m pip install numpy scipy matplotlib
+curl -L -o start.zip https://profbriankirby.github.io/wind-turbine-practice/getting_started/windpower_start.zip
+unzip start.zip &amp;&amp; rm start.zip</code></pre>
+<li class="claude">Install Claude Code in the same terminal (Linux installer), then type <code>claude</code> and sign in; it shows a link to open in your browser and a code to paste back:</li>
+<pre class="claude"><code>curl -fsSL https://claude.ai/install.sh | bash</code></pre>
+<li class="claude">Make your first commit and push. The codespace is already signed in to GitHub, so no password is needed:</li>
+<pre class="claude"><code>git add .
+git commit -m &quot;start pack&quot;
+git push</code></pre>
+</ol>
+<p class="claude">Things to know about Codespaces:</p>
+<ul>
+<li class="claude"><b>Stop it when you finish</b> (bottom-left corner, or github.com/codespaces &gt; Stop): a running codespace uses up your free hours even when you are not typing. It also stops by itself after 30 minutes without activity.</li>
+<li class="claude"><b>Shorten the idle timeout</b> so a forgotten codespace stops sooner: on GitHub go to your picture (top right) &gt; Settings &gt; Codespaces &gt; Default idle timeout, and set 10 minutes. A codespace on the smallest machine (2 cores) uses 2 core-hours of your allowance for every hour it is open, idle or not; a homework takes very roughly 6 to 16 core-hours.</li>
+<li class="claude">To reopen it later, go to github.com/codespaces and click its name: your files are still there. Push often anyway: a codespace that is not used for a month is deleted.</li>
+<li class="claude">To upload a file to the design tool page or to Gradescope, first download it to your computer: right-click it in the Explorer panel on the left and choose Download.</li>
+<li class="claude">Then skip to "Each homework, step by step" below.</li>
+</ul>
+<h2 class="claude">Step 1: Python</h2>
+<ol start="1">
+<li class="claude">Download Python from <a href="https://www.python.org/downloads/">https://www.python.org/downloads/</a> and run the installer. <b>Windows:</b> on the first screen tick "Add python.exe to PATH" before you click Install. <b>Mac:</b> run the installer, then run "Install Certificates.command" in the Python folder of Applications.</li>
+<li class="claude">Open a terminal (Windows: "Terminal" or "PowerShell"; Mac: "Terminal") and check:</li>
+<pre class="claude"><code>python --version</code></pre>
+<li class="claude">It should print <code>Python 3.12</code> or newer (on a Mac type <code>python3</code> instead of <code>python</code>, here and below). Then install the three packages:</li>
+<pre class="claude"><code>python -m pip install numpy scipy matplotlib</code></pre>
+</ol>
+<h2 class="claude">Step 2: VS Code</h2>
+<ol start="1">
+<li class="claude">Download VS Code from <a href="https://code.visualstudio.com/">https://code.visualstudio.com/</a> and install it.</li>
+<li class="claude">Open it, click the Extensions icon on the left (four squares), search for "Python" and install the extension published by Microsoft.</li>
+</ol>
+<h2 class="claude">Step 3: your <code>windpower</code> folder</h2>
+<ol start="1">
+<li class="claude">Download the start pack: <a href="windpower_start.zip">windpower_start.zip</a>. It holds the beginning of your package: <code>windpower/__init__.py</code> (which makes the folder a package), <code>windpower/given.py</code> (helper functions the course gives you) and <code>windpower/data/</code> (rotor, turbine and table data the homeworks read).</li>
+<li class="claude">Make a folder for the course, for example <code>Documents/windcourse</code>, and unzip the start pack into it, so that you have <code>windcourse/windpower/given.py</code>.</li>
+<li class="claude">In VS Code choose File &gt; Open Folder and open <code>windcourse</code> (the folder that CONTAINS <code>windpower</code>, not <code>windpower</code> itself). Open a terminal inside VS Code with Terminal &gt; New Terminal; it starts in that folder.</li>
+</ol>
+<h2 class="claude">Step 4: Git and GitHub</h2>
+<h3 class="claude">What Git does, and what commit and push mean</h3>
+<p class="claude">Git records snapshots of your folder. A <b>commit</b> is one snapshot: the exact content of every file at that moment, with a short message saying what changed ("control C: operating points pass"). Commits stay on your computer until you <b>push</b> them: pushing sends your new commits to your repository on GitHub, a copy online that survives a broken laptop and that you can reach from any computer. <b>Pull</b> does the opposite: it brings commits made elsewhere to this computer.</p>
+<p class="claude">Commit whenever something works (a function passes its cases on the design tool page), and push at least at the end of each session. If an edit breaks something, Git lets you see exactly what changed since the last commit and go back to it.</p>
+<h3 class="claude">Install Git and make an account</h3>
+<ol start="1">
+<li class="claude">Install Git from <a href="https://git-scm.com/downloads">https://git-scm.com/downloads</a> (Windows: accept the default choices; Mac: typing <code>git --version</code> in a terminal offers to install it).</li>
+<li class="claude">Tell Git your name and email (the email of your GitHub account):</li>
+<pre class="claude"><code>git config --global user.name &quot;Your Name&quot;
+git config --global user.email &quot;you@example.edu&quot;</code></pre>
+<li class="claude">Make a free account at <a href="https://github.com/">https://github.com/</a> (the student pack, <a href="https://education.github.com/">https://education.github.com/</a>, adds free extras).</li>
+</ol>
+<h3 class="claude">Create your repository and push the first commit</h3>
+<ol start="1">
+<li class="claude">On GitHub click New repository. Name it <code>windpower</code>, choose <b>Private</b>, and do NOT add a README or a .gitignore (your folder already has its files). Click Create.</li>
+<li class="claude">In VS Code's terminal, in your <code>windcourse</code> folder, make it a Git repository and make the first commit:</li>
+<pre class="claude"><code>git init
+git add .
+git commit -m &quot;start pack&quot;</code></pre>
+<li class="claude">Connect it to GitHub and push (copy the address from your new repository's page; the first push opens a browser window to sign in to GitHub):</li>
+<pre class="claude"><code>git branch -M main
+git remote add origin https://github.com/YOUR-USERNAME/windpower.git
+git push -u origin main</code></pre>
+<li class="claude">Reload the repository page on GitHub: your files are there.</li>
+</ol>
+<p class="claude">From now on, each time you want to save a snapshot and send it to GitHub:</p>
+<pre class="claude"><code>git add .
+git commit -m &quot;what changed&quot;
+git push</code></pre>
+<p class="claude">VS Code's Source Control panel (the branching icon on the left) does the same with buttons: write a message, click Commit, then Sync Changes.</p>
+<p class="claude">Keep the repository private: the homework is individual work.</p>
+<h2 class="claude">Step 5: Claude Code</h2>
+<ol start="1">
+<li class="claude">Install it from the official page, <a href="https://docs.claude.com/en/docs/claude-code/setup">https://docs.claude.com/en/docs/claude-code/setup</a>. In 2026 the installer was one line in a terminal: Windows PowerShell <code>irm https://claude.ai/install.ps1 | iex</code>; Mac <code>curl -fsSL https://claude.ai/install.sh | bash</code>.</li>
+<li class="claude">In VS Code's terminal, in your <code>windcourse</code> folder, type <code>claude</code> and sign in with your Claude account.</li>
+<li class="claude">Ask it something about your folder to see that it works, for example "what is in windpower/given.py?".</li>
+</ol>
+<p class="claude">An AI assistant writes code quickly, and you remain responsible for every line you submit. Read the homework yourself before you ask for help, check that what it writes does what the homework asks, and make sure you can explain each function: the in-person quizzes ask about the physics and about your own results.</p>
+<h2 class="claude">Each homework, step by step</h2>
+<ol start="1">
+<li class="claude">Download the homework PDF (Canvas) and read it.</li>
+<li class="claude">On the practice site, <a href="https://profbriankirby.github.io/wind-turbine-practice/">https://profbriankirby.github.io/wind-turbine-practice/</a>, open the homework's design tool page and download the starter file (the button "Download as ..."). Put it in your <code>windpower</code> folder.</li>
+<li class="claude">Write the functions. The starter's docstrings list every input and output with its units.</li>
+<li class="claude">Check your file on the design tool page: upload it, read the results and the figures, fix, repeat.</li>
+<li class="claude">Commit and push.</li>
+<li class="claude">Submit the file on Gradescope.</li>
+</ol>
+<h2 class="claude">When something goes wrong</h2>
+<ul>
+<li class="claude"><b>"python is not recognized"</b> (Windows): Python is not on your PATH. Run the installer again, choose Modify, and tick "Add Python to environment variables"; then open a new terminal.</li>
+<li class="claude"><b>"No module named numpy"</b>: the packages went to another Python. Install them with the same command you run Python with: <code>python -m pip install numpy scipy matplotlib</code>.</li>
+<li class="claude"><b>"No module named windpower"</b>: run Python from the folder that contains <code>windpower</code> (your <code>windcourse</code> folder), not from inside it.</li>
+<li class="claude"><b>git push asks for a password and refuses it</b>: GitHub no longer takes passwords in the terminal. Let Git open the browser sign-in, or sign in through VS Code's Accounts menu (bottom left).</li>
+<li class="claude">Still stuck: post the exact error message and the command you ran on the course forum, or bring your laptop to office hours.</li>
+</ul>
+</body></html>
