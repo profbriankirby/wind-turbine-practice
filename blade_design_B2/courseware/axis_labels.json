@@ -679,6 +679,11 @@
   "\\sigma",
   "MPa"
  ],
+ "stress_range": [
+  "stress range",
+  "S",
+  "MPa"
+ ],
  "tang_induction": [
   "tangential induction",
   "a'",

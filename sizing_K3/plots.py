@@ -12,6 +12,8 @@ generator, brake); the build checks the ids.
   6. gear       ratio, stages and generator torque (real values)
   7. generator  air-gap radius and length against the published machine, D^2 L, sigma
   8. brake      stopping time (s), heat (J), the brake and rated torques (N m)
+  9. cost       UNGRADED: main shaft (your diameter), gearbox, generator and brake costs
+                from the course cost model (courseware.cost)
 Inputs: the visible cases, the grading results, curves.json.  Packages: numpy, matplotlib.
 """
 
@@ -19,6 +21,7 @@ import textwrap
 
 import numpy as np
 import matplotlib.pyplot as plt
+from courseware import cost as cw_cost                                       # given, ungraded
 from courseware.axis_labels import label as axl, unit_only, legend as leg   # labels from 1_edit/00_axis_labels.yaml
 
 
@@ -40,7 +43,7 @@ def _bars(ax, labels, ref, mine, ylabel):
 
 
 # --- real values, not ratios: one panel per group of quantities in one unit ---
-_PREFIXED = ("N", "N m", "J", "Pa", "rev", "W")     # units that take k, M, G
+_PREFIXED = ("N", "N m", "J", "Pa", "rev", "W", "USD")     # units that take k, M, G
 _PREFIX = ((1e9, "G"), (1e6, "M"), (1e3, "k"))
 
 
@@ -245,4 +248,41 @@ def plots(cases, res, curves):
                            ("$T_b/Q_\\mathrm{rated}$", "", [("ratio", _v(ref, "brake_over_rated"),
                                                    _v(mine, "brake_over_rated"))])])
             out.append(("brake", c["name"], fig))
+    fig = _cost_figure(cases, res)
+    if fig is not None:
+        out.append(fig)
     return out
+
+
+def _cost_figure(cases, res):
+    """UNGRADED cost readout (courseware.cost): the main shaft from the sized diameter
+    (reference and yours) over the bearing span L1 + L2, and the gearbox (by rated torque),
+    generator (by rating) and brake (by torque) from the course cost model."""
+    idx = {c["function"]: i for i, c in enumerate(cases)}
+    if "shaft_diameter" not in idx or "gear_stages" not in idx:
+        return None
+    i = idx["shaft_diameter"]
+    ref, mine = cases[i]["outputs"], _student(res, i)
+    L = sum(cases[idx[f]]["inputs"][k] for f, k in (("hub_moment", "L1_m"),
+                                                    ("bearing_ratings", "L2_m")) if f in idx)
+    gi = idx["gear_stages"]
+    g_in, g_ref, g_mine = cases[gi]["inputs"], cases[gi]["outputs"], _student(res, gi)
+    Q = float(g_in["Q_rotor_Nm"])
+    P_kW = Q * float(g_in["n_rotor_rpm"]) * np.pi / 30.0 / 1e3      # rated power ~ Q Omega
+    sh_r = cw_cost.shaft_cost(ref["d_m"][0], L)
+    sh_y = None if mine is None else cw_cost.shaft_cost(mine["d_m"][0], L)
+    gb_r = cw_cost.gearbox_cost(Q, g_ref["G"][0])
+    gb_y = None if g_mine is None else cw_cost.gearbox_cost(Q, g_mine["G"][0])
+    items = [("main shaft", sh_r["cost"], None if sh_y is None else sh_y["cost"]),
+             ("gearbox", gb_r, gb_y)]
+    if P_kW >= cw_cost.MW_RANGE_KW:              # the regressions are for megawatt machines
+        items += [("generator (by rating)", cw_cost.generator_cost(P_kW)["cost"], None, "given"),
+                  ("brake", cw_cost.brake_cost(Q)["cost"], None, "given")]
+        note = ""
+    else:
+        note = "\n(%.2g kW: the MW-scale generator and brake regressions are omitted)" % P_kW
+    fig = _values("Not graded: what your drivetrain costs, course cost model, 2023 USD" + note,
+                  [("Shaft (L1 + L2 = %.3g m), gearbox from your gear stages%s"
+                    % (L, ", generator, brake" if len(items) > 2 else ""), "USD", items)],
+                  figsize=(8.5, 3.8))
+    return ("cost", cases[i]["name"], fig)

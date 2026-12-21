@@ -12,6 +12,8 @@ clearance, inertia, ring, actuator); the build checks the ids.
   6. inertia     the integrand m (r_hub + s)^2 along the blade and the total J
   7. ring        C_a against P_a, and L10 against the required revolutions (real values)
   8. actuator    friction and inertia parts of the actuator torque
+  9. cost        UNGRADED: mass and material cost of the spar caps (strength and stiffened)
+                 and the whole blade's cost from the course cost model (courseware.cost)
 Inputs: the visible cases, the grading results, curves.json.  Packages: numpy, matplotlib.
 """
 
@@ -19,6 +21,7 @@ import textwrap
 
 import numpy as np
 import matplotlib.pyplot as plt
+from courseware import cost as cw_cost                                       # given, ungraded
 from courseware.axis_labels import label as axl, unit_only, legend as leg   # labels from 1_edit/00_axis_labels.yaml
 
 
@@ -40,7 +43,7 @@ def _bars(ax, labels, ref, mine, ylabel):
 
 
 # --- real values, not ratios: one panel per group of quantities in one unit ---
-_PREFIXED = ("N", "N m", "J", "Pa", "rev", "W")     # units that take k, M, G
+_PREFIXED = ("N", "N m", "J", "Pa", "rev", "W", "USD")     # units that take k, M, G
 _PREFIX = ((1e9, "G"), (1e6, "M"), (1e3, "k"))
 
 
@@ -209,4 +212,44 @@ def plots(cases, res, curves):
                              ("actuator T_act", _v(ref, "T_act_Nm"), _v(mine, "T_act_Nm"))])],
                           figsize=(5.5, 3.5))
             out.append(("actuator", c["name"], fig))
+    fig = _cost_figure(cases, res)
+    if fig is not None:
+        out.append(fig)
     return out
+
+
+def _cost_figure(cases, res):
+    """UNGRADED cost readout (courseware.cost): the spar caps of one blade, for strength and
+    stiffened by k (reference and yours), and the whole blade from the cost model."""
+    idx = {c["function"]: i for i, c in enumerate(cases)}
+    if "stiffness_factor" not in idx:
+        return None
+    i = idx["stiffness_factor"]
+    c = cases[i]
+    inp, ref, mine = c["inputs"], c["outputs"], _student(res, i)
+    mat = cw_cost.cap_material(inp["E_Pa"])
+    t0 = np.asarray(inp["t_m"], float)
+
+    def caps(k):
+        return cw_cost.cap_cost(inp["s_m"], inp["w_m"], None if k is None else k * t0, mat)
+    strength = caps(1.0)
+    r_st = caps(float(ref["k"][0]))
+    y_st = None if mine is None else caps(float(mine["k"][0]))
+    groups = [("Spar caps of one blade: mass", "kg",
+               [("for strength", strength["mass_kg"], None, "given"),
+                ("stiffened (x k)", r_st["mass_kg"], None if y_st is None else y_st["mass_kg"])]),
+              ("Spar caps: %s fiber + resin (2019 USD)" % mat, "USD",
+               [("for strength", strength["cost"], None, "given"),
+                ("stiffened (x k)", r_st["cost"], None if y_st is None else y_st["cost"])])]
+    if "rotor_inertia" in idx:
+        ri = cases[idx["rotor_inertia"]]["inputs"]
+        s, m = np.asarray(ri["s_m"], float), np.asarray(ri["m_kg_m"], float)
+        mb = float(np.sum(0.5 * (m[1:] + m[:-1]) * np.diff(s)))
+        small = mb < 1000.0                           # the model is for megawatt blades
+        mlab = ("%.3g kg" % mb) if small else ("%.3g t" % (mb / 1e3))
+        groups.append(("Whole blade, cost model (2023 USD)" +
+                       ("\n(MW-blade model: outside its range here)" if small else ""), "USD",
+                       [("one blade, " + mlab, cw_cost.blade_cost(mb), None, "given")]))
+    fig = _values("Not graded: what your caps cost (course cost model)", groups,
+                  figsize=(11.5, 3.6))
+    return ("cost", c["name"], fig)

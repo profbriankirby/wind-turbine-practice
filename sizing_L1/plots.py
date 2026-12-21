@@ -12,6 +12,8 @@ build checks the ids.
   6. walls      the wall thickness for each criterion and the governing one along the height
   7. frequency  the first frequency against the 1P and 3P bands and the soft-stiff window
   8. column     the column load against the Euler load
+  cost        UNGRADED: tower mass and cost from your walls against the published walls
+              (course cost model, courseware.cost)
 Inputs: the visible cases, the grading results, curves.json.  Packages: numpy, matplotlib.
 """
 
@@ -19,6 +21,7 @@ import textwrap
 
 import numpy as np
 import matplotlib.pyplot as plt
+from courseware import cost as cw_cost                                       # given, ungraded
 from courseware.axis_labels import label as axl, unit_only, legend as leg   # labels from 1_edit/00_axis_labels.yaml
 
 
@@ -40,7 +43,7 @@ def _bars(ax, labels, ref, mine, ylabel):
 
 
 # --- real values, not ratios: one panel per group of quantities in one unit ---
-_PREFIXED = ("N", "N m", "J", "Pa", "rev", "W")     # units that take k, M, G
+_PREFIXED = ("N", "N m", "J", "Pa", "rev", "W", "USD")     # units that take k, M, G
 _PREFIX = ((1e9, "G"), (1e6, "M"), (1e3, "k"))
 
 
@@ -221,4 +224,34 @@ def plots(cases, res, curves):
                              ("Euler load P_cr", _v(ref, "P_cr_N"), _v(mine, "P_cr_N"))])],
                           figsize=(5.5, 3.5))
             out.append(("column", c["name"], fig))
+    fig = _cost_figure(cases, res)
+    if fig is not None:
+        out.append(fig)
     return out
+
+
+def _cost_figure(cases, res):
+    """UNGRADED cost readout (courseware.cost): tower mass sum(rho pi D t l) and cost f 2.9 m
+    from the sized walls (reference and yours) and from the published walls of the
+    shell_buckling case.  Nominal steel 7850 kg/m^3 (the 5-MW's data use 8500 to include
+    paint, bolts and flanges)."""
+    idx = {c["function"]: i for i, c in enumerate(cases)}
+    if "wall_thickness" not in idx:
+        return None
+    i = idx["wall_thickness"]
+    inp, ref, mine = cases[i]["inputs"], cases[i]["outputs"], _student(res, i)
+    D, lseg = inp["D_m"], inp["l_seg_m"]
+    r_ = cw_cost.tower_cost(D, ref["t_m"], lseg, 7850.0)
+    y_ = None if mine is None else cw_cost.tower_cost(D, mine["t_m"], lseg, 7850.0)
+    mass = [("sized walls", r_["mass_kg"], None if y_ is None else y_["mass_kg"])]
+    cost = [("sized walls", r_["cost"], None if y_ is None else y_["cost"])]
+    if "shell_buckling" in idx:
+        pb = cases[idx["shell_buckling"]]["inputs"]
+        if len(pb["t_m"]) == len(D):
+            p_ = cw_cost.tower_cost(pb["D_m"], pb["t_m"], pb["l_seg_m"], 7850.0)
+            mass.append(("published walls", p_["mass_kg"], None, "given"))
+            cost.append(("published walls", p_["cost"], None, "given"))
+    fig = _values("Not graded: what your tower costs (course cost model, 2023 USD)",
+                  [("Tower steel mass", "kg", mass), ("Tower cost, f x 2.9 USD/kg", "USD", cost)],
+                  figsize=(8.5, 3.6))
+    return ("cost", cases[i]["name"], fig)
