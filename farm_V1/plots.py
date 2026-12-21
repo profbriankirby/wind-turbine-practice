@@ -173,7 +173,7 @@ def plots(cases, res, curves):
                 ax.plot(U, mine["Cp"], "o", color="C3", mfc="none", ms=6, label=leg("yours"))
             ax.axhline(16 / 27, color="C0", ls=":", label="Betz limit 16/27")
             ax.set(xlabel=axl("wind_norm"), ylabel=axl("cp"), ylim=(0, 0.65), xlim=(0, 25),
-                   title="Electrical power coefficient: highest below rated, falling as $1/U^3$ above")
+                   title="Electrical power coefficient: highest at winds below rated, falling as $1/U^3$ above")
             ax.grid(alpha=0.3)
             ax.legend(fontsize=8)
             out.append(("cp", c["name"], fig))
