@@ -40,6 +40,8 @@
   table.iface { border-collapse: collapse; font-size: .9rem; margin: .2rem 0 .5rem; }
   table.iface th, table.iface td { border-bottom: 1px solid #e3e3e3; padding: .15rem .5rem; text-align: left; vertical-align: top; }
   table.iface th { background: #f4f4f4; }
+  .claude { color: rgb(0, 64, 140); }   /* Claude's draft, not yet reviewed (= \\claudecolor of the PDFs) */
+  .claude-note { font-size: .85rem; border-left: 3px solid rgb(0, 64, 140); background: #f3f6fb; padding: .3rem .6rem; }
 </style>
 </head>
 <body>
@@ -48,61 +50,22 @@
 <p class="attrib">Professor Brian J. Kirby, Cornell University, Sibley School of Mechanical and Aerospace Engineering</p>
 <!-- All text on this page comes from course.yaml (page:), assignment.yaml and page.md;
      see 3_support/docs/WHERE_TO_EDIT.md.  Do not type student-facing text here. -->
+<p class="claude-note" id="claude-note" hidden>Draft: text in <span class="claude">dark blue</span> was written by Claude and is not yet reviewed by the instructor.</p>
+<!--STATIC-->
 <p class="muted">Design tool page: your code runs in this browser (Python via Pyodide) on the visible test cases.  Nothing is uploaded.  Your code is kept in this browser between visits. This page is for practice, study, and iteration.  Cornell MAE4020/4021/5020 students: for class credit, submit <code>controller.py</code> on Gradescope.  The Gradescope Unit Test Harness will run these tests as well as a number of other tests to verify your code.</p>
 
-<details class="outcomes" open><summary><b>What this exercise is for -- learning outcomes</b> (click to collapse)</summary>
-<h3>Remember <span class='muted'>(recall facts and equations)</span></h3><ul><li>The layers of a wind turbine&#x27;s controller (supervisor, torque law, pitch controller) and what each one commands.</li></ul>
-<h3>Understand <span class='muted'>(explain the physics in your own words)</span></h3><ul><li>Why the layers must be joined with care: when the generator may connect, when the torque law may use region 3 by pitch, how the pitch controller takes over from the supervisor without a jump.</li></ul>
-<h3>Apply <span class='muted'>(use the method in a new case)</span></h3><ul><li>Compose your own torque, pitch and supervisor steps into one controller step, and run it in a simulated turbine.</li></ul>
-<h3>Analyze <span class='muted'>(take results apart to find causes and trends)</span></h3><ul><li>Explain the differences between your controller and the reference in each wind from the time histories: speed overshoots, pitch activity, lost energy.</li></ul>
-<h3>Evaluate <span class='muted'>(judge results and designs against criteria)</span></h3><ul><li>Judge a controller by safety first (overspeed, stops) and energy second, and decide whether a change in tuning is worth its cost in pitch activity.</li></ul>
-<h3>Create <span class='muted'>(build something new from the parts)</span></h3><ul><li>A working controller for the IEA 15-MW, built from your own package: tables, operating schedule, rotor dynamics, torque law, pitch control and supervisor.</li></ul>
+<details class="outcomes" open><summary><b><span class="claude">What this exercise is for -- learning outcomes</span></b> (click to collapse)</summary>
+<h3>Remember <span class='muted'>(<span class="claude">recall facts and equations</span>)</span></h3><ul><li><span class="claude">The layers of a wind turbine&#x27;s controller (supervisor, torque law, pitch controller) and what each one commands.</span></li></ul>
+<h3>Understand <span class='muted'>(<span class="claude">explain the physics in your own words</span>)</span></h3><ul><li><span class="claude">Why the layers must be joined with care: when the generator may connect, when the torque law may use region 3 by pitch, how the pitch controller takes over from the supervisor without a jump.</span></li></ul>
+<h3>Apply <span class='muted'>(<span class="claude">use the method in a new case</span>)</span></h3><ul><li><span class="claude">Compose your own torque, pitch and supervisor steps into one controller step, and run it in a simulated turbine.</span></li></ul>
+<h3>Analyze <span class='muted'>(<span class="claude">take results apart to find causes and trends</span>)</span></h3><ul><li><span class="claude">Explain the differences between your controller and the reference in each wind from the time histories: speed overshoots, pitch activity, lost energy.</span></li></ul>
+<h3>Evaluate <span class='muted'>(<span class="claude">judge results and designs against criteria</span>)</span></h3><ul><li><span class="claude">Judge a controller by safety first (overspeed, stops) and energy second, and decide whether a change in tuning is worth its cost in pitch activity.</span></li></ul>
+<h3>Create <span class='muted'>(<span class="claude">build something new from the parts</span>)</span></h3><ul><li><span class="claude">A working controller for the IEA 15-MW, built from your own package: tables, operating schedule, rotor dynamics, torque law, pitch control and supervisor.</span></li></ul>
 </details>
 
-<p class="note">The assignment (problem statement, equations, what to submit) is in your course homework.  This page only runs the checks.</p>
-<details class="interfaces" open><summary><b>Function interfaces -- what each function takes and returns</b> (click to collapse)</summary>
-<h3><code>controller_params(sheet, table)</code></h3>
-<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
-<tr><td><code>sheet</code></td><td>dict</td><td></td><td>the turbine data sheet (windpower/data/turbines/&lt;turbine&gt;.json): rotor, drivetrain, operation, torque_law, pitch_control, supervisor and reference blocks</td></tr>
-<tr><td><code>table</code></td><td>dict</td><td></td><td>the turbine&#x27;s performance table (windpower/data/tables/&lt;turbine&gt;.json): lambda, pitch_deg, Cp, CQ, CT</td></tr>
-<tr><td colspan='4'><i>returns:</i> a dict of plain data (dicts, lists, numbers): your controller&#x27;s parameters, computed once before the run and passed to every controller_step; suggested keys torque, pitch and supervisor, each the params of your control E, F and G step functions</td></tr>
-</table>
-<h3><code>controller_step(state, meas, params)</code></h3>
-<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
-<tr><td><code>state</code></td><td>dict or None</td><td></td><td>None at the first step, else the new_state you returned last time (keep the states of your torque, pitch and supervisor steps in it)</td></tr>
-<tr><td><code>meas</code></td><td>dict</td><td></td><td>the measurements of this step (exact)</td></tr>
-<tr><td><code>&nbsp;&nbsp;meas[&quot;t_s&quot;]</code></td><td>float</td><td>s</td><td>time $t$</td></tr>
-<tr><td><code>&nbsp;&nbsp;meas[&quot;dt_s&quot;]</code></td><td>float</td><td>s</td><td>time step $\Delta t$</td></tr>
-<tr><td><code>&nbsp;&nbsp;meas[&quot;Omega_rad_s&quot;]</code></td><td>float</td><td>rad/s</td><td>rotor speed $\Omega$</td></tr>
-<tr><td><code>&nbsp;&nbsp;meas[&quot;pitch_deg&quot;]</code></td><td>float</td><td>deg</td><td>actual pitch $\beta$</td></tr>
-<tr><td><code>&nbsp;&nbsp;meas[&quot;U_m_s&quot;]</code></td><td>float</td><td>m/s</td><td>wind speed at the nacelle (the hub point, not the rotor average)</td></tr>
-<tr><td><code>params</code></td><td>dict</td><td></td><td>what your controller_params returned</td></tr>
-<tr><td colspan='4'><i>returns:</i> a tuple (commands, new_state): commands is a dict with the keys below</td></tr>
-<tr><th>key of outputs</th><th></th><th></th><th></th></tr>
-<tr><td><code>Q_gen_Nm</code></td><td>float</td><td>N&middot;m</td><td>generator torque command on the rotor ($\le 0$: it brakes the rotor)</td></tr>
-<tr><td><code>pitch_dem_deg</code></td><td>float</td><td>deg</td><td>pitch demand $\beta_{dem}$ (the plant&#x27;s actuator moves the pitch toward it at its rate limit)</td></tr>
-<tr><td><code>brake_on</code></td><td>bool</td><td></td><td>True to apply the mechanical brake</td></tr>
-<tr><td><code>mode</code></td><td>optional int</td><td></td><td>supervisor mode, for the figures only</td></tr>
-</table>
-<h3><code>closed_loop_run (the grader&#x27;s run of your controller_step)</code></h3>
-<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
-<tr><td><code>sheet</code></td><td>dict</td><td></td><td>the turbine data sheet (a package file)</td></tr>
-<tr><td><code>table</code></td><td>dict</td><td></td><td>the performance table (a package file)</td></tr>
-<tr><td><code>U_rotor</code></td><td>list of $n+1$ floats</td><td>m/s</td><td>rotor-averaged wind at $t = k\Delta t$ (drives the aerodynamics)</td></tr>
-<tr><td><code>U_nacelle</code></td><td>list of $n+1$ floats</td><td>m/s</td><td>nacelle wind at the same times (what your controller measures)</td></tr>
-<tr><td><code>dt_s</code></td><td>float</td><td>s</td><td>time step $\Delta t$</td></tr>
-<tr><td><code>Omega0_rad_s</code></td><td>float</td><td>rad/s</td><td>rotor speed at the start (0: parked and feathered, brake applied)</td></tr>
-<tr><td><code>pitch0_deg</code></td><td>float or None</td><td>deg</td><td>pitch at the start (None: feathered)</td></tr>
-<tr><th>returned key</th><th></th><th></th><th></th></tr>
-<tr><td><code>energy_J</code></td><td>float</td><td>J</td><td>electrical energy produced, $\int P_{elec}\,\mathrm{d}t$ (trapezoid)</td></tr>
-<tr><td><code>peak_speed_rel</code></td><td>float</td><td></td><td>highest rotor speed divided by the rated speed $\Omega_{ref}$</td></tr>
-<tr><td><code>pitch_travel_deg</code></td><td>float</td><td>deg</td><td>total pitch travel $\sum|\Delta\beta|$ (actuator wear)</td></tr>
-<tr><td><code>n_stops</code></td><td>int</td><td></td><td>physical stops: the rotor falling from above half rated speed to below a tenth of it</td></tr>
-<tr><td><code>t_above_cutout_turning_s</code></td><td>float</td><td>s</td><td>time the rotor kept turning while the filtered wind had been above cut-out for more than 120 s</td></tr>
-<tr><td><code>torque_overrequest_Nm</code></td><td>float</td><td>N&middot;m</td><td>largest generator torque request beyond the generator&#x27;s limit</td></tr>
-<tr><td><code>duration_s</code></td><td>float</td><td>s</td><td>length of the run</td></tr>
-</table>
-</details>
+<p class="note"><span class="claude">The assignment (problem statement, equations, what to submit) is in your course homework.  This page only runs the checks.</span></p>
+
+<!--/STATIC-->
 
 <div class="bar">
   <button id="load-starter">Load the starter file</button>
@@ -195,6 +158,14 @@ async function start() {
 }
 
 function esc(s) { return s.replace(/[&<>]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;"}[c])); }
+// Claude's not-yet-reviewed texts (regex sources from the build: the review-marked texts of the
+// settings and page.md) drawn in dark blue wherever they appear in the results
+const CLAUDE = ["Your\\ torque\\ law\\ applies\\ region\\ 3\\ by\\ pitch\\ at\\ every\\ speed:\\ at\\ a\\ start\\ the\\ pitch\\ is\\ high\\ on\\ the\\ start\\ schedule,\\ so\\ the\\ law\\ demands\\ the\\ full\\ torque\\ as\\ soon\\ as\\ the\\ generator\\ connects\\.\\ \\ Give\\ the\\ law\\ the\\ actual\\ pitch\\ only\\ after\\ the\\ rotor\\ has\\ reached\\ rated\\ speed\\ since\\ the\\ generator\\ connected\\ \\(a\\ latch\\)\\.", "Your\\ generator\\ is\\ connected\\ below\\ its\\ cut\\-in\\ speed:\\ connect\\ it\\ only\\ when\\ the\\ supervisor\\ allows\\ it\\ AND\\ the\\ filtered\\ speed\\ is\\ above\\ the\\ law's\\ cut\\-in\\ speed\\.\\ \\ At\\ rest\\ with\\ the\\ blades\\ at\\ the\\ start\\ pitch,\\ the\\ law's\\ region\\ 3\\ would\\ demand\\ the\\ full\\ torque\\ and\\ turn\\ the\\ rotor\\ backward\\.", "Why\\ the\\ layers\\ must\\ be\\ joined\\ with\\ care:\\ when\\ the\\ generator\\ may\\ connect,\\ when\\ the\\ torque\\ law\\ may\\ use\\ region\\ 3\\ by\\ pitch,\\ how\\ the\\ pitch\\ controller\\ takes\\ over\\ from\\ the\\ supervisor\\ without\\ a\\ jump\\.", "Your\\ pitch\\ demand\\ jumps\\ to\\ the\\ supervisor's\\ target:\\ approach\\ it\\ at\\ the\\ supervisor's\\ pitch\\ rate\\ \\(shutdown\\ or\\ emergency\\),\\ so\\ a\\ stop\\ is\\ as\\ gentle\\ as\\ the\\ rate\\ the\\ supervisor\\ chose\\.", "Your\\ start\\ ramp\\ also\\ changes\\ the\\ pitch\\ controller's\\ gains:\\ pass\\ the\\ ramp\\ as\\ Omega_set_rad_s\\ \\(the\\ set\\ point\\)\\ and\\ leave\\ Omega_ref_rad_s\\ \\(the\\ gains\\)\\ alone\\.", "Your\\ PI\\ keeps\\ its\\ integrator\\ through\\ an\\ override:\\ restart\\ it\\ \\(state\\ None\\)\\ when\\ the\\ pitch\\ controller\\ takes\\ over\\ again,\\ so\\ it\\ starts\\ at\\ the\\ actual\\ pitch\\.", "Your\\ pitch\\ controller\\ ignores\\ the\\ supervisor's\\ floor:\\ below\\ the\\ generator's\\ cut\\-in\\ speed\\ the\\ floor\\ is\\ the\\ start\\ schedule's\\ pitch,\\ pass\\ it\\ as\\ pitch_min_deg\\.", "A\\ working\\ controller\\ for\\ the\\ IEA\\ 15\\-MW,\\ built\\ from\\ your\\ own\\ package:\\ tables,\\ operating\\ schedule,\\ rotor\\ dynamics,\\ torque\\ law,\\ pitch\\ control\\ and\\ supervisor\\.", "Judge\\ a\\ controller\\ by\\ safety\\ first\\ \\(overspeed,\\ stops\\)\\ and\\ energy\\ second,\\ and\\ decide\\ whether\\ a\\ change\\ in\\ tuning\\ is\\ worth\\ its\\ cost\\ in\\ pitch\\ activity\\.", "Explain\\ the\\ differences\\ between\\ your\\ controller\\ and\\ the\\ reference\\ in\\ each\\ wind\\ from\\ the\\ time\\ histories:\\ speed\\ overshoots,\\ pitch\\ activity,\\ lost\\ energy\\.", "The\\ assignment\\ \\(problem\\ statement,\\ equations,\\ what\\ to\\ submit\\)\\ is\\ in\\ your\\ course\\ homework\\.\\ \\ This\\ page\\ only\\ runs\\ the\\ checks\\.", "The\\ layers\\ of\\ a\\ wind\\ turbine's\\ controller\\ \\(supervisor,\\ torque\\ law,\\ pitch\\ controller\\)\\ and\\ what\\ each\\ one\\ commands\\.", "Compose\\ your\\ own\\ torque,\\ pitch\\ and\\ supervisor\\ steps\\ into\\ one\\ controller\\ step,\\ and\\ run\\ it\\ in\\ a\\ simulated\\ turbine\\.", "After\\ a\\ start,\\ pass\\ the\\ supervisor's\\ speed\\ reference\\ as\\ Omega_ref_rad_s\\ to\\ the\\ pitch\\ controller\\.", "How\\ large\\ a\\ difference\\ in\\ \\$C_p\\$\\ makes\\ a\\ visible\\ difference\\ in\\ the\\ power\\ curve,\\ and\\ where\\?", "Which\\ part\\ of\\ your\\ controller\\ acts\\ first\\ in\\ the\\ gust:\\ the\\ torque\\ or\\ the\\ pitch\\?", "When\\ the\\ supervisor\\ overrides\\ the\\ pitch,\\ command\\ its\\ target\\ pitch\\ directly\\.", "Why\\ does\\ the\\ power\\ curve\\ not\\ depend\\ on\\ the\\ table\\ above\\ rated\\ wind\\ speed\\?", "Another\\ wind\\ \\(other\\ turbulence\\ seeds\\ and\\ mean\\ speeds,\\ a\\ start,\\ a\\ gust\\)\\.", "Where\\ does\\ your\\ controller\\ lose\\ energy\\ against\\ the\\ reference,\\ and\\ why\\?", "Connect\\ the\\ generator\\ whenever\\ the\\ supervisor's\\ generator\\ flag\\ is\\ on\\.", "Parked\\ and\\ feathered\\ at\\ first:\\ the\\ supervisor\\ starts\\ the\\ turbine\\.", "Use\\ the\\ turbine's\\ minimum\\ pitch\\ as\\ the\\ pitch\\ controller's\\ floor\\.", "Below\\ rated:\\ the\\ torque\\ law\\ tracks\\ the\\ best\\ tip\\-speed\\ ratio\\.", "gains\\ from\\ the\\ operating\\ point,\\ set\\ point\\ from\\ the\\ supervisor", "Around\\ rated:\\ the\\ switch\\ between\\ torque\\ and\\ pitch\\ control\\.", "the\\ start\\ schedule:\\ largest\\ torque\\ while\\ the\\ rotor\\ is\\ slow", "region\\ 3\\ by\\ pitch\\ is\\ meant\\ for\\ operation\\ above\\ rated", "The\\ IEC\\ extreme\\ operating\\ gust\\ at\\ rated\\ wind\\ speed\\.", "Above\\ rated:\\ the\\ pitch\\ controller\\ holds\\ the\\ speed\\.", "generator\\ cut\\-in:\\ no\\ torque\\ before\\ the\\ rotor\\ turns", "Always\\ pass\\ the\\ actual\\ pitch\\ to\\ the\\ torque\\ law\\.", "A\\ stop\\ above\\ cut\\-out\\ and\\ the\\ restart\\ after\\ it\\.", "Strong\\ wind:\\ large\\ pitch,\\ gusts\\ toward\\ the\\ trip\\.", "What\\ this\\ exercise\\ is\\ for\\ \\-\\-\\ learning\\ outcomes", "Keep\\ the\\ pitch\\ controller's\\ state\\ at\\ all\\ times\\.", "take\\ results\\ apart\\ to\\ find\\ causes\\ and\\ trends", "Score\\ on\\ the\\ visible\\ cases:\\ [^<]*?\\ of\\ [^<]*?", "Figures:\\ your\\ results\\ against\\ the\\ reference", "judge\\ results\\ and\\ designs\\ against\\ criteria", "pitch\\ rates\\ in\\ normal\\ and\\ emergency\\ stops", "explain\\ the\\ physics\\ in\\ your\\ own\\ words", "Additional\\ implementation\\ requirements:", "bumpless\\ transfer\\ between\\ controllers", "build\\ something\\ new\\ from\\ the\\ parts", "use\\ the\\ method\\ in\\ a\\ new\\ case", "recall\\ facts\\ and\\ equations"];
+if (CLAUDE.length) document.getElementById("claude-note").hidden = false;
+function tint(h) {
+  for (const p of CLAUDE) h = h.replace(new RegExp(p, "g"), m => `<span class="claude">${m}</span>`);
+  return h;
+}
 
 runBtn.onclick = async () => {
   runBtn.disabled = true;
@@ -233,7 +204,7 @@ runBtn.onclick = async () => {
         + ((f.follow_up || []).length ? `<details class="followup" open><summary><b>${esc(TEXT.follow_up_label)}</b> (click to collapse)</summary><ol>`
            + f.follow_up.map(q => `<li>${esc(q)}</li>`).join("") + `</ol></details>` : "") + `</figure>`;
     }
-    document.getElementById("results").innerHTML = html;
+    document.getElementById("results").innerHTML = tint(html);
     if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([document.getElementById("results")]);
     setStatus("Done.");
   } catch (err) { setStatus("Error: " + err); }

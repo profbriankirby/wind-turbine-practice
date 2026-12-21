@@ -46,14 +46,32 @@ def _mst_edges(x, y):
     return edges
 
 
-def _bars(ax, ref, mine, ylabel, title):
-    k = np.arange(len(ref))
-    ax.bar(k, ref, 0.7, color="0.75", label=leg("reference_answer"))
+def _farm_map(ax, x, y, val, label, vmin, vmax, title, cmap="viridis"):
+    """The turbines at their positions, each colored by its value; returns the scatter."""
+    sc = ax.scatter(x, y, c=val, cmap=cmap, vmin=vmin, vmax=vmax, s=55, edgecolor="k", lw=0.4)
+    pad = 0.25 * max(np.ptp(x), np.ptp(y), 1.0)
+    ax.set(xlabel="east $x$ [m]", ylabel="north $y$ [m]", aspect="equal", title=title,
+           xlim=(np.min(x) - pad, np.max(x) + 0.1 * pad), ylim=(np.min(y) - 0.1 * pad, np.max(y) + pad))
+    ax.grid(alpha=0.3)
+    return sc
+
+
+def _map_pair(x, y, ref, mine, label, title, theta=None, cmap="viridis"):
+    """Reference and yours side by side on one color scale (yours left out when it failed)."""
+    vals = [np.asarray(ref, float)] + ([np.asarray(mine, float)] if mine is not None else [])
+    vmin, vmax = min(float(np.min(v)) for v in vals), max(float(np.max(v)) for v in vals)
+    fig, axs = plt.subplots(1, 2, figsize=(13, 4.8))
+    sc = _farm_map(axs[0], x, y, vals[0], label, vmin, vmax, title + " -- reference", cmap)
     if mine is not None:
-        ax.plot(k, mine, "o", color="C3", mfc="none", ms=6, label=leg("yours"))
-    ax.set(xlabel="turbine (in the order of the inputs)", ylabel=ylabel, title=title)
-    ax.grid(alpha=0.3, axis="y")
-    ax.legend(fontsize=8)
+        _farm_map(axs[1], x, y, vals[1], label, vmin, vmax, title + " -- yours", cmap)
+    else:
+        axs[1].axis("off")
+        axs[1].text(0.5, 0.5, "your function did not pass this case", ha="center", va="center", transform=axs[1].transAxes)
+    if theta is not None:
+        for ax in axs[:1 if mine is None else 2]:
+            _arrow(ax, theta)
+    fig.colorbar(sc, ax=list(axs), label=label, shrink=0.85)
+    return fig
 
 
 def _arrow(ax, theta):
@@ -74,29 +92,21 @@ def plots(cases, res, curves):
         mine = _student(res, i)
         inp, ref, f = c["inputs"], c["outputs"], c["function"]
         if f == "superpose":
-            fig, ax = plt.subplots(figsize=(8, 3.8))
-            _bars(ax, ref["delta"], None if mine is None else mine["delta"], "combined deficit $\\delta_i$",
-                  "Wakes combined by %s superposition" % ("linear" if inp["method"] == "linear" else "root-sum-square"))
+            fig = _map_pair(np.asarray(curves["x_m"]), np.asarray(curves["y_m"]), ref["delta"],
+                            None if mine is None else mine["delta"], "combined deficit $\\delta_i$",
+                            "%s superposition" % ("Linear" if inp["method"] == "linear" else "Root-sum-square"),
+                            theta=curves.get("theta_prev"), cmap="Blues")
             out.append(("superpose", c["name"], fig))
         elif f == "farm_flow":
-            x, y = _a(inp["x_m"]), _a(inp["y_m"])
-            fig, axs = plt.subplots(1, 2, figsize=(12, 4.6))
-            sc = axs[0].scatter(x, y, c=ref["P_kW"], cmap="viridis", s=40, edgecolor="k", lw=0.4)
-            fig.colorbar(sc, ax=axs[0], label="power $P$ [kW]")
-            _arrow(axs[0], inp["theta_deg"])
-            pad = 0.25 * max(np.ptp(x), np.ptp(y), 1.0)
-            axs[0].set(xlabel="east $x$ [m]", ylabel="north $y$ [m]", aspect="equal",
-                       xlim=(x.min() - pad, x.max() + 0.1 * pad), ylim=(y.min() - 0.1 * pad, y.max() + pad),
-                       title="Power of each turbine (reference), %.0f m/s" % inp["U_m_s"])
-            _bars(axs[1], ref["P_kW"], None if mine is None else mine["P_kW"], "power $P$ [kW]",
-                  "%s wakes, %s: wake loss %.1f %%" % (inp["model"], inp["superposition"], 100 * ref["wake_loss"]))
-            fig.tight_layout()
+            fig = _map_pair(_a(inp["x_m"]), _a(inp["y_m"]), ref["P_kW"], None if mine is None else mine["P_kW"],
+                            "power $P$ [kW]", "%.0f m/s, %s, %s: loss %.1f %%" % (inp["U_m_s"], inp["model"],
+                                                                         inp["superposition"], 100 * ref["wake_loss"]),
+                            theta=inp["theta_deg"])
             out.append(("flow", c["name"], fig))
         elif f == "effective_ti":
-            fig, ax = plt.subplots(figsize=(8, 3.8))
-            _bars(ax, ref["TI"], None if mine is None else mine["TI"], "turbulence intensity $TI$",
-                  "Turbulence each turbine sees (ambient %.2f)" % inp["TI_amb"])
-            ax.axhline(inp["TI_amb"], color="0.4", ls=":")
+            fig = _map_pair(_a(inp["x_m"]), _a(inp["y_m"]), ref["TI"], None if mine is None else mine["TI"],
+                            "turbulence intensity $TI$", "Turbulence (ambient %.2f)" % inp["TI_amb"],
+                            theta=inp["theta_deg"], cmap="magma_r")
             out.append(("ti", c["name"], fig))
         elif f == "annual_energy":
             fig, axs = plt.subplots(1, 2, figsize=(12, 4.2))
@@ -112,7 +122,7 @@ def plots(cases, res, curves):
             axs[0].legend(fontsize=8, loc="lower right")
             axs[0].grid(alpha=0.3, axis="y")
             axs[1].plot(curves["sweep_deg"], 100 * _a(curves["sweep_loss"]), "k-", lw=1.4)
-            axs[1].set(xlabel="wind direction $\\theta$ [deg]", ylabel="wake loss at 8 m/s [%]", xlim=(0, 360),
+            axs[1].set(xlabel="wind direction $\\theta$ [deg]", ylabel="wake loss at 8 m/s [%]", xlim=(0, 360), ylim=(0, None),
                        title="Why the loss depends on direction (reference)")
             axs[1].set_xticks(np.arange(0, 361, 45))
             axs[1].grid(alpha=0.3)
@@ -140,14 +150,15 @@ def plots(cases, res, curves):
                 axs[0].plot(sp, net / n, "k-o", ms=4, label=leg("reference_answer"))
                 if mine is not None:
                     axs[0].plot(sp, _a(mine["net_MWh"]) / 1e3 / n, "o", color="C3", mfc="none", ms=8, label=leg("yours"))
-                axs[0].set(xlabel="spacing $s/D$", ylabel="annual energy per turbine [GWh]",
+                axs[0].set(xlabel="spacing $s/D$", ylabel="annual energy per turbine [GWh]", ylim=(0, None),
                            title="More space, less wake loss")
                 axs[0].legend(fontsize=8)
                 axs[0].grid(alpha=0.3)
                 axs[1].plot(sp, _a(ref["cable_m"]) / 1e3 / n, "k-o", ms=4, label=leg("reference_answer"))
                 if mine is not None:
                     axs[1].plot(sp, _a(mine["cable_m"]) / 1e3 / n, "o", color="C3", mfc="none", ms=8, label=leg("yours"))
-                axs[1].set(xlabel="spacing $s/D$", ylabel="cable per turbine [km]", title="...but more cable and land")
+                axs[1].set(xlabel="spacing $s/D$", ylabel="cable per turbine [km]", ylim=(0, None),
+                           title="...but more cable and land")
                 axs[1].legend(fontsize=8)
                 axs[1].grid(alpha=0.3)
                 fig.tight_layout()
@@ -169,7 +180,10 @@ def plots(cases, res, curves):
                            label=leg("reference_answer"))
                 if mine is not None:
                     axs[2].plot(k, _a(mine["net_MWh"]) / 1e3, "o", color="C3", mfc="none", ms=7, label=leg("yours"))
-                axs[2].set_ylim(net.min() * 0.97, net.max() * 1.02)
+                for q in k:                              # each candidate against the real layout (no. 0)
+                    axs[2].text(q, net[q] / 2, "%+.1f %%" % (100 * (net[q] / net[0] - 1)) if q else "real",
+                                ha="center", va="center", rotation=90, fontsize=8, color="w" if q in (0, b) else "k")
+                axs[2].set_ylim(0, net.max() * 1.08)
                 axs[2].set(xlabel="candidate layout (0 = real)", ylabel="annual energy $E$ [GWh]",
                            title="Random search: the best is no. %d" % b)
                 axs[2].legend(fontsize=8)

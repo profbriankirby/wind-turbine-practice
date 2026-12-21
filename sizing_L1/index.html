@@ -40,6 +40,8 @@
   table.iface { border-collapse: collapse; font-size: .9rem; margin: .2rem 0 .5rem; }
   table.iface th, table.iface td { border-bottom: 1px solid #e3e3e3; padding: .15rem .5rem; text-align: left; vertical-align: top; }
   table.iface th { background: #f4f4f4; }
+  .claude { color: rgb(0, 64, 140); }   /* Claude's draft, not yet reviewed (= \\claudecolor of the PDFs) */
+  .claude-note { font-size: .85rem; border-left: 3px solid rgb(0, 64, 140); background: #f3f6fb; padding: .3rem .6rem; }
 </style>
 </head>
 <body>
@@ -48,152 +50,22 @@
 <p class="attrib">Professor Brian J. Kirby, Cornell University, Sibley School of Mechanical and Aerospace Engineering</p>
 <!-- All text on this page comes from course.yaml (page:), assignment.yaml and page.md;
      see 3_support/docs/WHERE_TO_EDIT.md.  Do not type student-facing text here. -->
+<p class="claude-note" id="claude-note" hidden>Draft: text in <span class="claude">dark blue</span> was written by Claude and is not yet reviewed by the instructor.</p>
+<!--STATIC-->
 <p class="muted">Design tool page: your code runs in this browser (Python via Pyodide) on the visible test cases.  Nothing is uploaded.  Your code is kept in this browser between visits. This page is for practice, study, and iteration.  Cornell MAE4020/4021/5020 students: for class credit, submit <code>tower.py</code> on Gradescope.  The Gradescope Unit Test Harness will run these tests as well as a number of other tests to verify your code.</p>
 
-<details class="outcomes" open><summary><b>What this exercise is for -- learning outcomes</b> (click to collapse)</summary>
-<h3>Remember <span class='muted'>(recall facts and equations)</span></h3><ul><li>The parts of a tower top and tower: the rotor-nacelle assembly (RNA), the yaw bearing and drive, the tower&#x27;s welded steel cans and their flanges.</li></ul>
-<h3>Understand <span class='muted'>(explain the physics in your own words)</span></h3><ul><li>Why the RNA&#x27;s weight hangs upwind and partly balances the thrust&#x27;s moment, and why a thin welded tower is sized by shell buckling and weld fatigue rather than by its yield stress.</li><li>Why the tower&#x27;s first frequency must avoid the rotor&#x27;s 1P and 3P excitations, and why the RNA on top sets that frequency.</li></ul>
-<h3>Apply <span class='muted'>(use the method in a new case)</span></h3><ul><li>Compute the RNA&#x27;s mass and center, the tower-top moments, the yaw ring&#x27;s life and the yaw drive&#x27;s torque, the shell-buckling reduction, the wall thickness along the height, the first frequency and the column utilization.</li></ul>
-<h3>Analyze <span class='muted'>(take results apart to find causes and trends)</span></h3><ul><li>Read from the results which criterion sets the wall at the base and at the top, and where the tower&#x27;s frequency sits against 1P and 3P.</li></ul>
-<h3>Evaluate <span class='muted'>(judge results and designs against criteria)</span></h3><ul><li>Judge the sized tower against the published one: walls, mass and frequency.</li></ul>
-<h3>Create <span class='muted'>(build something new from the parts)</span></h3><ul><li>A tested tower module for the NREL 5-MW, whose stiffness and masses feed the vibration steps.</li></ul>
+<details class="outcomes" open><summary><b><span class="claude">What this exercise is for -- learning outcomes</span></b> (click to collapse)</summary>
+<h3>Remember <span class='muted'>(<span class="claude">recall facts and equations</span>)</span></h3><ul><li><span class="claude">The parts of a tower top and tower: the rotor-nacelle assembly (RNA), the yaw bearing and drive, the tower&#x27;s welded steel cans and their flanges.</span></li></ul>
+<h3>Understand <span class='muted'>(<span class="claude">explain the physics in your own words</span>)</span></h3><ul><li><span class="claude">Why the RNA&#x27;s weight hangs upwind and partly balances the thrust&#x27;s moment, and why a thin welded tower is sized by shell buckling and weld fatigue rather than by its yield stress.</span></li><li><span class="claude">Why the tower&#x27;s first frequency must avoid the rotor&#x27;s 1P and 3P excitations, and why the RNA on top sets that frequency.</span></li></ul>
+<h3>Apply <span class='muted'>(<span class="claude">use the method in a new case</span>)</span></h3><ul><li><span class="claude">Compute the RNA&#x27;s mass and center, the tower-top moments, the yaw ring&#x27;s life and the yaw drive&#x27;s torque, the shell-buckling reduction, the wall thickness along the height, the first frequency and the column utilization.</span></li></ul>
+<h3>Analyze <span class='muted'>(<span class="claude">take results apart to find causes and trends</span>)</span></h3><ul><li><span class="claude">Read from the results which criterion sets the wall at the base and at the top, and where the tower&#x27;s frequency sits against 1P and 3P.</span></li></ul>
+<h3>Evaluate <span class='muted'>(<span class="claude">judge results and designs against criteria</span>)</span></h3><ul><li><span class="claude">Judge the sized tower against the published one: walls, mass and frequency.</span></li></ul>
+<h3>Create <span class='muted'>(<span class="claude">build something new from the parts</span>)</span></h3><ul><li><span class="claude">A tested tower module for the NREL 5-MW, whose stiffness and masses feed the vibration steps.</span></li></ul>
 </details>
 
-<p class="note">The assignment (problem statement, equations, what to submit) is in your course homework.  This page only runs the checks.</p>
-<details class="interfaces" open><summary><b>Function interfaces -- what each function takes and returns</b> (click to collapse)</summary>
-<h3><code>rna_mass(m_blade_kg, B, m_hub_kg, m_nac_kg, m_yaw_kg, x_rot_m, x_nac_m)</code></h3>
-<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
-<tr><td><code>m_blade_kg</code></td><td>float</td><td>kg</td><td>mass of one blade</td></tr>
-<tr><td><code>B</code></td><td>int</td><td></td><td>number of blades</td></tr>
-<tr><td><code>m_hub_kg</code></td><td>float</td><td>kg</td><td>hub mass</td></tr>
-<tr><td><code>m_nac_kg</code></td><td>float</td><td>kg</td><td>nacelle mass</td></tr>
-<tr><td><code>m_yaw_kg</code></td><td>float</td><td>kg</td><td>yaw bearing and drive mass</td></tr>
-<tr><td><code>x_rot_m</code></td><td>float</td><td>m</td><td>position of the rotor&#x27;s center of mass, downwind of the tower axis (negative: upwind)</td></tr>
-<tr><td><code>x_nac_m</code></td><td>float</td><td>m</td><td>position of the nacelle&#x27;s center of mass, downwind of the tower axis</td></tr>
-<tr><th>returned key</th><th></th><th></th><th></th></tr>
-<tr><td><code>m_rotor_kg</code></td><td>list of 1 float</td><td>kg</td><td>rotor mass, $B m_{blade} + m_{hub}$</td></tr>
-<tr><td><code>m_RNA_kg</code></td><td>list of 1 float</td><td>kg</td><td>mass of the rotor-nacelle assembly</td></tr>
-<tr><td><code>x_cm_m</code></td><td>list of 1 float</td><td>m</td><td>its center of mass, downwind of the tower axis</td></tr>
-</table>
-<h3><code>tower_top_moments(U_m_s, T_N, Q_Nm, M_tilt_Nm, M_yaw_Nm, h_s_m, m_rotor_kg, x_rot_m, m_nac_kg, x_nac_m, U_rated_m_s, scale)</code></h3>
-<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
-<tr><td><code>U_m_s</code></td><td>list of $b$ floats</td><td>m/s</td><td>wind speed of each bin</td></tr>
-<tr><td><code>T_N</code></td><td>list of $b$ floats</td><td>N</td><td>rotor thrust in each bin</td></tr>
-<tr><td><code>Q_Nm</code></td><td>list of $b$ floats</td><td>N&middot;m</td><td>rotor torque in each bin</td></tr>
-<tr><td><code>M_tilt_Nm</code></td><td>list of $b$ floats</td><td>N&middot;m</td><td>aerodynamic tilt moment at the hub (negative: nose-up)</td></tr>
-<tr><td><code>M_yaw_Nm</code></td><td>list of $b$ floats</td><td>N&middot;m</td><td>aerodynamic yaw moment at the hub</td></tr>
-<tr><td><code>h_s_m</code></td><td>float</td><td>m</td><td>height of the shaft above the tower top</td></tr>
-<tr><td><code>m_rotor_kg</code></td><td>float</td><td>kg</td><td>rotor mass</td></tr>
-<tr><td><code>x_rot_m</code></td><td>float</td><td>m</td><td>rotor position downwind of the tower axis</td></tr>
-<tr><td><code>m_nac_kg</code></td><td>float</td><td>kg</td><td>nacelle mass</td></tr>
-<tr><td><code>x_nac_m</code></td><td>float</td><td>m</td><td>nacelle position downwind of the tower axis</td></tr>
-<tr><td><code>U_rated_m_s</code></td><td>float</td><td>m/s</td><td>rated wind speed (the design bin is the nearest)</td></tr>
-<tr><td><code>scale</code></td><td>float</td><td></td><td>factor from the operating loads to the characteristic extreme loads (with the load factor)</td></tr>
-<tr><th>returned key</th><th></th><th></th><th></th></tr>
-<tr><td><code>M_fa_Nm</code></td><td>list of $b$ floats</td><td>N&middot;m</td><td>fore-aft (tilting) moment on the tower top in each bin</td></tr>
-<tr><td><code>M_ss_Nm</code></td><td>list of $b$ floats</td><td>N&middot;m</td><td>side-side moment (the rotor torque) in each bin</td></tr>
-<tr><td><code>M_grav_Nm</code></td><td>list of 1 float</td><td>N&middot;m</td><td>moment of the weights about the tower axis</td></tr>
-<tr><td><code>M_fa_design_Nm</code></td><td>list of 1 float</td><td>N&middot;m</td><td>design fore-aft moment</td></tr>
-<tr><td><code>M_yaw_design_Nm</code></td><td>list of 1 float</td><td>N&middot;m</td><td>design yaw moment</td></tr>
-</table>
-<h3><code>yaw_ring_life(kind, d_pw_m, C_a_N, C_r_N, F_r_N, F_a_N, M_Nm, t_frac, years, yaw_rate_deg_s, yaw_fraction)</code></h3>
-<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
-<tr><td><code>kind</code></td><td>str</td><td></td><td>bearing type: &quot;ball&quot; or &quot;three-row roller&quot;</td></tr>
-<tr><td><code>d_pw_m</code></td><td>float</td><td>m</td><td>pitch diameter $D_{pw}$ of the rolling elements</td></tr>
-<tr><td><code>C_a_N</code></td><td>float</td><td>N</td><td>basic dynamic axial rating $C_a$ (from the catalog)</td></tr>
-<tr><td><code>C_r_N</code></td><td>float</td><td>N</td><td>basic dynamic radial rating $C_r$ (roller bearings; 0 for ball)</td></tr>
-<tr><td><code>F_r_N</code></td><td>list of $b$ floats</td><td>N</td><td>radial force in each bin</td></tr>
-<tr><td><code>F_a_N</code></td><td>float</td><td>N</td><td>axial force (the weight of the rotor-nacelle assembly)</td></tr>
-<tr><td><code>M_Nm</code></td><td>list of $b$ floats</td><td>N&middot;m</td><td>tilting moment in each bin</td></tr>
-<tr><td><code>t_frac</code></td><td>list of $b$ floats</td><td></td><td>fraction of the time spent in each bin</td></tr>
-<tr><td><code>years</code></td><td>float</td><td>years</td><td>design life</td></tr>
-<tr><td><code>yaw_rate_deg_s</code></td><td>float</td><td>deg/s</td><td>yaw rate</td></tr>
-<tr><td><code>yaw_fraction</code></td><td>float</td><td></td><td>fraction of the time the nacelle yaws</td></tr>
-<tr><th>returned key</th><th></th><th></th><th></th></tr>
-<tr><td><code>P_a_N</code></td><td>list of 1 float</td><td>N</td><td>equivalent dynamic axial load over the bins</td></tr>
-<tr><td><code>L10_Mrev</code></td><td>list of 1 float</td><td>10<sup>6</sup>&middot;rev</td><td>rating life $L_{10}$</td></tr>
-<tr><td><code>revs_req</code></td><td>list of 1 float</td><td>rev</td><td>required revolutions of yaw over the life</td></tr>
-<tr><td><code>life_ratio</code></td><td>list of 1 float</td><td></td><td>$L_{10}$ / the required revolutions</td></tr>
-</table>
-<h3><code>yaw_drive_torque(T_design_N, m_RNA_kg, M_fa_design_Nm, M_ss_design_Nm, d_pw_m, mu, M_yaw_design_Nm, J_nac_kg_m2, J_rot_kg_m2, m_rotor_kg, x_rot_m, alpha_rad_s2)</code></h3>
-<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
-<tr><td><code>T_design_N</code></td><td>float</td><td>N</td><td>design thrust (the radial load on the yaw bearing)</td></tr>
-<tr><td><code>m_RNA_kg</code></td><td>float</td><td>kg</td><td>mass of the rotor-nacelle assembly</td></tr>
-<tr><td><code>M_fa_design_Nm</code></td><td>float</td><td>N&middot;m</td><td>design fore-aft moment</td></tr>
-<tr><td><code>M_ss_design_Nm</code></td><td>float</td><td>N&middot;m</td><td>design side-side moment</td></tr>
-<tr><td><code>d_pw_m</code></td><td>float</td><td>m</td><td>pitch diameter $D_{pw}$</td></tr>
-<tr><td><code>mu</code></td><td>float</td><td></td><td>friction coefficient $\mu$ of the bearing</td></tr>
-<tr><td><code>M_yaw_design_Nm</code></td><td>float</td><td>N&middot;m</td><td>design aerodynamic yaw moment</td></tr>
-<tr><td><code>J_nac_kg_m2</code></td><td>float</td><td>kg&middot;m<sup>2</sup></td><td>nacelle inertia about the yaw axis</td></tr>
-<tr><td><code>J_rot_kg_m2</code></td><td>float</td><td>kg&middot;m<sup>2</sup></td><td>rotor inertia about its shaft</td></tr>
-<tr><td><code>m_rotor_kg</code></td><td>float</td><td>kg</td><td>rotor mass</td></tr>
-<tr><td><code>x_rot_m</code></td><td>float</td><td>m</td><td>rotor position from the yaw axis</td></tr>
-<tr><td><code>alpha_rad_s2</code></td><td>float</td><td>rad/s<sup>2</sup></td><td>yaw acceleration to provide</td></tr>
-<tr><th>returned key</th><th></th><th></th><th></th></tr>
-<tr><td><code>J_yaw_kg_m2</code></td><td>list of 1 float</td><td>kg&middot;m<sup>2</sup></td><td>inertia about the yaw axis, $J_{nac} + J_{rot}/2 + m_{rotor} x_{rot}^2$</td></tr>
-<tr><td><code>T_f_Nm</code></td><td>list of 1 float</td><td>N&middot;m</td><td>friction torque of the yaw bearing (DG03 eq. 47)</td></tr>
-<tr><td><code>T_yaw_Nm</code></td><td>list of 1 float</td><td>N&middot;m</td><td>yaw drive torque</td></tr>
-</table>
-<h3><code>shell_buckling(D_m, t_m, E_Pa, f_y_Pa, Q, l_seg_m)</code></h3>
-<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
-<tr><td><code>D_m</code></td><td>list of $n$ floats</td><td>m</td><td>outer diameter of each tower station</td></tr>
-<tr><td><code>t_m</code></td><td>list of $n$ floats</td><td>m</td><td>wall thickness of each station</td></tr>
-<tr><td><code>E_Pa</code></td><td>float</td><td>Pa</td><td>Young&#x27;s modulus $E$</td></tr>
-<tr><td><code>f_y_Pa</code></td><td>float</td><td>Pa</td><td>yield strength $f_y$</td></tr>
-<tr><td><code>Q</code></td><td>float</td><td></td><td>fabrication quality parameter $Q$ (EN 1993-1-6 Table D.1)</td></tr>
-<tr><td><code>l_seg_m</code></td><td>float</td><td>m</td><td>length $l$ of a shell segment between stiffening rings or flanges</td></tr>
-<tr><th>returned key</th><th></th><th></th><th></th></tr>
-<tr><td><code>C_x</code></td><td>list of $n$ floats</td><td></td><td>length factor $C_x$</td></tr>
-<tr><td><code>sigma_cr_Pa</code></td><td>list of $n$ floats</td><td>Pa</td><td>elastic critical meridional buckling stress</td></tr>
-<tr><td><code>alpha</code></td><td>list of $n$ floats</td><td></td><td>elastic imperfection reduction factor $\alpha_x$</td></tr>
-<tr><td><code>chi</code></td><td>list of $n$ floats</td><td></td><td>buckling reduction factor $\chi_x$</td></tr>
-</table>
-<h3><code>wall_thickness(D_m, N_N, M_Nm, M_del_Nm, f_y_Pa, E_Pa, gamma_M0, gamma_M1, dsigma_C_Pa, gamma_Mf, Q, l_seg_m, t_min_m)</code></h3>
-<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
-<tr><td><code>D_m</code></td><td>list of $n$ floats</td><td>m</td><td>outer diameter of each station</td></tr>
-<tr><td><code>N_N</code></td><td>list of $n$ floats</td><td>N</td><td>design axial (compressive) force</td></tr>
-<tr><td><code>M_Nm</code></td><td>list of $n$ floats</td><td>N&middot;m</td><td>design bending moment</td></tr>
-<tr><td><code>M_del_Nm</code></td><td>list of $n$ floats</td><td>N&middot;m</td><td>fatigue damage-equivalent moment range</td></tr>
-<tr><td><code>f_y_Pa</code></td><td>float</td><td>Pa</td><td>yield strength $f_y$</td></tr>
-<tr><td><code>E_Pa</code></td><td>float</td><td>Pa</td><td>Young&#x27;s modulus $E$</td></tr>
-<tr><td><code>gamma_M0</code></td><td>float</td><td></td><td>partial factor for yielding</td></tr>
-<tr><td><code>gamma_M1</code></td><td>float</td><td></td><td>partial factor for buckling</td></tr>
-<tr><td><code>dsigma_C_Pa</code></td><td>float</td><td>Pa</td><td>detail category $\Delta\sigma_C$ of the weld (at $2\times10^6$ cycles)</td></tr>
-<tr><td><code>gamma_Mf</code></td><td>float</td><td></td><td>partial factor for fatigue strength</td></tr>
-<tr><td><code>Q</code></td><td>float</td><td></td><td>fabrication quality parameter</td></tr>
-<tr><td><code>l_seg_m</code></td><td>float</td><td>m</td><td>shell segment length</td></tr>
-<tr><td><code>t_min_m</code></td><td>float</td><td>m</td><td>smallest wall thickness</td></tr>
-<tr><th>returned key</th><th></th><th></th><th></th></tr>
-<tr><td><code>t_m</code></td><td>list of $n$ floats</td><td>m</td><td>wall thickness: the largest of the three, at least $t_{\min}$</td></tr>
-<tr><td><code>t_stress_m</code></td><td>list of $n$ floats</td><td>m</td><td>thickness for the stress check</td></tr>
-<tr><td><code>t_buckling_m</code></td><td>list of $n$ floats</td><td>m</td><td>thickness for shell buckling</td></tr>
-<tr><td><code>t_fatigue_m</code></td><td>list of $n$ floats</td><td>m</td><td>thickness for weld fatigue</td></tr>
-</table>
-<h3><code>tower_frequency(z_m, EI_Nm2, m_kg_m, M_top_kg, n_min_rpm, n_max_rpm, margin)</code></h3>
-<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
-<tr><td><code>z_m</code></td><td>list of $n$ floats</td><td>m</td><td>height of each station above the tower base</td></tr>
-<tr><td><code>EI_Nm2</code></td><td>list of $n$ floats</td><td>N&middot;m<sup>2</sup></td><td>bending stiffness $EI$</td></tr>
-<tr><td><code>m_kg_m</code></td><td>list of $n$ floats</td><td>kg/m</td><td>mass per unit length $m$</td></tr>
-<tr><td><code>M_top_kg</code></td><td>float</td><td>kg</td><td>mass on the tower top (the rotor-nacelle assembly)</td></tr>
-<tr><td><code>n_min_rpm</code></td><td>float</td><td>rpm</td><td>lowest operating rotor speed</td></tr>
-<tr><td><code>n_max_rpm</code></td><td>float</td><td>rpm</td><td>highest operating rotor speed</td></tr>
-<tr><td><code>margin</code></td><td>float</td><td></td><td>frequency margin to 1P and 3P (e.g. 0.1 for 10 %)</td></tr>
-<tr><th>returned key</th><th></th><th></th><th></th></tr>
-<tr><td><code>f1_Hz</code></td><td>list of 1 float</td><td>Hz</td><td>first bending frequency by the Rayleigh quotient</td></tr>
-<tr><td><code>window_lo_Hz</code></td><td>list of 1 float</td><td>Hz</td><td>lower edge of the soft-stiff window: 1P at the top speed, plus the margin</td></tr>
-<tr><td><code>window_hi_Hz</code></td><td>list of 1 float</td><td>Hz</td><td>upper edge: 3P at the lowest speed, minus the margin</td></tr>
-</table>
-<h3><code>euler_buckling(EI_min_Nm2, L_m, m_RNA_kg, m_tower_kg)</code></h3>
-<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
-<tr><td><code>EI_min_Nm2</code></td><td>float</td><td>N&middot;m<sup>2</sup></td><td>smallest bending stiffness along the tower</td></tr>
-<tr><td><code>L_m</code></td><td>float</td><td>m</td><td>tower height</td></tr>
-<tr><td><code>m_RNA_kg</code></td><td>float</td><td>kg</td><td>mass on the tower top</td></tr>
-<tr><td><code>m_tower_kg</code></td><td>float</td><td>kg</td><td>tower mass</td></tr>
-<tr><th>returned key</th><th></th><th></th><th></th></tr>
-<tr><td><code>P_cr_N</code></td><td>list of 1 float</td><td>N</td><td>Euler buckling load of the cantilever, $\pi^2 EI/(4L^2)$</td></tr>
-<tr><td><code>utilization</code></td><td>list of 1 float</td><td></td><td>factored weight / $P_{cr}$ (at most 1 to pass)</td></tr>
-</table>
-</details>
+<p class="note"><span class="claude">The assignment (problem statement, equations, what to submit) is in your course homework.  This page only runs the checks.</span></p>
+
+<!--/STATIC-->
 
 <div class="bar">
   <button id="load-starter">Load the starter file</button>
@@ -286,6 +158,14 @@ async function start() {
 }
 
 function esc(s) { return s.replace(/[&<>]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;"}[c])); }
+// Claude's not-yet-reviewed texts (regex sources from the build: the review-marked texts of the
+// settings and page.md) drawn in dark blue wherever they appear in the results
+const CLAUDE = ["Compute\\ the\\ RNA's\\ mass\\ and\\ center,\\ the\\ tower\\-top\\ moments,\\ the\\ yaw\\ ring's\\ life\\ and\\ the\\ yaw\\ drive's\\ torque,\\ the\\ shell\\-buckling\\ reduction,\\ the\\ wall\\ thickness\\ along\\ the\\ height,\\ the\\ first\\ frequency\\ and\\ the\\ column\\ utilization\\.", "Why\\ the\\ RNA's\\ weight\\ hangs\\ upwind\\ and\\ partly\\ balances\\ the\\ thrust's\\ moment,\\ and\\ why\\ a\\ thin\\ welded\\ tower\\ is\\ sized\\ by\\ shell\\ buckling\\ and\\ weld\\ fatigue\\ rather\\ than\\ by\\ its\\ yield\\ stress\\.", "0\\.75\\ F_r\\ \\+\\ F_a\\ \\+\\ 2\\.5\\ M\\ /\\ D_pw\\ \\(ball\\)\\ or\\ F_a\\ \\+\\ 2\\.5\\ M\\ /\\ D_pw\\ \\(roller\\),\\ averaged\\ over\\ the\\ bins\\ weighted\\ by\\ TIME\\ \\(the\\ yaw\\ movement\\ is\\ the\\ same\\ in\\ every\\ bin\\)\\.", "Real\\ welded\\ shells\\ carry\\ far\\ less\\ than\\ a\\ perfect\\ one:\\ alpha\\ =\\ 0\\.62\\ /\\ \\(1\\ \\+\\ 1\\.91\\ \\(dw_k\\ /\\ t\\)\\^1\\.44\\)\\ reduces\\ the\\ buckling\\ stress\\ for\\ the\\ fabrication\\ class\\.", "M_DEL\\ /\\ W\\ \\&lt;=\\ k_s\\ 0\\.737\\ dsigma_C\\ \\(5e6/1e7\\)\\^\\(1/5\\)\\ /\\ gamma_Mf,\\ k_s\\ =\\ \\(25\\ mm\\ /\\ t\\)\\^0\\.2\\ for\\ walls\\ over\\ 25\\ mm:\\ thick\\ plates\\ are\\ weaker\\ in\\ fatigue\\.", "T\\ h_s\\ \\-\\ M_tilt\\ \\+\\ g\\ \\(m_rotor\\ x_rot\\ \\+\\ m_nac\\ x_nac\\)\\ per\\ bin:\\ wind\\ shear's\\ nose\\-up\\ tilt\\ \\(M_tilt\\ \\&lt;\\ 0\\)\\ tips\\ the\\ RNA\\ downwind,\\ like\\ the\\ thrust\\.", "The\\ bin\\ nearest\\ rated\\ wind:\\ aero\\ =\\ scale\\ \\(M_fa\\ \\-\\ M_grav\\),\\ then\\ the\\ worst\\ of\\ \\|aero\\ \\+\\ 1\\.1\\ M_grav\\|,\\ \\|aero\\ \\+\\ 0\\.9\\ M_grav\\|\\ and\\ \\|1\\.1\\ M_grav\\|\\.", "The\\ parts\\ of\\ a\\ tower\\ top\\ and\\ tower:\\ the\\ rotor\\-nacelle\\ assembly\\ \\(RNA\\),\\ the\\ yaw\\ bearing\\ and\\ drive,\\ the\\ tower's\\ welded\\ steel\\ cans\\ and\\ their\\ flanges\\.", "Rayleigh\\ quotient\\ with\\ the\\ deflection\\ under\\ a\\ unit\\ top\\ force:\\ int\\ EI\\ \\(w''\\)\\^2\\ over\\ int\\ m\\ w\\^2\\ \\+\\ M_top\\ w_top\\^2\\ \\-\\-\\ the\\ RNA\\ on\\ top\\ dominates\\.", "The\\ aerodynamic\\ tilt\\ moment\\ is\\ negative\\ \\(nose\\-up\\)\\ and\\ tips\\ the\\ RNA\\ DOWNWIND,\\ like\\ the\\ thrust:\\ subtract\\ it,\\ M_fa\\ =\\ T\\ h_s\\ \\-\\ M_tilt\\ \\+\\ M_grav\\.", "Read\\ from\\ the\\ results\\ which\\ criterion\\ sets\\ the\\ wall\\ at\\ the\\ base\\ and\\ at\\ the\\ top,\\ and\\ where\\ the\\ tower's\\ frequency\\ sits\\ against\\ 1P\\ and\\ 3P\\.", "A\\ taller\\ tower\\ catches\\ faster\\ wind\\ \\(shear\\)\\ but\\ costs\\ more\\ steel:\\ what\\ would\\ you\\ need\\ to\\ know\\ to\\ decide\\ whether\\ 10\\ m\\ more\\ height\\ pays\\?", "The\\ rotor\\ hangs\\ UPWIND\\ of\\ the\\ tower\\ \\(x_rot\\ \\&lt;\\ 0\\):\\ its\\ weight\\ tips\\ the\\ RNA\\ forward,\\ and\\ the\\ nacelle\\ is\\ placed\\ to\\ balance\\ it\\.", "The\\ assignment\\ \\(problem\\ statement,\\ equations,\\ what\\ to\\ submit\\)\\ is\\ in\\ your\\ course\\ homework\\.\\ \\ This\\ page\\ only\\ runs\\ the\\ checks\\.", "Why\\ the\\ tower's\\ first\\ frequency\\ must\\ avoid\\ the\\ rotor's\\ 1P\\ and\\ 3P\\ excitations,\\ and\\ why\\ the\\ RNA\\ on\\ top\\ sets\\ that\\ frequency\\.", "The\\ rotor\\ yaws\\ with\\ the\\ nacelle:\\ add\\ J_rot\\ /\\ 2\\ \\(a\\ rotor\\ about\\ a\\ diameter\\)\\ and\\ m_rotor\\ x_rot\\^2\\ \\(its\\ overhang\\)\\.", "\\(m_rotor\\ x_rot\\ \\+\\ m_nac\\ x_nac\\)\\ /\\ m_RNA,\\ x\\ downwind\\ of\\ the\\ tower\\ axis:\\ the\\ rotor\\ hangs\\ UPWIND\\ \\(x_rot\\ \\&lt;\\ 0\\)\\.", "The\\ rotor\\ and\\ nacelle\\ sit\\ on\\ top,\\ where\\ the\\ tower\\ moves\\ most:\\ add\\ M_top\\ w_top\\^2\\ to\\ the\\ kinetic\\-energy\\ integral\\.", "mu\\ D_pw\\ /\\ 2\\ \\(4\\.4\\ M\\ /\\ D_pw\\ \\+\\ 2\\.2\\ F_r\\ \\+\\ F_a\\),\\ M\\ =\\ hypot\\(M_fa,d,\\ M_ss,d\\),\\ F_a\\ =\\ 1\\.1\\ m_RNA\\ g\\.", "0\\.62\\ /\\ \\(1\\ \\+\\ 1\\.91\\ \\(dw_k\\ /\\ t\\)\\^1\\.44\\),\\ dw_k\\ =\\ sqrt\\(r/t\\)\\ t\\ /\\ Q:\\ real\\ shells\\ are\\ imperfect\\.", "The\\ buckling\\ curve\\ with\\ lambda_0\\ =\\ 0\\.2,\\ beta\\ =\\ 0\\.6,\\ eta\\ =\\ 1,\\ lambda_p\\ =\\ sqrt\\(alpha\\ /\\ 0\\.4\\)\\.", "A\\ tested\\ tower\\ module\\ for\\ the\\ NREL\\ 5\\-MW,\\ whose\\ stiffness\\ and\\ masses\\ feed\\ the\\ vibration\\ steps\\.", "J_nac\\ \\+\\ J_rot\\ /\\ 2\\ \\+\\ m_rotor\\ x_rot\\^2:\\ the\\ rotor\\ turns\\ about\\ a\\ diameter,\\ off\\ the\\ axis\\.", "\\(C_a\\ /\\ P_a\\)\\^3\\ \\(ball\\);\\ rollers\\ combine\\ the\\ axial\\ and\\ radial\\ rows\\ \\(exponent\\ 9/8\\)\\.", "Thrust,\\ torque\\ and\\ aerodynamic\\ hub\\ moments\\ per\\ wind\\ bin;\\ RNA\\ masses\\ and\\ positions\\.", "Why\\ does\\ the\\ yaw\\ ring's\\ life\\ depend\\ on\\ the\\ time\\ spent\\ yawing,\\ not\\ on\\ the\\ wind\\?", "Why\\ does\\ the\\ rotor\\ add\\ \\$J_[^<]*?/2\\ \\+\\ m_[^<]*?\\ x_[^<]*?\\^2\\$\\ to\\ the\\ yaw\\ inertia\\?", "The\\ chosen\\ slewing\\ ring's\\ ratings,\\ the\\ bin\\ loads,\\ the\\ yaw\\ rate\\ and\\ yawing\\ time\\.", "g\\ \\(m_rotor\\ x_rot\\ \\+\\ m_nac\\ x_nac\\):\\ negative\\ when\\ the\\ RNA's\\ weight\\ hangs\\ upwind\\.", "yaw\\ rate\\ x\\ yawing\\ fraction\\ x\\ operating\\ seconds\\ /\\ 360:\\ revolutions,\\ not\\ degrees\\.", "Design\\ tower\\-top\\ loads,\\ bearing\\ diameter\\ and\\ friction,\\ inertias\\ and\\ acceleration\\.", "The\\ required\\ yaw\\-bearing\\ revolutions\\ are\\ the\\ yaw\\ rate\\ times\\ the\\ yawing\\ time\\.", "Diameters\\ and\\ walls\\ along\\ the\\ height,\\ steel,\\ fabrication\\ class\\ C,\\ can\\ length\\.", "Axial\\ force,\\ design\\ and\\ fatigue\\ moments\\ along\\ the\\ height;\\ steel\\ and\\ factors\\.", "Walls\\ thicker\\ than\\ 25\\ mm\\ lose\\ fatigue\\ strength:\\ k_s\\ =\\ \\(25\\ mm\\ /\\ t\\)\\^0\\.2\\.", "Judge\\ the\\ sized\\ tower\\ against\\ the\\ published\\ one:\\ walls,\\ mass\\ and\\ frequency\\.", "Your\\ required\\ life\\ is\\ in\\ degrees\\ of\\ yawing:\\ divide\\ by\\ 360\\ for\\ revolutions\\.", "Why\\ does\\ a\\ better\\ fabrication\\ class\\ \\(larger\\ Q\\)\\ raise\\ the\\ allowed\\ stress\\?", "Take\\ the\\ elastic\\ imperfection\\ factor\\ alpha_x\\ =\\ 1\\ for\\ the\\ tower's\\ shells\\.", "Why\\ can\\ a\\ tower\\ not\\ simply\\ be\\ made\\ wider\\ and\\ thinner\\ to\\ save\\ steel\\?", "The\\ smallest\\ bending\\ stiffness,\\ the\\ height,\\ the\\ RNA\\ and\\ tower\\ masses\\.", "Take\\ the\\ rotor's\\ position\\ x_rot\\ as\\ the\\ overhang,\\ a\\ positive\\ distance\\.", "Why\\ does\\ a\\ direct\\-drive\\ nacelle\\ put\\ its\\ center\\ upwind\\ of\\ the\\ tower\\?", "Stiffness\\ and\\ mass\\ along\\ the\\ height,\\ the\\ RNA,\\ the\\ rotor\\-speed\\ range\\.", "Why\\ does\\ the\\ thickness\\ effect\\ penalize\\ the\\ thick\\ walls\\ at\\ the\\ base\\?", "Use\\ the\\ detail\\ category's\\ fatigue\\ strength\\ for\\ every\\ wall\\ thickness\\.", "The\\ largest\\ of\\ the\\ three\\ criteria's\\ thicknesses,\\ at\\ least\\ t_min\\.", "Blade,\\ hub,\\ nacelle\\ and\\ yaw\\-bearing\\ masses\\ and\\ their\\ positions\\.", "In\\ the\\ Rayleigh\\ quotient\\ use\\ the\\ tower's\\ own\\ mass\\ distribution\\.", "Why\\ does\\ local\\ shell\\ buckling\\ govern\\ before\\ the\\ column\\ buckles\\?", "N/A\\ \\+\\ M/W\\ \\&lt;=\\ chi\\ f_y\\ /\\ gamma_M1,\\ chi\\ from\\ shell_buckling\\.", "0\\.605\\ E\\ C_x\\ t\\ /\\ r,\\ r\\ the\\ mid\\-surface\\ radius\\ \\(D\\ \\-\\ t\\)/2\\.", "The\\ fore\\-aft\\ tower\\-top\\ moment\\ is\\ T\\ h_s\\ \\+\\ M_tilt\\ \\+\\ M_grav\\.", "Why\\ does\\ the\\ weight's\\ moment\\ stay\\ the\\ same\\ in\\ every\\ bin\\?", "EN\\ 1993\\-1\\-6\\ D\\.3\\-D\\.10\\ from\\ omega\\ =\\ l\\ /\\ sqrt\\(r\\ t\\)\\.", "The\\ yaw\\ inertia\\ is\\ the\\ nacelle's\\ yaw\\ inertia\\ J_nac\\.", "the\\ sign\\ of\\ wind\\ shear's\\ tilt\\ moment\\ on\\ the\\ tower", "Friction\\ \\+\\ the\\ design\\ yaw\\ moment\\ \\+\\ J_yaw\\ alpha\\.", "the\\ top\\ mass\\ dominates\\ the\\ tower's\\ first\\ frequency", "1P\\ at\\ the\\ highest\\ rotor\\ speed,\\ plus\\ the\\ margin\\.", "Why\\ does\\ the\\ RNA\\ on\\ top\\ dominate\\ the\\ frequency\\?", "What\\ this\\ exercise\\ is\\ for\\ \\-\\-\\ learning\\ outcomes", "3P\\ at\\ the\\ lowest\\ rotor\\ speed,\\ less\\ the\\ margin\\.", "pi\\^2\\ EI_min\\ /\\ \\(4\\ L\\^2\\):\\ a\\ cantilever\\ column\\.", "scale\\ \\|M_yaw\\|\\ in\\ the\\ bin\\ nearest\\ rated\\ wind\\.", "where\\ the\\ rotor's\\ weight\\ acts\\ on\\ the\\ tower\\ top", "a\\ slewing\\ ring's\\ life\\ is\\ counted\\ in\\ revolutions", "The\\ rotor\\ torque's\\ reaction\\ on\\ the\\ nacelle,\\ Q\\.", "Score\\ on\\ the\\ visible\\ cases:\\ [^<]*?\\ of\\ [^<]*?", "take\\ results\\ apart\\ to\\ find\\ causes\\ and\\ trends", "The\\ other\\ ring\\ type\\ and\\ another\\ yaw\\ duty\\.", "Figures:\\ your\\ results\\ against\\ the\\ reference", "1\\.1\\ g\\ \\(m_RNA\\ \\+\\ m_tower\\ /\\ 2\\)\\ /\\ P_cr\\.", "L10\\ x\\ 1e6\\ over\\ the\\ required\\ revolutions\\.", "judge\\ results\\ and\\ designs\\ against\\ criteria", "imperfection\\ sensitivity\\ of\\ thin\\ cylinders", "explain\\ the\\ physics\\ in\\ your\\ own\\ words", "Additional\\ implementation\\ requirements:", "Other\\ walls,\\ class\\ and\\ can\\ length\\.", "N/A\\ \\+\\ M/W\\ \\&lt;=\\ f_y\\ /\\ gamma_M0\\.", "build\\ something\\ new\\ from\\ the\\ parts", "Other\\ loads\\ and\\ detail\\ category\\.", "the\\ size\\ effect\\ in\\ weld\\ fatigue", "Rotor,\\ nacelle\\ and\\ yaw\\ bearing\\.", "Other\\ hub\\ moments\\ and\\ masses\\.", "use\\ the\\ method\\ in\\ a\\ new\\ case", "Other\\ walls\\ and\\ top\\ mass\\.", "recall\\ facts\\ and\\ equations", "Other\\ loads\\ and\\ inertias\\.", "the\\ parallel\\-axis\\ theorem", "B\\ m_blade\\ \\+\\ m_hub\\."];
+if (CLAUDE.length) document.getElementById("claude-note").hidden = false;
+function tint(h) {
+  for (const p of CLAUDE) h = h.replace(new RegExp(p, "g"), m => `<span class="claude">${m}</span>`);
+  return h;
+}
 
 runBtn.onclick = async () => {
   runBtn.disabled = true;
@@ -324,7 +204,7 @@ runBtn.onclick = async () => {
         + ((f.follow_up || []).length ? `<details class="followup" open><summary><b>${esc(TEXT.follow_up_label)}</b> (click to collapse)</summary><ol>`
            + f.follow_up.map(q => `<li>${esc(q)}</li>`).join("") + `</ol></details>` : "") + `</figure>`;
     }
-    document.getElementById("results").innerHTML = html;
+    document.getElementById("results").innerHTML = tint(html);
     if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([document.getElementById("results")]);
     setStatus("Done.");
   } catch (err) { setStatus("Error: " + err); }

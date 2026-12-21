@@ -40,6 +40,8 @@
   table.iface { border-collapse: collapse; font-size: .9rem; margin: .2rem 0 .5rem; }
   table.iface th, table.iface td { border-bottom: 1px solid #e3e3e3; padding: .15rem .5rem; text-align: left; vertical-align: top; }
   table.iface th { background: #f4f4f4; }
+  .claude { color: rgb(0, 64, 140); }   /* Claude's draft, not yet reviewed (= \\claudecolor of the PDFs) */
+  .claude-note { font-size: .85rem; border-left: 3px solid rgb(0, 64, 140); background: #f3f6fb; padding: .3rem .6rem; }
 </style>
 </head>
 <body>
@@ -48,58 +50,22 @@
 <p class="attrib">Professor Brian J. Kirby, Cornell University, Sibley School of Mechanical and Aerospace Engineering</p>
 <!-- All text on this page comes from course.yaml (page:), assignment.yaml and page.md;
      see 3_support/docs/WHERE_TO_EDIT.md.  Do not type student-facing text here. -->
+<p class="claude-note" id="claude-note" hidden>Draft: text in <span class="claude">dark blue</span> was written by Claude and is not yet reviewed by the instructor.</p>
+<!--STATIC-->
 <p class="muted">Design tool page: your code runs in this browser (Python via Pyodide) on the visible test cases.  Nothing is uploaded.  Your code is kept in this browser between visits. This page is for practice, study, and iteration.  Cornell MAE4020/4021/5020 students: for class credit, submit <code>blade_modes.py</code> on Gradescope.  The Gradescope Unit Test Harness will run these tests as well as a number of other tests to verify your code.</p>
 
-<details class="outcomes" open><summary><b>What this exercise is for -- learning outcomes</b> (click to collapse)</summary>
-<h3>Remember <span class='muted'>(recall facts and equations)</span></h3><ul><li>The section properties a blade beam needs: mass per length, flapwise and edgewise bending stiffness, torsion stiffness, and where they act (the tension center).</li></ul>
-<h3>Understand <span class='muted'>(explain the physics in your own words)</span></h3><ul><li>Why a blade is several times stiffer edgewise than flapwise, and why the spar caps far from the chord line carry most of the flapwise stiffness.</li><li>Why a closed thin wall is stiff in torsion (Bredt-Batho: the enclosed area squared) and an open one is not.</li></ul>
-<h3>Apply <span class='muted'>(use the method in a new case)</span></h3><ul><li>Compute a section&#x27;s mass, tension center, bending and torsion stiffness from its wall segments, and the blade&#x27;s flap and edge natural frequencies with beam finite elements.</li></ul>
-<h3>Analyze <span class='muted'>(take results apart to find causes and trends)</span></h3><ul><li>Compare the simple thin-wall formulas with a full section analysis, and the blade&#x27;s frequencies with the published ones; name what the simple model leaves out.</li></ul>
-<h3>Evaluate <span class='muted'>(judge results and designs against criteria)</span></h3><ul><li>Judge whether an uncoupled, untwisted, non-rotating blade model is good enough to place the blade&#x27;s first frequencies against the rotor&#x27;s excitations.</li></ul>
-<h3>Create <span class='muted'>(build something new from the parts)</span></h3><ul><li>A blade-section and blade-mode module for your package windpower, which the rotating blade and the Campbell diagram build on.</li></ul>
+<details class="outcomes" open><summary><b><span class="claude">What this exercise is for -- learning outcomes</span></b> (click to collapse)</summary>
+<h3>Remember <span class='muted'>(<span class="claude">recall facts and equations</span>)</span></h3><ul><li><span class="claude">The section properties a blade beam needs: mass per length, flapwise and edgewise bending stiffness, torsion stiffness, and where they act (the tension center).</span></li></ul>
+<h3>Understand <span class='muted'>(<span class="claude">explain the physics in your own words</span>)</span></h3><ul><li><span class="claude">Why a blade is several times stiffer edgewise than flapwise, and why the spar caps far from the chord line carry most of the flapwise stiffness.</span></li><li><span class="claude">Why a closed thin wall is stiff in torsion (Bredt-Batho: the enclosed area squared) and an open one is not.</span></li></ul>
+<h3>Apply <span class='muted'>(<span class="claude">use the method in a new case</span>)</span></h3><ul><li><span class="claude">Compute a section&#x27;s mass, tension center, bending and torsion stiffness from its wall segments, and the blade&#x27;s flap and edge natural frequencies with beam finite elements.</span></li></ul>
+<h3>Analyze <span class='muted'>(<span class="claude">take results apart to find causes and trends</span>)</span></h3><ul><li><span class="claude">Compare the simple thin-wall formulas with a full section analysis, and the blade&#x27;s frequencies with the published ones; name what the simple model leaves out.</span></li></ul>
+<h3>Evaluate <span class='muted'>(<span class="claude">judge results and designs against criteria</span>)</span></h3><ul><li><span class="claude">Judge whether an uncoupled, untwisted, non-rotating blade model is good enough to place the blade&#x27;s first frequencies against the rotor&#x27;s excitations.</span></li></ul>
+<h3>Create <span class='muted'>(<span class="claude">build something new from the parts</span>)</span></h3><ul><li><span class="claude">A blade-section and blade-mode module for your package windpower, which the rotating blade and the Campbell diagram build on.</span></li></ul>
 </details>
 
-<p class="note">The assignment (problem statement, equations, what to submit) is in your course homework.  This page only runs the checks.</p>
-<details class="interfaces" open><summary><b>Function interfaces -- what each function takes and returns</b> (click to collapse)</summary>
-<h3><code>section_properties(x1_m, x2_m, i, j, t_m, E_Pa, G_Pa, rho_kg_m3, web)</code></h3>
-<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
-<tr><td><code>x1_m</code></td><td>list of $p$ floats</td><td>m</td><td>flapwise coordinate $x_1$ (normal to the chord) of each node of the section&#x27;s midline</td></tr>
-<tr><td><code>x2_m</code></td><td>list of $p$ floats</td><td>m</td><td>edgewise coordinate $x_2$ (along the chord) of each node</td></tr>
-<tr><td><code>i</code></td><td>list of $s$ ints</td><td></td><td>first node of each segment</td></tr>
-<tr><td><code>j</code></td><td>list of $s$ ints</td><td></td><td>second node of each segment</td></tr>
-<tr><td><code>t_m</code></td><td>list of $s$ floats</td><td>m</td><td>wall thickness $t$ of each segment</td></tr>
-<tr><td><code>E_Pa</code></td><td>list of $s$ floats</td><td>Pa</td><td>Young&#x27;s modulus $E$ along the blade, of each segment</td></tr>
-<tr><td><code>G_Pa</code></td><td>list of $s$ floats</td><td>Pa</td><td>shear modulus $G$ of each segment</td></tr>
-<tr><td><code>rho_kg_m3</code></td><td>list of $s$ floats</td><td>kg/m<sup>3</sup></td><td>density $\rho$ of each segment</td></tr>
-<tr><td><code>web</code></td><td>list of $s$ ints</td><td></td><td>1 for a shear-web segment, 0 for the outer shell</td></tr>
-<tr><th>returned key</th><th></th><th></th><th></th></tr>
-<tr><td><code>m_kg_m</code></td><td>float</td><td>kg/m</td><td>mass per unit length $m$</td></tr>
-<tr><td><code>EA_N</code></td><td>float</td><td>N</td><td>axial stiffness $EA$</td></tr>
-<tr><td><code>center_m</code></td><td>list of 2 floats</td><td>m</td><td>tension center $[c_1, c_2]$</td></tr>
-<tr><td><code>EI_flap_Nm2</code></td><td>float</td><td>N&middot;m<sup>2</sup></td><td>flapwise bending stiffness about the tension center</td></tr>
-<tr><td><code>EI_edge_Nm2</code></td><td>float</td><td>N&middot;m<sup>2</sup></td><td>edgewise bending stiffness about the tension center</td></tr>
-<tr><td><code>GJ_Nm2</code></td><td>float</td><td>N&middot;m<sup>2</sup></td><td>torsional stiffness of the closed shell (Bredt-Batho)</td></tr>
-</table>
-<h3><code>blade_modes(r_m, m_kg_m, EI_flap_Nm2, EI_edge_Nm2, n_modes)</code></h3>
-<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
-<tr><td><code>r_m</code></td><td>list of $n$ floats</td><td>m</td><td>radius of each blade station (the first is the clamped root)</td></tr>
-<tr><td><code>m_kg_m</code></td><td>list of $n$ floats</td><td>kg/m</td><td>mass per unit length at each station</td></tr>
-<tr><td><code>EI_flap_Nm2</code></td><td>list of $n$ floats</td><td>N&middot;m<sup>2</sup></td><td>flapwise bending stiffness</td></tr>
-<tr><td><code>EI_edge_Nm2</code></td><td>list of $n$ floats</td><td>N&middot;m<sup>2</sup></td><td>edgewise bending stiffness</td></tr>
-<tr><td><code>n_modes</code></td><td>int</td><td></td><td>how many frequencies of each direction to return</td></tr>
-<tr><th>returned key</th><th></th><th></th><th></th></tr>
-<tr><td><code>mass_kg</code></td><td>float</td><td>kg</td><td>blade mass, $\int m\,\mathrm{d}r$ (trapezoids)</td></tr>
-<tr><td><code>f_flap_Hz</code></td><td>list of n_modes floats</td><td>Hz</td><td>lowest flapwise natural frequencies (not rotating)</td></tr>
-<tr><td><code>f_edge_Hz</code></td><td>list of n_modes floats</td><td>Hz</td><td>lowest edgewise natural frequencies (not rotating)</td></tr>
-</table>
-<h3><code>mode_shape_poly(x, phi)</code></h3>
-<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
-<tr><td><code>x</code></td><td>list of $n$ floats</td><td></td><td>normalized span position $(r - r_{root})/L$ from 0 to 1</td></tr>
-<tr><td><code>phi</code></td><td>list of $n$ floats</td><td></td><td>mode-shape deflection at each position (any scale)</td></tr>
-<tr><th>returned key</th><th></th><th></th><th></th></tr>
-<tr><td><code>coeffs</code></td><td>list of 5 floats</td><td></td><td>ElastoDyn polynomial coefficients $c_2 \dots c_6$ of the tip-normalized shape, summing to 1</td></tr>
-</table>
-</details>
+<p class="note"><span class="claude">The assignment (problem statement, equations, what to submit) is in your course homework.  This page only runs the checks.</span></p>
+
+<!--/STATIC-->
 
 <div class="bar">
   <button id="load-starter">Load the starter file</button>
@@ -192,6 +158,14 @@ async function start() {
 }
 
 function esc(s) { return s.replace(/[&<>]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;"}[c])); }
+// Claude's not-yet-reviewed texts (regex sources from the build: the review-marked texts of the
+// settings and page.md) drawn in dark blue wherever they appear in the results
+const CLAUDE = ["About\\ the\\ tension\\ center:\\ sum\\ E\\ t\\ \\[L\\ y1\\^2\\ \\+\\ L\\^3\\ d1\\^2\\ /\\ 12\\],\\ with\\ y1\\ the\\ midpoint's\\ flapwise\\ distance\\ from\\ the\\ center\\ and\\ d1\\ the\\ segment's\\ flapwise\\ direction\\ cosine\\ \\(the\\ second\\ term\\ is\\ a\\ vertical\\ web's\\ own\\ bending\\)\\.", "Divide\\ the\\ shape\\ by\\ its\\ tip\\ value,\\ then\\ least\\ squares\\ for\\ c2\\ \\.\\.\\ c6\\ in\\ phi\\(x\\)\\ =\\ c2\\ x\\^2\\ \\+\\ \\.\\.\\.\\ \\+\\ c6\\ x\\^6\\ with\\ c2\\ \\+\\ \\.\\.\\.\\ \\+\\ c6\\ =\\ 1\\ \\(substitute\\ c6\\ =\\ 1\\ \\-\\ c2\\ \\-\\ \\.\\.\\.\\ \\-\\ c5\\)\\.", "Compute\\ a\\ section's\\ mass,\\ tension\\ center,\\ bending\\ and\\ torsion\\ stiffness\\ from\\ its\\ wall\\ segments,\\ and\\ the\\ blade's\\ flap\\ and\\ edge\\ natural\\ frequencies\\ with\\ beam\\ finite\\ elements\\.", "The\\ section\\ properties\\ a\\ blade\\ beam\\ needs:\\ mass\\ per\\ length,\\ flapwise\\ and\\ edgewise\\ bending\\ stiffness,\\ torsion\\ stiffness,\\ and\\ where\\ they\\ act\\ \\(the\\ tension\\ center\\)\\.", "Compare\\ the\\ simple\\ thin\\-wall\\ formulas\\ with\\ a\\ full\\ section\\ analysis,\\ and\\ the\\ blade's\\ frequencies\\ with\\ the\\ published\\ ones;\\ name\\ what\\ the\\ simple\\ model\\ leaves\\ out\\.", "One\\ Euler\\-Bernoulli\\ element\\ per\\ station\\ interval\\ with\\ the\\ mean\\ of\\ its\\ two\\ stations'\\ m\\ and\\ EI_flap,\\ the\\ root\\ clamped;\\ f\\ =\\ omega\\ /\\ \\(2\\ pi\\),\\ ascending\\.", "Flapwise\\ bending\\ moves\\ the\\ section\\ along\\ x1\\ \\(normal\\ to\\ the\\ chord\\):\\ EI_flap\\ uses\\ the\\ x1\\ distances,\\ which\\ are\\ small;\\ EI_edge\\ uses\\ x2,\\ along\\ the\\ chord\\.", "Which\\ simplifications\\ of\\ this\\ model\\ \\(no\\ twist,\\ no\\ coupling,\\ no\\ rotation,\\ simple\\ sections\\)\\ could\\ explain\\ the\\ difference\\ from\\ the\\ published\\ frequencies\\?", "Constrain\\ c2\\ \\+\\ \\.\\.\\.\\ \\+\\ c6\\ =\\ 1\\ \\(the\\ polynomial\\ must\\ equal\\ 1\\ at\\ the\\ tip\\):\\ substitute\\ c6\\ =\\ 1\\ \\-\\ c2\\ \\-\\ \\.\\.\\.\\ \\-\\ c5\\ before\\ the\\ least\\ squares\\.", "Judge\\ whether\\ an\\ uncoupled,\\ untwisted,\\ non\\-rotating\\ blade\\ model\\ is\\ good\\ enough\\ to\\ place\\ the\\ blade's\\ first\\ frequencies\\ against\\ the\\ rotor's\\ excitations\\.", "Why\\ a\\ blade\\ is\\ several\\ times\\ stiffer\\ edgewise\\ than\\ flapwise,\\ and\\ why\\ the\\ spar\\ caps\\ far\\ from\\ the\\ chord\\ line\\ carry\\ most\\ of\\ the\\ flapwise\\ stiffness\\.", "Bredt\\-Batho\\ for\\ the\\ closed\\ outer\\ wall\\ \\(webs\\ left\\ out\\):\\ GJ\\ =\\ 4\\ A\\^2\\ /\\ sum\\ L\\ /\\ \\(G\\ t\\),\\ A\\ the\\ area\\ the\\ shell's\\ midline\\ encloses\\.", "A\\ blade\\-section\\ and\\ blade\\-mode\\ module\\ for\\ your\\ package\\ windpower,\\ which\\ the\\ rotating\\ blade\\ and\\ the\\ Campbell\\ diagram\\ build\\ on\\.", "The\\ assignment\\ \\(problem\\ statement,\\ equations,\\ what\\ to\\ submit\\)\\ is\\ in\\ your\\ course\\ homework\\.\\ \\ This\\ page\\ only\\ runs\\ the\\ checks\\.", "Add\\ each\\ segment's\\ own\\ bending,\\ E\\ t\\ L\\^3\\ d\\^2\\ /\\ 12:\\ it\\ is\\ what\\ a\\ vertical\\ shear\\ web\\ gives\\ the\\ flapwise\\ stiffness\\.", "Why\\ a\\ closed\\ thin\\ wall\\ is\\ stiff\\ in\\ torsion\\ \\(Bredt\\-Batho:\\ the\\ enclosed\\ area\\ squared\\)\\ and\\ an\\ open\\ one\\ is\\ not\\.", "Take\\ the\\ moments\\ of\\ area\\ about\\ the\\ tension\\ center,\\ not\\ the\\ coordinate\\ origin:\\ y\\ =\\ midpoint\\ \\-\\ center\\.", "Why\\ does\\ the\\ flapwise\\ stiffness\\ depend\\ so\\ strongly\\ on\\ the\\ caps'\\ distance\\ from\\ the\\ chord\\ line\\?", "The\\ tension\\ center:\\ the\\ E\\ t\\ L\\-weighted\\ mean\\ of\\ the\\ segments'\\ midpoints,\\ \\[x1,\\ x2\\]\\ in\\ m\\.", "Give\\ each\\ element\\ the\\ mean\\ of\\ its\\ two\\ stations'\\ properties,\\ not\\ the\\ inner\\ station's\\.", "Why\\ does\\ ElastoDyn's\\ polynomial\\ start\\ at\\ \\$x\\^2\\$\\ \\(no\\ constant\\ or\\ linear\\ term\\)\\?", "For\\ the\\ box:\\ check\\ EI\\ and\\ GJ\\ against\\ the\\ formulas\\ for\\ a\\ thin\\ rectangular\\ tube\\.", "Bredt\\-Batho:\\ GJ\\ =\\ 4\\ A\\^2\\ /\\ sum\\ L\\ /\\ \\(G\\ t\\),\\ with\\ the\\ enclosed\\ area\\ squared\\.", "Why\\ does\\ the\\ stiffness\\ fall\\ so\\ much\\ faster\\ along\\ the\\ blade\\ than\\ the\\ chord\\?", "a\\ closed\\ thin\\ wall's\\ torsion\\ stiffness\\ grows\\ with\\ the\\ square\\ of\\ its\\ area", "Compute\\ the\\ bending\\ stiffness\\ about\\ the\\ coordinate\\ origin\\ of\\ the\\ section\\.", "Four\\ walls\\ of\\ one\\ material:\\ compare\\ EI\\ and\\ GJ\\ with\\ the\\ box\\ formulas\\.", "bending\\ happens\\ about\\ the\\ section's\\ neutral\\ axis\\ \\(the\\ tension\\ center\\)", "Compute\\ the\\ flapwise\\ stiffness\\ from\\ the\\ chordwise\\ \\(x2\\)\\ coordinates\\.", "Give\\ each\\ element\\ the\\ mass\\ and\\ stiffness\\ of\\ its\\ root\\-side\\ station\\.", "Fit\\ c2\\ \\.\\.\\ c6\\ by\\ ordinary\\ least\\ squares\\ without\\ any\\ constraint\\.", "The\\ same\\ sum\\ with\\ the\\ edgewise\\ coordinate\\ x2\\ and\\ direction\\ d2\\.", "Mass\\ per\\ length:\\ the\\ sum\\ over\\ the\\ wall\\ segments\\ of\\ rho\\ t\\ L\\.", "ElastoDyn's\\ mode\\ shapes\\ are\\ normalized\\ to\\ a\\ unit\\ tip\\ deflection", "Constant\\ mass\\ and\\ stiffness:\\ compare\\ with\\ the\\ exact\\ cantilever\\.", "The\\ blade's\\ mass:\\ the\\ trapezoidal\\ integral\\ of\\ m\\(r\\)\\ over\\ r\\.", "m\\(r\\),\\ EI_flap\\(r\\)\\ and\\ EI_edge\\(r\\)\\ of\\ the\\ blade's\\ stations\\.", "Use\\ GJ\\ =\\ 4\\ A\\ /\\ sum\\ L\\ /\\ \\(G\\ t\\)\\ for\\ the\\ closed\\ section\\.", "The\\ shell\\ and\\ webs\\ of\\ one\\ station\\ from\\ the\\ blade's\\ layup\\.", "Treat\\ every\\ wall\\ segment\\ as\\ a\\ point\\ area\\ at\\ its\\ midpoint\\.", "the\\ shear\\ webs'\\ own\\ contribution\\ to\\ the\\ flapwise\\ stiffness", "Other\\ blades:\\ scaled\\ and\\ reshaped\\ mass\\ and\\ stiffness\\.", "The\\ mode's\\ deflection\\ at\\ the\\ stations,\\ x\\ =\\ r\\ /\\ L\\.", "a\\ tapered\\ blade:\\ properties\\ change\\ along\\ an\\ element", "What\\ this\\ exercise\\ is\\ for\\ \\-\\-\\ learning\\ outcomes", "a\\ blade\\ is\\ much\\ stiffer\\ edgewise\\ than\\ flapwise", "take\\ results\\ apart\\ to\\ find\\ causes\\ and\\ trends", "Score\\ on\\ the\\ visible\\ cases:\\ [^<]*?\\ of\\ [^<]*?", "Figures:\\ your\\ results\\ against\\ the\\ reference", "judge\\ results\\ and\\ designs\\ against\\ criteria", "explain\\ the\\ physics\\ in\\ your\\ own\\ words", "Axial\\ stiffness:\\ the\\ sum\\ of\\ E\\ t\\ L\\.", "Additional\\ implementation\\ requirements:", "build\\ something\\ new\\ from\\ the\\ parts", "Other\\ stations,\\ other\\ materials\\.", "use\\ the\\ method\\ in\\ a\\ new\\ case", "recall\\ facts\\ and\\ equations", "Other\\ modes\\ and\\ blades\\.", "The\\ same\\ with\\ EI_edge\\."];
+if (CLAUDE.length) document.getElementById("claude-note").hidden = false;
+function tint(h) {
+  for (const p of CLAUDE) h = h.replace(new RegExp(p, "g"), m => `<span class="claude">${m}</span>`);
+  return h;
+}
 
 runBtn.onclick = async () => {
   runBtn.disabled = true;
@@ -230,7 +204,7 @@ runBtn.onclick = async () => {
         + ((f.follow_up || []).length ? `<details class="followup" open><summary><b>${esc(TEXT.follow_up_label)}</b> (click to collapse)</summary><ol>`
            + f.follow_up.map(q => `<li>${esc(q)}</li>`).join("") + `</ol></details>` : "") + `</figure>`;
     }
-    document.getElementById("results").innerHTML = html;
+    document.getElementById("results").innerHTML = tint(html);
     if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([document.getElementById("results")]);
     setStatus("Done.");
   } catch (err) { setStatus("Error: " + err); }

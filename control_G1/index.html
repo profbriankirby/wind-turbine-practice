@@ -40,6 +40,8 @@
   table.iface { border-collapse: collapse; font-size: .9rem; margin: .2rem 0 .5rem; }
   table.iface th, table.iface td { border-bottom: 1px solid #e3e3e3; padding: .15rem .5rem; text-align: left; vertical-align: top; }
   table.iface th { background: #f4f4f4; }
+  .claude { color: rgb(0, 64, 140); }   /* Claude's draft, not yet reviewed (= \\claudecolor of the PDFs) */
+  .claude-note { font-size: .85rem; border-left: 3px solid rgb(0, 64, 140); background: #f3f6fb; padding: .3rem .6rem; }
 </style>
 </head>
 <body>
@@ -48,107 +50,22 @@
 <p class="attrib">Professor Brian J. Kirby, Cornell University, Sibley School of Mechanical and Aerospace Engineering</p>
 <!-- All text on this page comes from course.yaml (page:), assignment.yaml and page.md;
      see 3_support/docs/WHERE_TO_EDIT.md.  Do not type student-facing text here. -->
+<p class="claude-note" id="claude-note" hidden>Draft: text in <span class="claude">dark blue</span> was written by Claude and is not yet reviewed by the instructor.</p>
+<!--STATIC-->
 <p class="muted">Design tool page: your code runs in this browser (Python via Pyodide) on the visible test cases.  Nothing is uploaded.  Your code is kept in this browser between visits. This page is for practice, study, and iteration.  Cornell MAE4020/4021/5020 students: for class credit, submit <code>supervisor.py</code> on Gradescope.  The Gradescope Unit Test Harness will run these tests as well as a number of other tests to verify your code.</p>
 
-<details class="outcomes" open><summary><b>What this exercise is for -- learning outcomes</b> (click to collapse)</summary>
-<h3>Remember <span class='muted'>(recall facts and equations)</span></h3><ul><li>The modes of a wind turbine&#x27;s supervisor (parked, starting, running, stopping) and the conditions that move it from one to the next.</li></ul>
-<h3>Understand <span class='muted'>(explain the physics in your own words)</span></h3><ul><li>Why the decisions use a filtered wind speed, why a restart needs a lower wind speed than a stop (hysteresis), and why the brake is applied only at low rotor speed.</li><li>Why feathering a twisted blade is not 90 degrees.</li></ul>
-<h3>Apply <span class='muted'>(use the method in a new case)</span></h3><ul><li>Find the feather pitch from the torque-coefficient table, and implement the supervisor as a state machine over sampled measurements.</li></ul>
-<h3>Analyze <span class='muted'>(take results apart to find causes and trends)</span></h3><ul><li>Locate errors from the figures: a turbine that starts and stops repeatedly near cut-out, a brake applied at full speed, a stop that is too slow after an overspeed.</li></ul>
-<h3>Evaluate <span class='muted'>(judge results and designs against criteria)</span></h3><ul><li>Judge the supervisor&#x27;s settings: how long the filter, the restart margin and the start ramp should be, and what each costs in lost energy or in loads.</li></ul>
-<h3>Create <span class='muted'>(build something new from the parts)</span></h3><ul><li>A supervisor for the NREL 5-MW, ready to run with your torque and pitch controllers in the capstone (control H).</li></ul>
+<details class="outcomes" open><summary><b><span class="claude">What this exercise is for -- learning outcomes</span></b> (click to collapse)</summary>
+<h3>Remember <span class='muted'>(<span class="claude">recall facts and equations</span>)</span></h3><ul><li><span class="claude">The modes of a wind turbine&#x27;s supervisor (parked, starting, running, stopping) and the conditions that move it from one to the next.</span></li></ul>
+<h3>Understand <span class='muted'>(<span class="claude">explain the physics in your own words</span>)</span></h3><ul><li><span class="claude">Why the decisions use a filtered wind speed, why a restart needs a lower wind speed than a stop (hysteresis), and why the brake is applied only at low rotor speed.</span></li><li><span class="claude">Why feathering a twisted blade is not 90 degrees.</span></li></ul>
+<h3>Apply <span class='muted'>(<span class="claude">use the method in a new case</span>)</span></h3><ul><li><span class="claude">Find the feather pitch from the torque-coefficient table, and implement the supervisor as a state machine over sampled measurements.</span></li></ul>
+<h3>Analyze <span class='muted'>(<span class="claude">take results apart to find causes and trends</span>)</span></h3><ul><li><span class="claude">Locate errors from the figures: a turbine that starts and stops repeatedly near cut-out, a brake applied at full speed, a stop that is too slow after an overspeed.</span></li></ul>
+<h3>Evaluate <span class='muted'>(<span class="claude">judge results and designs against criteria</span>)</span></h3><ul><li><span class="claude">Judge the supervisor&#x27;s settings: how long the filter, the restart margin and the start ramp should be, and what each costs in lost energy or in loads.</span></li></ul>
+<h3>Create <span class='muted'>(<span class="claude">build something new from the parts</span>)</span></h3><ul><li><span class="claude">A supervisor for the NREL 5-MW, ready to run with your torque and pitch controllers in the capstone (control H).</span></li></ul>
 </details>
 
-<p class="note">The assignment (problem statement, equations, what to submit) is in your course homework.  This page only runs the checks.</p>
-<details class="interfaces" open><summary><b>Function interfaces -- what each function takes and returns</b> (click to collapse)</summary>
-<h3><code>feather_pitch(table, above_deg)</code></h3>
-<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
-<tr><td><code>table</code></td><td>dict</td><td></td><td>the performance table (windpower/data/tables/&lt;turbine&gt;.json)</td></tr>
-<tr><td><code>&nbsp;&nbsp;table[&quot;lambda&quot;]</code></td><td>list of $n_\lambda$ floats</td><td></td><td>tip-speed ratios of the rows (the first, smallest, is the rotor nearly at rest)</td></tr>
-<tr><td><code>&nbsp;&nbsp;table[&quot;pitch_deg&quot;]</code></td><td>list of $n_\beta$ floats</td><td>deg</td><td>pitch angles of the columns</td></tr>
-<tr><td><code>&nbsp;&nbsp;table[&quot;CQ&quot;]</code></td><td>$n_\lambda$ lists of $n_\beta$ floats</td><td></td><td>torque coefficient $C_Q(\lambda, \beta)$</td></tr>
-<tr><td><code>above_deg</code></td><td>float</td><td>deg</td><td>search the first row only at pitches at or above this</td></tr>
-<tr><th>returned key</th><th></th><th></th><th></th></tr>
-<tr><td><code>feather_deg</code></td><td>float</td><td>deg</td><td>feather pitch: where $C_Q$ at standstill falls to zero</td></tr>
-</table>
-<h3><code>supervisor_step(state, t_s, U_meas_m_s, Omega_rad_s, beta_deg, dt_s, params)</code></h3>
-<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
-<tr><td><code>state</code></td><td>dict or None</td><td></td><td>None on the first sample, else the new_state you returned last time</td></tr>
-<tr><td><code>t_s</code></td><td>float</td><td>s</td><td>time of this sample</td></tr>
-<tr><td><code>U_meas_m_s</code></td><td>float</td><td>m/s</td><td>measured wind speed</td></tr>
-<tr><td><code>Omega_rad_s</code></td><td>float</td><td>rad/s</td><td>rotor speed</td></tr>
-<tr><td><code>beta_deg</code></td><td>float</td><td>deg</td><td>actual pitch</td></tr>
-<tr><td><code>dt_s</code></td><td>float</td><td>s</td><td>sample interval $\Delta t$</td></tr>
-<tr><td><code>params</code></td><td>dict</td><td></td><td>the supervisor&#x27;s settings</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;U_cut_in_m_s&quot;]</code></td><td>float</td><td>m/s</td><td>cut-in wind speed</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;U_cut_out_m_s&quot;]</code></td><td>float</td><td>m/s</td><td>cut-out wind speed</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;U_restart_m_s&quot;]</code></td><td>float</td><td>m/s</td><td>highest filtered wind at which a parked turbine restarts (below cut-out: the hysteresis)</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;wind_filter_s&quot;]</code></td><td>float</td><td>s</td><td>time constant of the wind filter</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;feather_deg&quot;]</code></td><td>float</td><td>deg</td><td>feather pitch (parked)</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;start_tol_deg&quot;]</code></td><td>float</td><td>deg</td><td>how close the pitch must be to its target to count as reached</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;start_pitch_deg&quot;]</code></td><td>float</td><td>deg</td><td>pitch held while starting</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;start_schedule&quot;]</code></td><td>dict</td><td></td><td>the start-up pitch against tip-speed ratio (control F&#x27;s start_pitch)</td></tr>
-<tr><td><code>&nbsp;&nbsp;&nbsp;&nbsp;params[&quot;start_schedule&quot;][&quot;lambda&quot;]</code></td><td>list of $m$ floats</td><td></td><td>tip-speed ratios</td></tr>
-<tr><td><code>&nbsp;&nbsp;&nbsp;&nbsp;params[&quot;start_schedule&quot;][&quot;pitch_deg&quot;]</code></td><td>list of $m$ floats</td><td>deg</td><td>start-up pitch at each</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;start_ramp_s&quot;]</code></td><td>float</td><td>s</td><td>time over which the speed reference ramps up to rated after a start</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;overspeed_trip&quot;]</code></td><td>float</td><td></td><td>trip speed as a multiple of $\Omega_{ref}$</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;Omega_ref_rad_s&quot;]</code></td><td>float</td><td>rad/s</td><td>rated (reference) rotor speed $\Omega_{ref}$</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;Omega_cut_in_rad_s&quot;]</code></td><td>float</td><td>rad/s</td><td>generator cut-in speed; below it the pitch floor follows the start schedule</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;R_m&quot;]</code></td><td>float</td><td>m</td><td>rotor radius $R$</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;pitch_min_deg&quot;]</code></td><td>float</td><td>deg</td><td>lowest pitch in operation</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;rate_max_deg_s&quot;]</code></td><td>float</td><td>deg/s</td><td>normal pitch rate</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;shutdown_rate_deg_s&quot;]</code></td><td>float</td><td>deg/s</td><td>pitch rate of a cut-out stop</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;emergency_rate_deg_s&quot;]</code></td><td>float</td><td>deg/s</td><td>pitch rate of an overspeed stop</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;brake_speed_fraction&quot;]</code></td><td>float</td><td></td><td>the brake closes below this fraction of $\Omega_{ref}$</td></tr>
-<tr><td colspan='4'><i>returns:</i> a tuple (commands, new_state): commands is a dict with the keys below (numbers); new_state is any dict you need at the next sample</td></tr>
-<tr><th>key of outputs</th><th></th><th></th><th></th></tr>
-<tr><td><code>mode</code></td><td>int</td><td></td><td>0 parked, 1 starting, 2 running, 3 stopping</td></tr>
-<tr><td><code>U_f_m_s</code></td><td>float</td><td>m/s</td><td>filtered wind speed $U_f$</td></tr>
-<tr><td><code>brake_on</code></td><td>int</td><td></td><td>1 brake applied, else 0</td></tr>
-<tr><td><code>generator_on</code></td><td>int</td><td></td><td>1 generator connected, else 0</td></tr>
-<tr><td><code>override_on</code></td><td>int</td><td></td><td>1 when the supervisor sets the pitch (pitch target), 0 when the pitch controller does</td></tr>
-<tr><td><code>pitch_target_deg</code></td><td>float</td><td>deg</td><td>pitch target while overriding; the pitch floor while running</td></tr>
-<tr><td><code>pitch_rate_deg_s</code></td><td>float</td><td>deg/s</td><td>pitch rate to use</td></tr>
-<tr><td><code>speed_ref_rad_s</code></td><td>float</td><td>rad/s</td><td>speed reference for the pitch controller (ramped after a start)</td></tr>
-</table>
-<h3><code>supervisor(U_meas_m_s, Omega_rad_s, beta_deg, dt_s, params)</code></h3>
-<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
-<tr><td><code>U_meas_m_s</code></td><td>list of $n$ floats</td><td>m/s</td><td>measured wind history</td></tr>
-<tr><td><code>Omega_rad_s</code></td><td>list of $n$ floats</td><td>rad/s</td><td>rotor speed history</td></tr>
-<tr><td><code>beta_deg</code></td><td>list of $n$ floats</td><td>deg</td><td>pitch history</td></tr>
-<tr><td><code>dt_s</code></td><td>float</td><td>s</td><td>sample interval $\Delta t$ (sample $k$ at $t = k\Delta t$)</td></tr>
-<tr><td><code>params</code></td><td>dict</td><td></td><td>the supervisor&#x27;s settings</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;U_cut_in_m_s&quot;]</code></td><td>float</td><td>m/s</td><td>cut-in wind speed</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;U_cut_out_m_s&quot;]</code></td><td>float</td><td>m/s</td><td>cut-out wind speed</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;U_restart_m_s&quot;]</code></td><td>float</td><td>m/s</td><td>highest filtered wind at which a parked turbine restarts (below cut-out: the hysteresis)</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;wind_filter_s&quot;]</code></td><td>float</td><td>s</td><td>time constant of the wind filter</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;feather_deg&quot;]</code></td><td>float</td><td>deg</td><td>feather pitch (parked)</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;start_tol_deg&quot;]</code></td><td>float</td><td>deg</td><td>how close the pitch must be to its target to count as reached</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;start_pitch_deg&quot;]</code></td><td>float</td><td>deg</td><td>pitch held while starting</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;start_schedule&quot;]</code></td><td>dict</td><td></td><td>the start-up pitch against tip-speed ratio (control F&#x27;s start_pitch)</td></tr>
-<tr><td><code>&nbsp;&nbsp;&nbsp;&nbsp;params[&quot;start_schedule&quot;][&quot;lambda&quot;]</code></td><td>list of $m$ floats</td><td></td><td>tip-speed ratios</td></tr>
-<tr><td><code>&nbsp;&nbsp;&nbsp;&nbsp;params[&quot;start_schedule&quot;][&quot;pitch_deg&quot;]</code></td><td>list of $m$ floats</td><td>deg</td><td>start-up pitch at each</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;start_ramp_s&quot;]</code></td><td>float</td><td>s</td><td>time over which the speed reference ramps up to rated after a start</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;overspeed_trip&quot;]</code></td><td>float</td><td></td><td>trip speed as a multiple of $\Omega_{ref}$</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;Omega_ref_rad_s&quot;]</code></td><td>float</td><td>rad/s</td><td>rated (reference) rotor speed $\Omega_{ref}$</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;Omega_cut_in_rad_s&quot;]</code></td><td>float</td><td>rad/s</td><td>generator cut-in speed; below it the pitch floor follows the start schedule</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;R_m&quot;]</code></td><td>float</td><td>m</td><td>rotor radius $R$</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;pitch_min_deg&quot;]</code></td><td>float</td><td>deg</td><td>lowest pitch in operation</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;rate_max_deg_s&quot;]</code></td><td>float</td><td>deg/s</td><td>normal pitch rate</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;shutdown_rate_deg_s&quot;]</code></td><td>float</td><td>deg/s</td><td>pitch rate of a cut-out stop</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;emergency_rate_deg_s&quot;]</code></td><td>float</td><td>deg/s</td><td>pitch rate of an overspeed stop</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;brake_speed_fraction&quot;]</code></td><td>float</td><td></td><td>the brake closes below this fraction of $\Omega_{ref}$</td></tr>
-<tr><th>returned key</th><th></th><th></th><th></th></tr>
-<tr><td><code>mode</code></td><td>list of $n$ ints</td><td></td><td>mode at each sample</td></tr>
-<tr><td><code>U_f_m_s</code></td><td>list of $n$ floats</td><td>m/s</td><td>filtered wind</td></tr>
-<tr><td><code>brake_on</code></td><td>list of $n$ ints</td><td></td><td>brake command</td></tr>
-<tr><td><code>generator_on</code></td><td>list of $n$ ints</td><td></td><td>generator command</td></tr>
-<tr><td><code>override_on</code></td><td>list of $n$ ints</td><td></td><td>override command</td></tr>
-<tr><td><code>pitch_target_deg</code></td><td>list of $n$ floats</td><td>deg</td><td>pitch target or floor</td></tr>
-<tr><td><code>pitch_rate_deg_s</code></td><td>list of $n$ floats</td><td>deg/s</td><td>pitch rate</td></tr>
-<tr><td><code>speed_ref_rad_s</code></td><td>list of $n$ floats</td><td>rad/s</td><td>speed reference</td></tr>
-</table>
-</details>
+<p class="note"><span class="claude">The assignment (problem statement, equations, what to submit) is in your course homework.  This page only runs the checks.</span></p>
+
+<!--/STATIC-->
 
 <div class="bar">
   <button id="load-starter">Load the starter file</button>
@@ -241,6 +158,14 @@ async function start() {
 }
 
 function esc(s) { return s.replace(/[&<>]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;"}[c])); }
+// Claude's not-yet-reviewed texts (regex sources from the build: the review-marked texts of the
+// settings and page.md) drawn in dark blue wherever they appear in the results
+const CLAUDE = ["Your\\ brake\\ goes\\ on\\ at\\ the\\ start\\ of\\ a\\ stop,\\ at\\ full\\ speed:\\ it\\ is\\ applied\\ only\\ once\\ Omega\\ \\&lt;=\\ brake_speed_fraction\\ Omega_ref,\\ after\\ the\\ blades\\ and\\ the\\ generator\\ have\\ slowed\\ the\\ rotor\\ \\(it\\ then\\ absorbs\\ only\\ a\\ small\\ fraction\\ of\\ the\\ kinetic\\ energy\\)\\.", "Use\\ the\\ FIRST\\ row\\ of\\ the\\ CQ\\ table\\ \\(the\\ rotor\\ at\\ rest\\),\\ start\\ at\\ above_deg,\\ and\\ find\\ where\\ CQ\\ goes\\ from\\ positive\\ to\\ zero\\ or\\ negative;\\ interpolate\\ linearly\\ for\\ CQ\\ =\\ 0\\.\\ \\ Feathered\\ blades\\ make\\ no\\ torque;\\ with\\ twisted\\ blades\\ this\\ is\\ not\\ 90\\ deg\\.", "0\\ parked,\\ 1\\ starting,\\ 2\\ running,\\ 3\\ stopping;\\ at\\ most\\ one\\ change\\ per\\ sample,\\ tested\\ with\\ this\\ sample's\\ filtered\\ wind,\\ speed\\ and\\ pitch\\.\\ \\ A\\ start\\ needs\\ the\\ filtered\\ wind\\ between\\ cut\\-in\\ and\\ the\\ RESTART\\ wind\\ speed\\ \\(not\\ cut\\-out\\)\\.", "Your\\ turbine\\ restarts\\ as\\ soon\\ as\\ the\\ filtered\\ wind\\ is\\ below\\ cut\\-out:\\ a\\ restart\\ needs\\ U_f\\ \\&lt;=\\ U_restart,\\ below\\ cut\\-out,\\ so\\ a\\ wind\\ hovering\\ at\\ cut\\-out\\ does\\ not\\ start\\ and\\ stop\\ the\\ turbine\\ over\\ and\\ over\\.", "Your\\ speed\\ reference\\ jumps\\ to\\ rated\\ at\\ the\\ start:\\ ramp\\ it\\ from\\ the\\ speed\\ at\\ brake\\ release\\ over\\ start_ramp_s,\\ or\\ in\\ strong\\ wind\\ the\\ rotor\\ accelerates\\ under\\ several\\ times\\ rated\\ power\\ and\\ overshoots\\.", "Feather\\ \\(parked,\\ stopping\\),\\ the\\ start\\ pitch\\ \\(starting\\),\\ the\\ pitch\\ floor\\ \\(running\\):\\ pitch_min,\\ raised\\ to\\ the\\ start\\ schedule's\\ pitch\\ at\\ Omega\\ R\\ /\\ max\\(U_f,\\ 0\\.1\\)\\ while\\ Omega\\ \\&lt;\\ Omega_cut_in\\.", "Your\\ pitch\\ floor\\ is\\ pitch_min\\ at\\ every\\ speed:\\ below\\ the\\ generator's\\ cut\\-in\\ speed\\ the\\ floor\\ is\\ the\\ start\\ schedule's\\ pitch,\\ the\\ pitch\\ of\\ largest\\ torque\\ for\\ the\\ rotor's\\ tip\\-speed\\ ratio\\.", "Your\\ feather\\ pitch\\ is\\ the\\ largest\\ table\\ pitch:\\ feathering\\ means\\ zero\\ torque,\\ the\\ first\\ zero\\ of\\ CQ\\ at\\ standstill\\.\\ \\ At\\ 90\\ deg\\ the\\ twisted\\ inner\\ blade\\ drives\\ the\\ parked\\ rotor\\ backward\\.", "On\\ while\\ parked\\ and\\ starting;\\ while\\ stopping\\ only\\ once\\ Omega\\ \\&lt;=\\ brake_speed_fraction\\ Omega_ref\\ \\(the\\ brake\\ must\\ not\\ absorb\\ the\\ rotor's\\ energy\\ at\\ full\\ speed\\);\\ off\\ while\\ running\\.", "Why\\ the\\ decisions\\ use\\ a\\ filtered\\ wind\\ speed,\\ why\\ a\\ restart\\ needs\\ a\\ lower\\ wind\\ speed\\ than\\ a\\ stop\\ \\(hysteresis\\),\\ and\\ why\\ the\\ brake\\ is\\ applied\\ only\\ at\\ low\\ rotor\\ speed\\.", "Locate\\ errors\\ from\\ the\\ figures:\\ a\\ turbine\\ that\\ starts\\ and\\ stops\\ repeatedly\\ near\\ cut\\-out,\\ a\\ brake\\ applied\\ at\\ full\\ speed,\\ a\\ stop\\ that\\ is\\ too\\ slow\\ after\\ an\\ overspeed\\.", "Your\\ overspeed\\ stop\\ feathers\\ at\\ the\\ slow\\ shutdown\\ rate:\\ an\\ emergency\\ stop\\ uses\\ the\\ full\\ emergency\\ rate,\\ to\\ shed\\ torque\\ faster\\ than\\ the\\ rotor\\ can\\ accelerate\\.", "Judge\\ the\\ supervisor's\\ settings:\\ how\\ long\\ the\\ filter,\\ the\\ restart\\ margin\\ and\\ the\\ start\\ ramp\\ should\\ be,\\ and\\ what\\ each\\ costs\\ in\\ lost\\ energy\\ or\\ in\\ loads\\.", "U_f\\ =\\ \\(1\\ \\-\\ a\\)\\ U_meas\\ \\+\\ a\\ U_f\\(previous\\),\\ a\\ =\\ exp\\(\\-dt\\ /\\ wind_filter_s\\),\\ starting\\ at\\ the\\ first\\ measurement\\.\\ \\ The\\ decisions\\ use\\ U_f,\\ not\\ U_meas\\.", "After\\ a\\ start,\\ ramp\\ from\\ the\\ speed\\ at\\ brake\\ release\\ to\\ Omega_ref\\ over\\ start_ramp_s:\\ min\\(Omega_ref,\\ Omega_0\\ \\+\\ Omega_ref\\ \\(t\\ \\-\\ t_0\\)\\ /\\ start_ramp_s\\)\\.", "The\\ modes\\ of\\ a\\ wind\\ turbine's\\ supervisor\\ \\(parked,\\ starting,\\ running,\\ stopping\\)\\ and\\ the\\ conditions\\ that\\ move\\ it\\ from\\ one\\ to\\ the\\ next\\.", "Find\\ the\\ feather\\ pitch\\ from\\ the\\ torque\\-coefficient\\ table,\\ and\\ implement\\ the\\ supervisor\\ as\\ a\\ state\\ machine\\ over\\ sampled\\ measurements\\.", "Parked,\\ then\\ the\\ blades\\ pitch\\ to\\ the\\ start\\ pitch\\ against\\ the\\ brake,\\ the\\ brake\\ releases,\\ the\\ rotor\\ speeds\\ up\\ on\\ the\\ start\\ ramp\\.", "The\\ assignment\\ \\(problem\\ statement,\\ equations,\\ what\\ to\\ submit\\)\\ is\\ in\\ your\\ course\\ homework\\.\\ \\ This\\ page\\ only\\ runs\\ the\\ checks\\.", "A\\ supervisor\\ for\\ the\\ NREL\\ 5\\-MW,\\ ready\\ to\\ run\\ with\\ your\\ torque\\ and\\ pitch\\ controllers\\ in\\ the\\ capstone\\ \\(control\\ H\\)\\.", "Your\\ decisions\\ follow\\ the\\ measured\\ wind:\\ use\\ the\\ filtered\\ wind\\ U_f,\\ so\\ a\\ single\\ gust\\ does\\ not\\ stop\\ the\\ turbine\\.", "The\\ slow\\ shutdown\\ rate\\ in\\ a\\ cut\\-out\\ stop,\\ the\\ fast\\ emergency\\ rate\\ in\\ an\\ overspeed\\ stop,\\ rate_max\\ otherwise\\.", "The\\ wind\\ rises\\ past\\ cut\\-out:\\ a\\ slow\\ shutdown\\ to\\ parked;\\ it\\ falls\\ below\\ the\\ restart\\ speed:\\ a\\ new\\ start\\.", "Another\\ history,\\ with\\ other\\ cut\\-in,\\ cut\\-out,\\ restart,\\ filter,\\ ramp,\\ trip,\\ brake\\ speed\\ and\\ tolerance\\.", "The\\ hysteresis\\ keeps\\ the\\ turbine\\ parked\\ until\\ the\\ filtered\\ wind\\ falls\\ below\\ the\\ restart\\ speed\\.", "What\\ happens\\ to\\ the\\ parked\\ rotor\\ if\\ the\\ feather\\ pitch\\ is\\ a\\ few\\ degrees\\ too\\ small\\?", "How\\ long\\ after\\ the\\ wind\\ passes\\ cut\\-out\\ does\\ the\\ turbine\\ stop,\\ and\\ why\\ that\\ long\\?", "A\\ parked\\ turbine\\ starts\\ whenever\\ the\\ filtered\\ wind\\ is\\ between\\ cut\\-in\\ and\\ cut\\-out\\.", "Why\\ does\\ the\\ parked\\ rotor\\ turn\\ backward\\ if\\ the\\ blades\\ are\\ pitched\\ to\\ 90\\ deg\\?", "1\\ in\\ every\\ mode\\ except\\ running\\ \\(then\\ the\\ pitch\\ controller\\ decides\\)\\.", "The\\ feather\\ pitch\\ is\\ 90\\ deg\\ \\(the\\ blades\\ edge\\-on\\ to\\ the\\ wind\\)\\.", "The\\ pitch\\ of\\ zero\\ standstill\\ torque\\ from\\ the\\ turbine's\\ own\\ table\\.", "The\\ rotor\\ overspeeds:\\ an\\ emergency\\ stop\\ at\\ the\\ full\\ pitch\\ rate\\.", "the\\ start\\ schedule:\\ largest\\ torque\\ coefficient\\ CQ\\ at\\ low\\ lambda", "Off\\ while\\ parked\\ and\\ starting;\\ on\\ while\\ running\\ and\\ stopping\\.", "Every\\ stop\\ feathers\\ the\\ blades\\ at\\ the\\ shutdown\\ pitch\\ rate\\.", "Compare\\ the\\ measured\\ wind\\ speed\\ with\\ cut\\-in\\ and\\ cut\\-out\\.", "Apply\\ the\\ brake\\ as\\ soon\\ as\\ the\\ turbine\\ begins\\ to\\ stop\\.", "While\\ running,\\ the\\ speed\\ reference\\ is\\ always\\ Omega_ref\\.", "Why\\ is\\ an\\ overspeed\\ stop\\ faster\\ than\\ a\\ cut\\-out\\ stop\\?", "filtering\\ a\\ noisy\\ measurement\\ before\\ a\\ discrete\\ decision", "hysteresis:\\ avoiding\\ start\\-stop\\ cycles\\ near\\ a\\ threshold", "While\\ running,\\ the\\ pitch\\ floor\\ is\\ always\\ pitch_min\\.", "Why\\ feathering\\ a\\ twisted\\ blade\\ is\\ not\\ 90\\ degrees\\.", "kinetic\\ energy\\ \\(1/2\\)\\ J\\ Omega\\^2\\ and\\ brake\\ sizing", "What\\ this\\ exercise\\ is\\ for\\ \\-\\-\\ learning\\ outcomes", "take\\ results\\ apart\\ to\\ find\\ causes\\ and\\ trends", "Score\\ on\\ the\\ visible\\ cases:\\ [^<]*?\\ of\\ [^<]*?", "Figures:\\ your\\ results\\ against\\ the\\ reference", "judge\\ results\\ and\\ designs\\ against\\ criteria", "explain\\ the\\ physics\\ in\\ your\\ own\\ words", "Additional\\ implementation\\ requirements:", "build\\ something\\ new\\ from\\ the\\ parts", "use\\ the\\ method\\ in\\ a\\ new\\ case", "reference\\ shaping\\ at\\ start\\-up", "feathering\\ with\\ twisted\\ blades", "emergency\\ vs\\ normal\\ shutdown", "recall\\ facts\\ and\\ equations", "Another\\ turbine's\\ table\\."];
+if (CLAUDE.length) document.getElementById("claude-note").hidden = false;
+function tint(h) {
+  for (const p of CLAUDE) h = h.replace(new RegExp(p, "g"), m => `<span class="claude">${m}</span>`);
+  return h;
+}
 
 runBtn.onclick = async () => {
   runBtn.disabled = true;
@@ -279,7 +204,7 @@ runBtn.onclick = async () => {
         + ((f.follow_up || []).length ? `<details class="followup" open><summary><b>${esc(TEXT.follow_up_label)}</b> (click to collapse)</summary><ol>`
            + f.follow_up.map(q => `<li>${esc(q)}</li>`).join("") + `</ol></details>` : "") + `</figure>`;
     }
-    document.getElementById("results").innerHTML = html;
+    document.getElementById("results").innerHTML = tint(html);
     if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([document.getElementById("results")]);
     setStatus("Done.");
   } catch (err) { setStatus("Error: " + err); }

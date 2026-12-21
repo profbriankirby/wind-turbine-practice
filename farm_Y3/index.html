@@ -40,6 +40,8 @@
   table.iface { border-collapse: collapse; font-size: .9rem; margin: .2rem 0 .5rem; }
   table.iface th, table.iface td { border-bottom: 1px solid #e3e3e3; padding: .15rem .5rem; text-align: left; vertical-align: top; }
   table.iface th { background: #f4f4f4; }
+  .claude { color: rgb(0, 64, 140); }   /* Claude's draft, not yet reviewed (= \\claudecolor of the PDFs) */
+  .claude-note { font-size: .85rem; border-left: 3px solid rgb(0, 64, 140); background: #f3f6fb; padding: .3rem .6rem; }
 </style>
 </head>
 <body>
@@ -48,108 +50,22 @@
 <p class="attrib">Professor Brian J. Kirby, Cornell University, Sibley School of Mechanical and Aerospace Engineering</p>
 <!-- All text on this page comes from course.yaml (page:), assignment.yaml and page.md;
      see 3_support/docs/WHERE_TO_EDIT.md.  Do not type student-facing text here. -->
+<p class="claude-note" id="claude-note" hidden>Draft: text in <span class="claude">dark blue</span> was written by Claude and is not yet reviewed by the instructor.</p>
+<!--STATIC-->
 <p class="muted">Design tool page: your code runs in this browser (Python via Pyodide) on the visible test cases.  Nothing is uploaded.  Your code is kept in this browser between visits. This page is for practice, study, and iteration.  Cornell MAE4020/4021/5020 students: for class credit, submit <code>farm.py</code> on Gradescope.  The Gradescope Unit Test Harness will run these tests as well as a number of other tests to verify your code.</p>
 
-<details class="outcomes" open><summary><b>What this exercise is for -- learning outcomes</b> (click to collapse)</summary>
-<h3>Remember <span class='muted'>(recall facts and equations)</span></h3><ul><li>Linear and root-sum-square superposition of wakes, the wake loss of a farm, and the usual range of annual wake losses (a few percent onshore, about 10-25 % in dense offshore farms).</li></ul>
-<h3>Understand <span class='muted'>(explain the physics in your own words)</span></h3><ul><li>Why the flow through a farm must be solved from the most upwind turbine down, why the wake loss depends so strongly on the wind direction, and why waked turbines see more turbulence.</li></ul>
-<h3>Apply <span class='muted'>(use the method in a new case)</span></h3><ul><li>Compute the wind and power of every turbine of a farm, its annual energy with and without wakes, and the cable length of its layout.</li></ul>
-<h3>Analyze <span class='muted'>(take results apart to find causes and trends)</span></h3><ul><li>Separate how the layout, the wind rose and the wake model each set a farm&#x27;s wake loss.</li></ul>
-<h3>Evaluate <span class='muted'>(judge results and designs against criteria)</span></h3><ul><li>Weigh wake loss against cable length and land when choosing the spacing and layout of a farm.</li></ul>
-<h3>Create <span class='muted'>(build something new from the parts)</span></h3><ul><li>A farm module for your package windpower that predicts a farm&#x27;s annual energy and compares candidate layouts.</li></ul>
+<details class="outcomes" open><summary><b><span class="claude">What this exercise is for -- learning outcomes</span></b> (click to collapse)</summary>
+<h3>Remember <span class='muted'>(<span class="claude">recall facts and equations</span>)</span></h3><ul><li><span class="claude">Linear and root-sum-square superposition of wakes, the wake loss of a farm, and the usual range of annual wake losses (a few percent onshore, about 10-25 % in dense offshore farms).</span></li></ul>
+<h3>Understand <span class='muted'>(<span class="claude">explain the physics in your own words</span>)</span></h3><ul><li><span class="claude">Why the flow through a farm must be solved from the most upwind turbine down, why the wake loss depends so strongly on the wind direction, and why waked turbines see more turbulence.</span></li></ul>
+<h3>Apply <span class='muted'>(<span class="claude">use the method in a new case</span>)</span></h3><ul><li><span class="claude">Compute the wind and power of every turbine of a farm, its annual energy with and without wakes, and the cable length of its layout.</span></li></ul>
+<h3>Analyze <span class='muted'>(<span class="claude">take results apart to find causes and trends</span>)</span></h3><ul><li><span class="claude">Separate how the layout, the wind rose and the wake model each set a farm&#x27;s wake loss.</span></li></ul>
+<h3>Evaluate <span class='muted'>(<span class="claude">judge results and designs against criteria</span>)</span></h3><ul><li><span class="claude">Weigh wake loss against cable length and land when choosing the spacing and layout of a farm.</span></li></ul>
+<h3>Create <span class='muted'>(<span class="claude">build something new from the parts</span>)</span></h3><ul><li><span class="claude">A farm module for your package windpower that predicts a farm&#x27;s annual energy and compares candidate layouts.</span></li></ul>
 </details>
 
-<p class="note">The assignment (problem statement, equations, what to submit) is in your course homework.  This page only runs the checks.</p>
-<details class="interfaces" open><summary><b>Function interfaces -- what each function takes and returns</b> (click to collapse)</summary>
-<h3><code>superpose(delta_ij, method)</code></h3>
-<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
-<tr><td><code>delta_ij</code></td><td>$n \times n$ list of floats</td><td></td><td>deficit at turbine $i$ (row) from the wake of turbine $j$</td></tr>
-<tr><td><code>method</code></td><td>string</td><td></td><td>&#x27;linear&#x27; or &#x27;rss&#x27;</td></tr>
-<tr><th>returned key</th><th></th><th></th><th></th></tr>
-<tr><td><code>delta</code></td><td>list of $n$ floats</td><td></td><td>combined deficit at each turbine</td></tr>
-</table>
-<h3><code>farm_flow(x_m, y_m, D_m, U_m_s, theta_deg, power_U_m_s, power_kW, ct_U_m_s, CT_tab, model, param, superposition)</code></h3>
-<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
-<tr><td><code>x_m</code></td><td>list of $n$ floats</td><td>m</td><td>turbine positions, east</td></tr>
-<tr><td><code>y_m</code></td><td>list of $n$ floats</td><td>m</td><td>turbine positions, north</td></tr>
-<tr><td><code>D_m</code></td><td>float</td><td>m</td><td>rotor diameter</td></tr>
-<tr><td><code>U_m_s</code></td><td>float</td><td>m/s</td><td>free wind speed</td></tr>
-<tr><td><code>theta_deg</code></td><td>float</td><td>deg</td><td>wind direction (from which it blows, clockwise from north)</td></tr>
-<tr><td><code>power_U_m_s</code></td><td>list of $m$ floats</td><td>m/s</td><td>wind speeds of the power table</td></tr>
-<tr><td><code>power_kW</code></td><td>list of $m$ floats</td><td>kW</td><td>power table</td></tr>
-<tr><td><code>ct_U_m_s</code></td><td>list of $q$ floats</td><td>m/s</td><td>wind speeds of the thrust table</td></tr>
-<tr><td><code>CT_tab</code></td><td>list of $q$ floats</td><td></td><td>thrust coefficient table</td></tr>
-<tr><td><code>model</code></td><td>string</td><td></td><td>&#x27;jensen&#x27; or &#x27;gaussian&#x27;</td></tr>
-<tr><td><code>param</code></td><td>float</td><td></td><td>k_w for &#x27;jensen&#x27;, TI for &#x27;gaussian&#x27;</td></tr>
-<tr><td><code>superposition</code></td><td>string</td><td></td><td>&#x27;linear&#x27; or &#x27;rss&#x27;</td></tr>
-<tr><th>returned key</th><th></th><th></th><th></th></tr>
-<tr><td><code>U_m_s</code></td><td>list of $n$ floats</td><td>m/s</td><td>wind speed at each turbine</td></tr>
-<tr><td><code>P_kW</code></td><td>list of $n$ floats</td><td>kW</td><td>power of each turbine</td></tr>
-<tr><td><code>wake_loss</code></td><td>float</td><td></td><td>1 - farm power / ($n$ x the power in free wind)</td></tr>
-</table>
-<h3><code>effective_ti(x_m, y_m, D_m, theta_deg, CT, TI_amb)</code></h3>
-<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
-<tr><td><code>x_m</code></td><td>list of $n$ floats</td><td>m</td><td>turbine positions, east</td></tr>
-<tr><td><code>y_m</code></td><td>list of $n$ floats</td><td>m</td><td>turbine positions, north</td></tr>
-<tr><td><code>D_m</code></td><td>float</td><td>m</td><td>rotor diameter</td></tr>
-<tr><td><code>theta_deg</code></td><td>float</td><td>deg</td><td>wind direction</td></tr>
-<tr><td><code>CT</code></td><td>list of $n$ floats</td><td></td><td>thrust coefficient of each turbine</td></tr>
-<tr><td><code>TI_amb</code></td><td>float</td><td></td><td>ambient turbulence intensity</td></tr>
-<tr><th>returned key</th><th></th><th></th><th></th></tr>
-<tr><td><code>TI</code></td><td>list of $n$ floats</td><td></td><td>effective turbulence intensity at each turbine</td></tr>
-</table>
-<h3><code>annual_energy(x_m, y_m, D_m, power_U_m_s, power_kW, ct_U_m_s, CT_tab, rose_f, rose_A, rose_k, dtheta_deg, du_m_s, model, param, superposition)</code></h3>
-<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
-<tr><td><code>x_m</code></td><td>list of $n$ floats</td><td>m</td><td>turbine positions, east</td></tr>
-<tr><td><code>y_m</code></td><td>list of $n$ floats</td><td>m</td><td>turbine positions, north</td></tr>
-<tr><td><code>D_m</code></td><td>float</td><td>m</td><td>rotor diameter</td></tr>
-<tr><td><code>power_U_m_s</code></td><td>list of $m$ floats</td><td>m/s</td><td>wind speeds of the power table</td></tr>
-<tr><td><code>power_kW</code></td><td>list of $m$ floats</td><td>kW</td><td>power table</td></tr>
-<tr><td><code>ct_U_m_s</code></td><td>list of $q$ floats</td><td>m/s</td><td>wind speeds of the thrust table</td></tr>
-<tr><td><code>CT_tab</code></td><td>list of $q$ floats</td><td></td><td>thrust coefficient table</td></tr>
-<tr><td><code>rose_f</code></td><td>list of $s$ floats</td><td></td><td>frequency of each direction sector (sector 0 centered on north)</td></tr>
-<tr><td><code>rose_A</code></td><td>list of $s$ floats</td><td>m/s</td><td>Weibull scale of each sector</td></tr>
-<tr><td><code>rose_k</code></td><td>list of $s$ floats</td><td></td><td>Weibull shape of each sector</td></tr>
-<tr><td><code>dtheta_deg</code></td><td>float</td><td>deg</td><td>direction step</td></tr>
-<tr><td><code>du_m_s</code></td><td>float</td><td>m/s</td><td>wind-speed bin width (bins from 0 to 25 m/s)</td></tr>
-<tr><td><code>model</code></td><td>string</td><td></td><td>&#x27;jensen&#x27; or &#x27;gaussian&#x27;</td></tr>
-<tr><td><code>param</code></td><td>float</td><td></td><td>k_w or TI</td></tr>
-<tr><td><code>superposition</code></td><td>string</td><td></td><td>&#x27;linear&#x27; or &#x27;rss&#x27;</td></tr>
-<tr><th>returned key</th><th></th><th></th><th></th></tr>
-<tr><td><code>net_MWh</code></td><td>float</td><td>MWh</td><td>annual energy with wakes</td></tr>
-<tr><td><code>gross_MWh</code></td><td>float</td><td>MWh</td><td>annual energy without wakes</td></tr>
-<tr><td><code>wake_loss</code></td><td>float</td><td></td><td>1 - net / gross</td></tr>
-</table>
-<h3><code>mst_length(x_m, y_m)</code></h3>
-<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
-<tr><td><code>x_m</code></td><td>list of $n$ floats</td><td>m</td><td>turbine positions, east</td></tr>
-<tr><td><code>y_m</code></td><td>list of $n$ floats</td><td>m</td><td>turbine positions, north</td></tr>
-<tr><th>returned key</th><th></th><th></th><th></th></tr>
-<tr><td><code>length_m</code></td><td>float</td><td>m</td><td>total length of the minimum spanning tree</td></tr>
-</table>
-<h3><code>layout_search(layouts_x_m, layouts_y_m, D_m, power_U_m_s, power_kW, ct_U_m_s, CT_tab, rose_f, rose_A, rose_k, dtheta_deg, du_m_s, model, param, superposition)</code></h3>
-<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
-<tr><td><code>layouts_x_m</code></td><td>list of $c$ lists of floats</td><td>m</td><td>east positions of each candidate layout</td></tr>
-<tr><td><code>layouts_y_m</code></td><td>list of $c$ lists of floats</td><td>m</td><td>north positions of each candidate layout</td></tr>
-<tr><td><code>D_m</code></td><td>float</td><td>m</td><td>rotor diameter</td></tr>
-<tr><td><code>power_U_m_s</code></td><td>list of $m$ floats</td><td>m/s</td><td>wind speeds of the power table</td></tr>
-<tr><td><code>power_kW</code></td><td>list of $m$ floats</td><td>kW</td><td>power table</td></tr>
-<tr><td><code>ct_U_m_s</code></td><td>list of $q$ floats</td><td>m/s</td><td>wind speeds of the thrust table</td></tr>
-<tr><td><code>CT_tab</code></td><td>list of $q$ floats</td><td></td><td>thrust coefficient table</td></tr>
-<tr><td><code>rose_f</code></td><td>list of $s$ floats</td><td></td><td>sector frequencies</td></tr>
-<tr><td><code>rose_A</code></td><td>list of $s$ floats</td><td>m/s</td><td>Weibull scales</td></tr>
-<tr><td><code>rose_k</code></td><td>list of $s$ floats</td><td></td><td>Weibull shapes</td></tr>
-<tr><td><code>dtheta_deg</code></td><td>float</td><td>deg</td><td>direction step</td></tr>
-<tr><td><code>du_m_s</code></td><td>float</td><td>m/s</td><td>wind-speed bin width</td></tr>
-<tr><td><code>model</code></td><td>string</td><td></td><td>&#x27;jensen&#x27; or &#x27;gaussian&#x27;</td></tr>
-<tr><td><code>param</code></td><td>float</td><td></td><td>k_w or TI</td></tr>
-<tr><td><code>superposition</code></td><td>string</td><td></td><td>&#x27;linear&#x27; or &#x27;rss&#x27;</td></tr>
-<tr><th>returned key</th><th></th><th></th><th></th></tr>
-<tr><td><code>net_MWh</code></td><td>list of $c$ floats</td><td>MWh</td><td>annual energy with wakes of each layout</td></tr>
-<tr><td><code>cable_m</code></td><td>list of $c$ floats</td><td>m</td><td>cable length (minimum spanning tree) of each layout</td></tr>
-<tr><td><code>best</code></td><td>int</td><td></td><td>index of the layout of largest net energy</td></tr>
-</table>
-</details>
+<p class="note"><span class="claude">The assignment (problem statement, equations, what to submit) is in your course homework.  This page only runs the checks.</span></p>
+
+<!--/STATIC-->
 
 <div class="bar">
   <button id="load-starter">Load the starter file</button>
@@ -242,6 +158,14 @@ async function start() {
 }
 
 function esc(s) { return s.replace(/[&<>]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;"}[c])); }
+// Claude's not-yet-reviewed texts (regex sources from the build: the review-marked texts of the
+// settings and page.md) drawn in dark blue wherever they appear in the results
+const CLAUDE = ["Linear\\ and\\ root\\-sum\\-square\\ superposition\\ of\\ wakes,\\ the\\ wake\\ loss\\ of\\ a\\ farm,\\ and\\ the\\ usual\\ range\\ of\\ annual\\ wake\\ losses\\ \\(a\\ few\\ percent\\ onshore,\\ about\\ 10\\-25\\ %\\ in\\ dense\\ offshore\\ farms\\)\\.", "Why\\ the\\ flow\\ through\\ a\\ farm\\ must\\ be\\ solved\\ from\\ the\\ most\\ upwind\\ turbine\\ down,\\ why\\ the\\ wake\\ loss\\ depends\\ so\\ strongly\\ on\\ the\\ wind\\ direction,\\ and\\ why\\ waked\\ turbines\\ see\\ more\\ turbulence\\.", "Only\\ wakes\\ that\\ cover\\ the\\ turbine\\ \\(downstream,\\ less\\ than\\ D\\ to\\ the\\ side\\)\\ count,\\ and\\ only\\ the\\ largest\\ added\\ turbulence:\\ sqrt\\(TI_amb\\^2\\ \\+\\ max\\ TI_add\\^2\\)\\.", "Compute\\ the\\ wind\\ and\\ power\\ of\\ every\\ turbine\\ of\\ a\\ farm,\\ its\\ annual\\ energy\\ with\\ and\\ without\\ wakes,\\ and\\ the\\ cable\\ length\\ of\\ its\\ layout\\.", "Why\\ does\\ root\\-sum\\-square\\ give\\ a\\ smaller\\ combined\\ deficit\\ than\\ linear\\ superposition,\\ and\\ which\\ is\\ closer\\ to\\ measured\\ deep\\-array\\ losses\\?", "Go\\ from\\ the\\ most\\ upwind\\ turbine\\ down;\\ cast\\ each\\ wake\\ with\\ that\\ turbine's\\ own\\ \\(already\\ waked\\)\\ wind\\ and\\ thrust,\\ scaled\\ by\\ U_j\\ /\\ U\\.", "The\\ assignment\\ \\(problem\\ statement,\\ equations,\\ what\\ to\\ submit\\)\\ is\\ in\\ your\\ course\\ homework\\.\\ \\ This\\ page\\ only\\ runs\\ the\\ checks\\.", "Row\\ i\\ holds\\ the\\ deficits\\ at\\ turbine\\ i:\\ linear\\ sums\\ them,\\ rss\\ takes\\ the\\ square\\ root\\ of\\ the\\ sum\\ of\\ their\\ squares\\.", "Combine\\ the\\ added\\ turbulence\\ of\\ all\\ wakes\\ that\\ cover\\ a\\ turbine\\ as\\ the\\ square\\ root\\ of\\ the\\ sum\\ of\\ their\\ squares\\.", "Each\\ direction\\ carries\\ f_s\\ dtheta\\ /\\ w\\ of\\ its\\ sector's\\ frequency;\\ each\\ bin\\ its\\ Weibull\\ probability;\\ 8766\\ hours\\.", "A\\ farm\\ module\\ for\\ your\\ package\\ windpower\\ that\\ predicts\\ a\\ farm's\\ annual\\ energy\\ and\\ compares\\ candidate\\ layouts\\.", "Solve\\ from\\ the\\ most\\ upwind\\ turbine\\ down:\\ a\\ wake\\ can\\ only\\ be\\ cast\\ once\\ its\\ turbine's\\ own\\ wind\\ is\\ known\\.", "Why\\ does\\ only\\ the\\ strongest\\ wake\\ count,\\ and\\ what\\ does\\ the\\ extra\\ turbulence\\ do\\ to\\ fatigue\\ \\(family\\ I\\)\\?", "Only\\ the\\ largest\\ added\\ turbulence\\ counts:\\ sqrt\\(TI_amb\\^2\\ \\+\\ max\\ TI_add\\^2\\),\\ not\\ the\\ sum\\ of\\ all\\ wakes\\.", "Prim:\\ start\\ from\\ any\\ turbine;\\ repeatedly\\ add\\ the\\ shortest\\ link\\ from\\ the\\ tree\\ to\\ a\\ turbine\\ outside\\ it\\.", "Sum\\ of\\ nearest\\-neighbor\\ distances\\ is\\ not\\ a\\ connected\\ network:\\ build\\ the\\ minimum\\ spanning\\ tree\\ \\(Prim\\)\\.", "Why\\ would\\ a\\ real\\ offshore\\ developer\\ keep\\ regular\\ rows\\ even\\ if\\ a\\ random\\ layout\\ gains\\ a\\ little\\ energy\\?", "Weigh\\ wake\\ loss\\ against\\ cable\\ length\\ and\\ land\\ when\\ choosing\\ the\\ spacing\\ and\\ layout\\ of\\ a\\ farm\\.", "A\\ waked\\ turbine's\\ wake\\ starts\\ from\\ its\\ own\\ slower\\ wind:\\ multiply\\ its\\ deficit\\ by\\ U_j\\ /\\ U\\.", "A\\ sector's\\ frequency\\ is\\ spread\\ over\\ its\\ directions:\\ each\\ direction\\ carries\\ f_s\\ dtheta\\ /\\ w\\.", "Estimate\\ the\\ cable\\ length\\ as\\ the\\ sum\\ of\\ each\\ turbine's\\ distance\\ to\\ its\\ nearest\\ neighbor\\.", "Separate\\ how\\ the\\ layout,\\ the\\ wind\\ rose\\ and\\ the\\ wake\\ model\\ each\\ set\\ a\\ farm's\\ wake\\ loss\\.", "Why\\ does\\ a\\ coarser\\ direction\\ step\\ change\\ the\\ annual\\ loss\\ of\\ a\\ regular\\ offshore\\ layout\\?", "theta\\ is\\ where\\ the\\ wind\\ comes\\ FROM:\\ the\\ wind\\ blows\\ toward\\ \\-\\(sin\\ theta,\\ cos\\ theta\\)\\.", "Why\\ does\\ the\\ power\\ fall\\ most\\ from\\ the\\ first\\ row\\ to\\ the\\ second,\\ and\\ much\\ less\\ after\\?", "Add\\ each\\ upwind\\ turbine's\\ rotor\\-averaged\\ deficit\\ to\\ the\\ turbines\\ downstream\\ as\\ it\\ is\\.", "Why\\ is\\ the\\ annual\\ loss\\ so\\ much\\ smaller\\ than\\ the\\ loss\\ in\\ the\\ worst\\ direction\\?", "For\\ the\\ root\\-sum\\-square\\ superposition,\\ add\\ up\\ the\\ squares\\ of\\ the\\ deficits\\.", "Root\\-sum\\-square\\ takes\\ the\\ square\\ ROOT\\ of\\ the\\ sum\\ of\\ the\\ squared\\ deficits\\.", "Where\\ would\\ you\\ stop\\ adding\\ space,\\ and\\ what\\ besides\\ cable\\ grows\\ with\\ it\\?", "Every\\ pair's\\ rotor\\-averaged\\ deficit,\\ wind\\ from\\ the\\ prevailing\\ sector\\.", "Why\\ is\\ a\\ real\\ array\\ cable\\ longer\\ than\\ the\\ minimum\\ spanning\\ tree\\?", "Cast\\ the\\ turbines'\\ wakes\\ in\\ the\\ order\\ the\\ turbines\\ are\\ listed\\.", "How\\ would\\ the\\ picture\\ change\\ if\\ the\\ wind\\ turned\\ 5\\ degrees\\?", "Give\\ each\\ direction\\ the\\ full\\ frequency\\ of\\ its\\ sector\\.", "wakes\\ of\\ waked\\ turbines\\ are\\ weaker\\ in\\ absolute\\ terms", "Take\\ theta\\ as\\ the\\ direction\\ the\\ wind\\ blows\\ toward\\.", "The\\ index\\ \\(from\\ 0\\)\\ of\\ the\\ largest\\ net\\ energy\\.", "What\\ this\\ exercise\\ is\\ for\\ \\-\\-\\ learning\\ outcomes", "The\\ same\\ sum\\ with\\ every\\ turbine\\ making\\ P\\(U\\)\\.", "The\\ thrust\\ coefficients\\ of\\ the\\ farm_flow\\ case\\.", "the\\ meteorological\\ convention\\ for\\ wind\\ direction", "P\\(U_i\\)\\ from\\ the\\ power\\ table,\\ 0\\ outside\\ it\\.", "Gaussian\\ wakes,\\ root\\-sum\\-square,\\ 1\\ m/s\\ bins\\.", "take\\ results\\ apart\\ to\\ find\\ causes\\ and\\ trends", "Score\\ on\\ the\\ visible\\ cases:\\ [^<]*?\\ of\\ [^<]*?", "the\\ order\\ of\\ the\\ solution\\ follows\\ the\\ wind", "a\\ cable\\ network\\ must\\ connect\\ every\\ turbine", "Other\\ farms,\\ winds,\\ directions\\ and\\ models\\.", "Figures:\\ your\\ results\\ against\\ the\\ reference", "the\\ strongest\\ wake\\ dominates\\ the\\ turbulence", "judge\\ results\\ and\\ designs\\ against\\ criteria", "combining\\ wakes\\ by\\ their\\ energy\\ deficit", "explain\\ the\\ physics\\ in\\ your\\ own\\ words", "Additional\\ implementation\\ requirements:", "The\\ first\\ layout\\ is\\ the\\ real\\ one\\.", "Your\\ annual_energy\\ of\\ each\\ layout\\.", "Jensen\\ wakes,\\ linear\\ superposition\\.", "build\\ something\\ new\\ from\\ the\\ parts", "Other\\ farms,\\ climates\\ and\\ steps\\.", "Gaussian\\ wakes,\\ root\\-sum\\-square\\.", "probabilities\\ must\\ add\\ up\\ to\\ one", "Your\\ mst_length\\ of\\ each\\ layout\\.", "1\\ \\-\\ sum\\ P_i\\ /\\ \\(n\\ P\\(U\\)\\)\\.", "use\\ the\\ method\\ in\\ a\\ new\\ case", "Other\\ farms\\ and\\ directions\\.", "recall\\ facts\\ and\\ equations", "Other\\ deficit\\ matrices\\.", "1\\ \\-\\ net\\ /\\ gross\\.", "The\\ spacing\\ study\\.", "The\\ same\\ deficits\\.", "The\\ real\\ layout\\.", "Other\\ candidates\\.", "Random\\ layouts\\."];
+if (CLAUDE.length) document.getElementById("claude-note").hidden = false;
+function tint(h) {
+  for (const p of CLAUDE) h = h.replace(new RegExp(p, "g"), m => `<span class="claude">${m}</span>`);
+  return h;
+}
 
 runBtn.onclick = async () => {
   runBtn.disabled = true;
@@ -280,7 +204,7 @@ runBtn.onclick = async () => {
         + ((f.follow_up || []).length ? `<details class="followup" open><summary><b>${esc(TEXT.follow_up_label)}</b> (click to collapse)</summary><ol>`
            + f.follow_up.map(q => `<li>${esc(q)}</li>`).join("") + `</ol></details>` : "") + `</figure>`;
     }
-    document.getElementById("results").innerHTML = html;
+    document.getElementById("results").innerHTML = tint(html);
     if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([document.getElementById("results")]);
     setStatus("Done.");
   } catch (err) { setStatus("Error: " + err); }

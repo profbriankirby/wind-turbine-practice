@@ -40,6 +40,8 @@
   table.iface { border-collapse: collapse; font-size: .9rem; margin: .2rem 0 .5rem; }
   table.iface th, table.iface td { border-bottom: 1px solid #e3e3e3; padding: .15rem .5rem; text-align: left; vertical-align: top; }
   table.iface th { background: #f4f4f4; }
+  .claude { color: rgb(0, 64, 140); }   /* Claude's draft, not yet reviewed (= \\claudecolor of the PDFs) */
+  .claude-note { font-size: .85rem; border-left: 3px solid rgb(0, 64, 140); background: #f3f6fb; padding: .3rem .6rem; }
 </style>
 </head>
 <body>
@@ -48,55 +50,22 @@
 <p class="attrib">Professor Brian J. Kirby, Cornell University, Sibley School of Mechanical and Aerospace Engineering</p>
 <!-- All text on this page comes from course.yaml (page:), assignment.yaml and page.md;
      see 3_support/docs/WHERE_TO_EDIT.md.  Do not type student-facing text here. -->
+<p class="claude-note" id="claude-note" hidden>Draft: text in <span class="claude">dark blue</span> was written by Claude and is not yet reviewed by the instructor.</p>
+<!--STATIC-->
 <p class="muted">Design tool page: your code runs in this browser (Python via Pyodide) on the visible test cases.  Nothing is uploaded.  Your code is kept in this browser between visits. This page is for practice, study, and iteration.  Cornell MAE4020/4021/5020 students: for class credit, submit <code>rotor_dynamics.py</code> on Gradescope.  The Gradescope Unit Test Harness will run these tests as well as a number of other tests to verify your code.</p>
 
-<details class="outcomes" open><summary><b>What this exercise is for -- learning outcomes</b> (click to collapse)</summary>
-<h3>Remember <span class='muted'>(recall facts and equations)</span></h3><ul><li>The rotor-speed equation $J \, \mathrm{d}\Omega/\mathrm{d}t = Q_\mathrm{aero} + Q_\mathrm{gen}$ and the relation between power and torque, $P = Q \Omega$.</li><li>The classical fourth-order Runge-Kutta method and its order of accuracy.</li></ul>
-<h3>Understand <span class='muted'>(explain the physics in your own words)</span></h3><ul><li>Why the region-2 generator law $Q_\mathrm{gen} = -k \Omega^2$ makes the rotor settle at the best tip-speed ratio in a steady wind, and why the rotor lags behind a change of wind.</li><li>Why a large rotor responds slowly: the time constant $\tau = J \Omega / (3 Q)$.</li></ul>
-<h3>Apply <span class='muted'>(use the method in a new case)</span></h3><ul><li>Evaluate the aerodynamic torque from a $C_p$ table and integrate an ordinary differential equation with RK4, with a time-varying input.</li></ul>
-<h3>Analyze <span class='muted'>(take results apart to find causes and trends)</span></h3><ul><li>Use closed-form solutions (constant torque, $Q - k\Omega^2$) and the figures to locate errors in the torques and in the integrator.</li></ul>
-<h3>Evaluate <span class='muted'>(judge results and designs against criteria)</span></h3><ul><li>Judge the error of a time step: compare Euler and RK4 at the same step, and the rotor&#x27;s time constant with the step.</li></ul>
-<h3>Create <span class='muted'>(build something new from the parts)</span></h3><ul><li>A tested simulator of the NREL 5-MW&#x27;s rotor speed in any wind history, the plant that controls E-H act on.</li></ul>
+<details class="outcomes" open><summary><b><span class="claude">What this exercise is for -- learning outcomes</span></b> (click to collapse)</summary>
+<h3>Remember <span class='muted'>(<span class="claude">recall facts and equations</span>)</span></h3><ul><li><span class="claude">The rotor-speed equation $J \, \mathrm{d}\Omega/\mathrm{d}t = Q_\mathrm{aero} + Q_\mathrm{gen}$ and the relation between power and torque, $P = Q \Omega$.</span></li><li><span class="claude">The classical fourth-order Runge-Kutta method and its order of accuracy.</span></li></ul>
+<h3>Understand <span class='muted'>(<span class="claude">explain the physics in your own words</span>)</span></h3><ul><li><span class="claude">Why the region-2 generator law $Q_\mathrm{gen} = -k \Omega^2$ makes the rotor settle at the best tip-speed ratio in a steady wind, and why the rotor lags behind a change of wind.</span></li><li><span class="claude">Why a large rotor responds slowly: the time constant $\tau = J \Omega / (3 Q)$.</span></li></ul>
+<h3>Apply <span class='muted'>(<span class="claude">use the method in a new case</span>)</span></h3><ul><li><span class="claude">Evaluate the aerodynamic torque from a $C_p$ table and integrate an ordinary differential equation with RK4, with a time-varying input.</span></li></ul>
+<h3>Analyze <span class='muted'>(<span class="claude">take results apart to find causes and trends</span>)</span></h3><ul><li><span class="claude">Use closed-form solutions (constant torque, $Q - k\Omega^2$) and the figures to locate errors in the torques and in the integrator.</span></li></ul>
+<h3>Evaluate <span class='muted'>(<span class="claude">judge results and designs against criteria</span>)</span></h3><ul><li><span class="claude">Judge the error of a time step: compare Euler and RK4 at the same step, and the rotor&#x27;s time constant with the step.</span></li></ul>
+<h3>Create <span class='muted'>(<span class="claude">build something new from the parts</span>)</span></h3><ul><li><span class="claude">A tested simulator of the NREL 5-MW&#x27;s rotor speed in any wind history, the plant that controls E-H act on.</span></li></ul>
 </details>
 
-<p class="note">The assignment (problem statement, equations, what to submit) is in your course homework.  This page only runs the checks.</p>
-<details class="interfaces" open><summary><b>Function interfaces -- what each function takes and returns</b> (click to collapse)</summary>
-<h3><code>rotor_acceleration(Omega_rad_s, U_m_s, pitch_deg, turbine)</code></h3>
-<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
-<tr><td><code>Omega_rad_s</code></td><td>list of $n$ floats</td><td>rad/s</td><td>rotor speeds $\Omega$ (&gt; 0)</td></tr>
-<tr><td><code>U_m_s</code></td><td>list of $n$ floats</td><td>m/s</td><td>wind speeds $U$, paired with the rotor speeds</td></tr>
-<tr><td><code>pitch_deg</code></td><td>float</td><td>deg</td><td>collective pitch $\beta$ (held fixed)</td></tr>
-<tr><td><code>turbine</code></td><td>dict</td><td></td><td>the drivetrain and the rotor&#x27;s aerodynamics</td></tr>
-<tr><td><code>&nbsp;&nbsp;turbine[&quot;J_kg_m2&quot;]</code></td><td>float</td><td>kg&middot;m<sup>2</sup></td><td>inertia $J$ of rotor and drivetrain on the rotor (low-speed) shaft</td></tr>
-<tr><td><code>&nbsp;&nbsp;turbine[&quot;R_m&quot;]</code></td><td>float</td><td>m</td><td>rotor radius $R$</td></tr>
-<tr><td><code>&nbsp;&nbsp;turbine[&quot;rho_kg_m3&quot;]</code></td><td>float</td><td>kg/m<sup>3</sup></td><td>air density $\rho$</td></tr>
-<tr><td><code>&nbsp;&nbsp;turbine[&quot;k_gen_Nms2&quot;]</code></td><td>float</td><td>N&middot;m&middot;s<sup>2</sup></td><td>generator gain $k$ of the torque law $Q_{gen} = -k\Omega^2$</td></tr>
-<tr><td><code>&nbsp;&nbsp;turbine[&quot;aero&quot;]</code></td><td>dict</td><td></td><td>either {&quot;kind&quot;: &quot;table&quot;, &quot;cp_table&quot;: the performance table} ($Q_{aero} = P/\Omega$ with $C_P$ from the table) or {&quot;kind&quot;: &quot;constant&quot;, &quot;Q_Nm&quot;: $Q$} (a constant torque, for a check with a closed form)</td></tr>
-<tr><th>returned key</th><th></th><th></th><th></th></tr>
-<tr><td><code>Q_aero_Nm</code></td><td>list of $n$ floats</td><td>N&middot;m</td><td>aerodynamic torque $Q_{aero}$</td></tr>
-<tr><td><code>Q_gen_Nm</code></td><td>list of $n$ floats</td><td>N&middot;m</td><td>generator torque $Q_{gen} = -k\Omega^2$ (negative: it brakes the rotor)</td></tr>
-<tr><td><code>dOmega_dt_rad_s2</code></td><td>list of $n$ floats</td><td>rad/s<sup>2</sup></td><td>angular acceleration $\mathrm{d}\Omega/\mathrm{d}t = (Q_{aero} + Q_{gen})/J$</td></tr>
-</table>
-<h3><code>simulate(turbine, wind, pitch_deg, Omega0_rad_s, t_end_s, dt_s)</code></h3>
-<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
-<tr><td><code>turbine</code></td><td>dict</td><td></td><td>the drivetrain and the rotor&#x27;s aerodynamics</td></tr>
-<tr><td><code>&nbsp;&nbsp;turbine[&quot;J_kg_m2&quot;]</code></td><td>float</td><td>kg&middot;m<sup>2</sup></td><td>inertia $J$ of rotor and drivetrain on the rotor (low-speed) shaft</td></tr>
-<tr><td><code>&nbsp;&nbsp;turbine[&quot;R_m&quot;]</code></td><td>float</td><td>m</td><td>rotor radius $R$</td></tr>
-<tr><td><code>&nbsp;&nbsp;turbine[&quot;rho_kg_m3&quot;]</code></td><td>float</td><td>kg/m<sup>3</sup></td><td>air density $\rho$</td></tr>
-<tr><td><code>&nbsp;&nbsp;turbine[&quot;k_gen_Nms2&quot;]</code></td><td>float</td><td>N&middot;m&middot;s<sup>2</sup></td><td>generator gain $k$ of the torque law $Q_{gen} = -k\Omega^2$</td></tr>
-<tr><td><code>&nbsp;&nbsp;turbine[&quot;aero&quot;]</code></td><td>dict</td><td></td><td>either {&quot;kind&quot;: &quot;table&quot;, &quot;cp_table&quot;: the performance table} ($Q_{aero} = P/\Omega$ with $C_P$ from the table) or {&quot;kind&quot;: &quot;constant&quot;, &quot;Q_Nm&quot;: $Q$} (a constant torque, for a check with a closed form)</td></tr>
-<tr><td><code>wind</code></td><td>dict</td><td></td><td>the wind history: linear in time between the points, constant beyond them (numpy.interp)</td></tr>
-<tr><td><code>&nbsp;&nbsp;wind[&quot;t_s&quot;]</code></td><td>list of $m$ floats</td><td>s</td><td>times of the points</td></tr>
-<tr><td><code>&nbsp;&nbsp;wind[&quot;U_m_s&quot;]</code></td><td>list of $m$ floats</td><td>m/s</td><td>wind speed at those times</td></tr>
-<tr><td><code>pitch_deg</code></td><td>float</td><td>deg</td><td>collective pitch $\beta$ (held fixed)</td></tr>
-<tr><td><code>Omega0_rad_s</code></td><td>float</td><td>rad/s</td><td>rotor speed at $t = 0$</td></tr>
-<tr><td><code>t_end_s</code></td><td>float</td><td>s</td><td>end time</td></tr>
-<tr><td><code>dt_s</code></td><td>float</td><td>s</td><td>fixed RK4 time step $h$</td></tr>
-<tr><th>returned key</th><th></th><th></th><th></th></tr>
-<tr><td><code>t_s</code></td><td>list of $N+1$ floats</td><td>s</td><td>times $0, h, 2h, \dots$ ($N$ = round(t_end_s/dt_s)); for the figures, not graded</td></tr>
-<tr><td><code>Omega_rad_s</code></td><td>list of $N+1$ floats</td><td>rad/s</td><td>rotor speed $\Omega$ at those times</td></tr>
-</table>
-</details>
+<p class="note"><span class="claude">The assignment (problem statement, equations, what to submit) is in your course homework.  This page only runs the checks.</span></p>
+
+<!--/STATIC-->
 
 <div class="bar">
   <button id="load-starter">Load the starter file</button>
@@ -189,6 +158,14 @@ async function start() {
 }
 
 function esc(s) { return s.replace(/[&<>]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;"}[c])); }
+// Claude's not-yet-reviewed texts (regex sources from the build: the review-marked texts of the
+// settings and page.md) drawn in dark blue wherever they appear in the results
+const CLAUDE = ["Your\\ rotor\\ speed\\ is\\ close\\ to\\ the\\ reference\\ but\\ not\\ equal,\\ and\\ the\\ difference\\ grows\\ where\\ the\\ speed\\ changes\\ fastest:\\ that\\ is\\ the\\ forward\\ Euler\\ method\\.\\ \\ Use\\ classical\\ RK4\\ \\(four\\ stages\\ per\\ step\\);\\ its\\ error\\ falls\\ 16\\ times\\ when\\ dt\\ halves,\\ Euler's\\ only\\ 2\\ times\\.", "Q_aero\\ =\\ P\\ /\\ Omega\\ with\\ P\\ =\\ \\(1/2\\)\\ rho\\ pi\\ R\\^2\\ U\\^3\\ cp\\(table,\\ lambda,\\ pitch\\)\\ and\\ lambda\\ =\\ Omega\\ R\\ /\\ U\\ \\(the\\ RADIUS\\);\\ for\\ the\\ constant\\-torque\\ aerodynamics,\\ the\\ turbine's\\ Q_Nm\\.\\ \\ A\\ value\\ about\\ Omega\\ times\\ too\\ large\\ is\\ the\\ power,\\ not\\ the\\ torque\\.", "Classical\\ RK4\\ with\\ the\\ wind\\ interpolated\\ at\\ each\\ stage's\\ time\\ \\(t,\\ t\\ \\+\\ dt/2,\\ t\\ \\+\\ dt/2,\\ t\\ \\+\\ dt\\)\\.\\ \\ Close\\ but\\ not\\ equal:\\ Euler,\\ or\\ the\\ wind\\ of\\ the\\ step's\\ start\\ used\\ in\\ every\\ stage\\.\\ \\ Far\\ off:\\ check\\ rotor_acceleration\\ first\\.", "Your\\ result\\ is\\ right\\ in\\ constant\\ wind\\ but\\ slightly\\ off\\ in\\ a\\ changing\\ wind:\\ evaluate\\ the\\ wind\\ at\\ each\\ RK4\\ stage's\\ own\\ time\\ \\(t,\\ t\\ \\+\\ dt/2,\\ t\\ \\+\\ dt/2,\\ t\\ \\+\\ dt\\),\\ not\\ at\\ the\\ step's\\ start\\ for\\ all\\ four\\.", "Why\\ the\\ region\\-2\\ generator\\ law\\ \\$Q_\\\\mathrm[^<]*?\\ =\\ \\-k\\ \\\\Omega\\^2\\$\\ makes\\ the\\ rotor\\ settle\\ at\\ the\\ best\\ tip\\-speed\\ ratio\\ in\\ a\\ steady\\ wind,\\ and\\ why\\ the\\ rotor\\ lags\\ behind\\ a\\ change\\ of\\ wind\\.", "The\\ rotor\\-speed\\ equation\\ \\$J\\ \\\\,\\ \\\\mathrm[^<]*?\\\\Omega/\\\\mathrm[^<]*?t\\ =\\ Q_\\\\mathrm[^<]*?\\ \\+\\ Q_\\\\mathrm[^<]*?\\$\\ and\\ the\\ relation\\ between\\ power\\ and\\ torque,\\ \\$P\\ =\\ Q\\ \\\\Omega\\$\\.", "Your\\ generator\\ torque\\ is\\ positive:\\ Q_gen\\ =\\ \\-k\\ Omega\\^2\\.\\ \\ With\\ a\\ positive\\ sign\\ the\\ generator\\ drives\\ the\\ rotor\\ instead\\ of\\ braking\\ it,\\ and\\ the\\ rotor\\ runs\\ away\\.", "Integrate\\ with\\ the\\ forward\\ Euler\\ method,\\ Omega_next\\ =\\ Omega\\ \\+\\ dt\\ f\\(t,\\ Omega\\),\\ which\\ is\\ simpler\\ and\\ accurate\\ enough\\ for\\ slow\\ rotor\\ dynamics\\.", "Use\\ closed\\-form\\ solutions\\ \\(constant\\ torque,\\ \\$Q\\ \\-\\ k\\\\Omega\\^2\\$\\)\\ and\\ the\\ figures\\ to\\ locate\\ errors\\ in\\ the\\ torques\\ and\\ in\\ the\\ integrator\\.", "Evaluate\\ the\\ aerodynamic\\ torque\\ from\\ a\\ \\$C_p\\$\\ table\\ and\\ integrate\\ an\\ ordinary\\ differential\\ equation\\ with\\ RK4,\\ with\\ a\\ time\\-varying\\ input\\.", "Your\\ aerodynamic\\ torque\\ is\\ about\\ Omega\\ times\\ too\\ large:\\ P\\ =\\ \\(1/2\\)\\ rho\\ pi\\ R\\^2\\ U\\^3\\ Cp\\ is\\ the\\ POWER;\\ the\\ torque\\ is\\ P\\ /\\ Omega\\.", "Your\\ aerodynamic\\ torque\\ is\\ wrong\\ at\\ every\\ point:\\ the\\ tip\\-speed\\ ratio\\ is\\ lambda\\ =\\ Omega\\ R\\ /\\ U\\ with\\ the\\ RADIUS,\\ not\\ the\\ diameter\\.", "Why\\ is\\ the\\ aerodynamic\\ torque\\ at\\ a\\ fixed\\ wind\\ largest\\ at\\ a\\ low\\ rotor\\ speed,\\ although\\ the\\ power\\ is\\ largest\\ near\\ \\$\\\\lambda\\^\\*\\$\\?", "The\\ assignment\\ \\(problem\\ statement,\\ equations,\\ what\\ to\\ submit\\)\\ is\\ in\\ your\\ course\\ homework\\.\\ \\ This\\ page\\ only\\ runs\\ the\\ checks\\.", "Q_aero\\ constant,\\ Q_gen\\ =\\ \\-k\\ Omega\\^2:\\ Omega\\ =\\ W\\ tanh\\(t/T\\ \\+\\ atanh\\(Omega_0/W\\)\\),\\ W\\ =\\ sqrt\\(Q/k\\),\\ T\\ =\\ J\\ /\\ sqrt\\(Q\\ k\\)\\.", "How\\ long\\ does\\ the\\ rotor\\ take\\ to\\ follow\\ the\\ wind\\ step,\\ and\\ how\\ does\\ that\\ compare\\ with\\ \\$\\\\tau\\ =\\ J\\ \\\\Omega\\ /\\ \\(3\\ Q\\)\\$\\?", "Judge\\ the\\ error\\ of\\ a\\ time\\ step:\\ compare\\ Euler\\ and\\ RK4\\ at\\ the\\ same\\ step,\\ and\\ the\\ rotor's\\ time\\ constant\\ with\\ the\\ step\\.", "Look\\ up\\ the\\ wind\\ speed\\ once\\ per\\ time\\ step,\\ at\\ the\\ start\\ of\\ the\\ step,\\ and\\ use\\ that\\ value\\ in\\ all\\ four\\ RK4\\ stages\\.", "A\\ tested\\ simulator\\ of\\ the\\ NREL\\ 5\\-MW's\\ rotor\\ speed\\ in\\ any\\ wind\\ history,\\ the\\ plant\\ that\\ controls\\ E\\-H\\ act\\ on\\.", "Add\\ the\\ generator\\ torque\\ as\\ k\\ Omega\\^2\\ \\(positive\\),\\ since\\ the\\ generator\\ and\\ the\\ rotor\\ turn\\ the\\ same\\ way\\.", "Table\\ aerodynamics\\ at\\ pitch\\ 0,\\ wind\\ 5\\ to\\ 12\\ m/s,\\ rotor\\ speeds\\ around\\ the\\ optimal\\ tip\\-speed\\ ratio\\.", "Another\\ wind\\ history\\ \\(ramps\\ and\\ gusts\\);\\ a\\ turbine\\ with\\ altered\\ inertia,\\ generator\\ gain\\ and\\ pitch\\.", "Take\\ the\\ aerodynamic\\ torque\\ as\\ \\(1/2\\)\\ rho\\ pi\\ R\\^2\\ U\\^3\\ Cp,\\ using\\ the\\ power\\ coefficient\\ directly\\.", "Q_gen\\ =\\ \\-k\\ Omega\\^2:\\ NEGATIVE,\\ because\\ the\\ generator\\ brakes\\ the\\ rotor\\ \\(it\\ takes\\ power\\ out\\)\\.", "Form\\ the\\ tip\\-speed\\ ratio\\ with\\ the\\ rotor\\ diameter,\\ lambda\\ =\\ Omega\\ D\\ /\\ U\\ with\\ D\\ =\\ 2\\ R_m\\.", "Why\\ a\\ large\\ rotor\\ responds\\ slowly:\\ the\\ time\\ constant\\ \\$\\\\tau\\ =\\ J\\ \\\\Omega\\ /\\ \\(3\\ Q\\)\\$\\.", "At\\ which\\ points\\ does\\ the\\ rotor\\ speed\\ up,\\ and\\ at\\ which\\ does\\ it\\ slow\\ down\\?\\ \\ Why\\?", "What\\ would\\ happen\\ to\\ the\\ curve\\ if\\ the\\ generator\\ torque\\ had\\ the\\ wrong\\ sign\\?", "Table\\ aerodynamics,\\ pitch\\ 0,\\ starting\\ at\\ 60\\ %\\ of\\ the\\ steady\\ rotor\\ speed\\.", "The\\ classical\\ fourth\\-order\\ Runge\\-Kutta\\ method\\ and\\ its\\ order\\ of\\ accuracy\\.", "A\\ turbine\\ with\\ altered\\ inertia\\ and\\ generator\\ gain,\\ at\\ pitch\\ 2\\ deg\\.", "dOmega/dt\\ =\\ \\(Q_aero\\ \\+\\ Q_gen\\)\\ /\\ J;\\ check\\ the\\ two\\ torques\\ first\\.", "The\\ wind\\ rises\\ from\\ 7\\ to\\ 10\\ m/s\\ over\\ one\\ second\\ at\\ t\\ =\\ 30\\ s\\.", "Why\\ does\\ the\\ rotor\\ approach\\ the\\ gray\\ line\\ and\\ not\\ overshoot\\ it\\?", "Q_aero\\ constant,\\ k\\ =\\ 0:\\ Omega\\ =\\ Omega_0\\ \\+\\ Q\\ t\\ /\\ J\\ exactly\\.", "sign\\ conventions;\\ what\\ makes\\ the\\ rotor\\ speed\\ settle\\ \\(stability\\)", "the\\ tip\\-speed\\ ratio;\\ reading\\ the\\ Cp\\ table\\ at\\ the\\ wrong\\ point", "integration\\ error\\ and\\ its\\ order;\\ why\\ RK4\\ at\\ the\\ same\\ step", "Q_aero\\ is\\ a\\ given\\ constant;\\ the\\ generator\\ law\\ as\\ usual\\.", "What\\ this\\ exercise\\ is\\ for\\ \\-\\-\\ learning\\ outcomes", "time\\-varying\\ inputs\\ in\\ a\\ multi\\-stage\\ integrator", "take\\ results\\ apart\\ to\\ find\\ causes\\ and\\ trends", "Score\\ on\\ the\\ visible\\ cases:\\ [^<]*?\\ of\\ [^<]*?", "Figures:\\ your\\ results\\ against\\ the\\ reference", "judge\\ results\\ and\\ designs\\ against\\ criteria", "explain\\ the\\ physics\\ in\\ your\\ own\\ words", "Additional\\ implementation\\ requirements:", "build\\ something\\ new\\ from\\ the\\ parts", "power\\ =\\ torque\\ x\\ angular\\ speed", "use\\ the\\ method\\ in\\ a\\ new\\ case", "recall\\ facts\\ and\\ equations"];
+if (CLAUDE.length) document.getElementById("claude-note").hidden = false;
+function tint(h) {
+  for (const p of CLAUDE) h = h.replace(new RegExp(p, "g"), m => `<span class="claude">${m}</span>`);
+  return h;
+}
 
 runBtn.onclick = async () => {
   runBtn.disabled = true;
@@ -227,7 +204,7 @@ runBtn.onclick = async () => {
         + ((f.follow_up || []).length ? `<details class="followup" open><summary><b>${esc(TEXT.follow_up_label)}</b> (click to collapse)</summary><ol>`
            + f.follow_up.map(q => `<li>${esc(q)}</li>`).join("") + `</ol></details>` : "") + `</figure>`;
     }
-    document.getElementById("results").innerHTML = html;
+    document.getElementById("results").innerHTML = tint(html);
     if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([document.getElementById("results")]);
     setStatus("Done.");
   } catch (err) { setStatus("Error: " + err); }

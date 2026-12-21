@@ -40,6 +40,8 @@
   table.iface { border-collapse: collapse; font-size: .9rem; margin: .2rem 0 .5rem; }
   table.iface th, table.iface td { border-bottom: 1px solid #e3e3e3; padding: .15rem .5rem; text-align: left; vertical-align: top; }
   table.iface th { background: #f4f4f4; }
+  .claude { color: rgb(0, 64, 140); }   /* Claude's draft, not yet reviewed (= \\claudecolor of the PDFs) */
+  .claude-note { font-size: .85rem; border-left: 3px solid rgb(0, 64, 140); background: #f3f6fb; padding: .3rem .6rem; }
 </style>
 </head>
 <body>
@@ -48,83 +50,22 @@
 <p class="attrib">Professor Brian J. Kirby, Cornell University, Sibley School of Mechanical and Aerospace Engineering</p>
 <!-- All text on this page comes from course.yaml (page:), assignment.yaml and page.md;
      see 3_support/docs/WHERE_TO_EDIT.md.  Do not type student-facing text here. -->
+<p class="claude-note" id="claude-note" hidden>Draft: text in <span class="claude">dark blue</span> was written by Claude and is not yet reviewed by the instructor.</p>
+<!--STATIC-->
 <p class="muted">Design tool page: your code runs in this browser (Python via Pyodide) on the visible test cases.  Nothing is uploaded.  Your code is kept in this browser between visits. This page is for practice, study, and iteration.  Cornell MAE4020/4021/5020 students: for class credit, submit <code>torque_law.py</code> on Gradescope.  The Gradescope Unit Test Harness will run these tests as well as a number of other tests to verify your code.</p>
 
-<details class="outcomes" open><summary><b>What this exercise is for -- learning outcomes</b> (click to collapse)</summary>
-<h3>Remember <span class='muted'>(recall facts and equations)</span></h3><ul><li>The regions of a variable-speed generator torque law: 1 (off), 1.5 (ramp), 2 ($k\Omega^2$), 2.5 (slip line), 3 (constant power $P/\Omega$).</li></ul>
-<h3>Understand <span class='muted'>(explain the physics in your own words)</span></h3><ul><li>Why $T = k\Omega^2$ holds the rotor at its best tip-speed ratio, why region 3 holds the power constant, and why regions 1.5 and 2.5 connect the others without jumps.</li><li>Why the controller filters the measured speed and limits the torque&#x27;s rate of change.</li></ul>
-<h3>Apply <span class='muted'>(use the method in a new case)</span></h3><ul><li>Derive the law&#x27;s connecting constants (synchronous speed, slopes, transition speed) from its primary parameters, and implement a sampled controller step by step.</li></ul>
-<h3>Analyze <span class='muted'>(take results apart to find causes and trends)</span></h3><ul><li>Locate errors from the figures: jumps in the torque at the cut-in or rated speed, a filtered speed that follows the noise, a torque that jumps at once.</li></ul>
-<h3>Evaluate <span class='muted'>(judge results and designs against criteria)</span></h3><ul><li>Compare the IEA 15-MW&#x27;s law with the ideal schedule of control C: where the law gives up a little power, and why.</li></ul>
-<h3>Create <span class='muted'>(build something new from the parts)</span></h3><ul><li>A tested generator torque controller for any turbine described by its law&#x27;s parameters, ready for the closed-loop simulations of controls F-H.</li></ul>
+<details class="outcomes" open><summary><b><span class="claude">What this exercise is for -- learning outcomes</span></b> (click to collapse)</summary>
+<h3>Remember <span class='muted'>(<span class="claude">recall facts and equations</span>)</span></h3><ul><li><span class="claude">The regions of a variable-speed generator torque law: 1 (off), 1.5 (ramp), 2 ($k\Omega^2$), 2.5 (slip line), 3 (constant power $P/\Omega$).</span></li></ul>
+<h3>Understand <span class='muted'>(<span class="claude">explain the physics in your own words</span>)</span></h3><ul><li><span class="claude">Why $T = k\Omega^2$ holds the rotor at its best tip-speed ratio, why region 3 holds the power constant, and why regions 1.5 and 2.5 connect the others without jumps.</span></li><li><span class="claude">Why the controller filters the measured speed and limits the torque&#x27;s rate of change.</span></li></ul>
+<h3>Apply <span class='muted'>(<span class="claude">use the method in a new case</span>)</span></h3><ul><li><span class="claude">Derive the law&#x27;s connecting constants (synchronous speed, slopes, transition speed) from its primary parameters, and implement a sampled controller step by step.</span></li></ul>
+<h3>Analyze <span class='muted'>(<span class="claude">take results apart to find causes and trends</span>)</span></h3><ul><li><span class="claude">Locate errors from the figures: jumps in the torque at the cut-in or rated speed, a filtered speed that follows the noise, a torque that jumps at once.</span></li></ul>
+<h3>Evaluate <span class='muted'>(<span class="claude">judge results and designs against criteria</span>)</span></h3><ul><li><span class="claude">Compare the IEA 15-MW&#x27;s law with the ideal schedule of control C: where the law gives up a little power, and why.</span></li></ul>
+<h3>Create <span class='muted'>(<span class="claude">build something new from the parts</span>)</span></h3><ul><li><span class="claude">A tested generator torque controller for any turbine described by its law&#x27;s parameters, ready for the closed-loop simulations of controls F-H.</span></li></ul>
 </details>
 
-<p class="note">The assignment (problem statement, equations, what to submit) is in your course homework.  This page only runs the checks.</p>
-<details class="interfaces" open><summary><b>Function interfaces -- what each function takes and returns</b> (click to collapse)</summary>
-<h3><code>generator_torque(Omega_f_rad_s, pitch_deg, params)</code></h3>
-<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
-<tr><td><code>Omega_f_rad_s</code></td><td>list of $n$ floats</td><td>rad/s</td><td>filtered rotor speeds $\Omega_f$</td></tr>
-<tr><td><code>pitch_deg</code></td><td>list of $n$ floats</td><td>deg</td><td>pitch $\beta$ at each speed</td></tr>
-<tr><td><code>params</code></td><td>dict</td><td></td><td>the torque law&#x27;s settings, all on the rotor (low-speed) shaft</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;Omega_cutin_rad_s&quot;]</code></td><td>float</td><td>rad/s</td><td>$\Omega_c$, the generator&#x27;s cut-in speed</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;Omega_rgn2_rad_s&quot;]</code></td><td>float</td><td>rad/s</td><td>$\Omega_2$, where region 2 starts</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;Omega_rated_rad_s&quot;]</code></td><td>float</td><td>rad/s</td><td>$\Omega_r$, where region 3 starts by speed</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;k_Nms2&quot;]</code></td><td>float</td><td>N&middot;m&middot;s<sup>2</sup></td><td>$k$, the region-2 gain ($Q = k\Omega^2$)</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;slip&quot;]</code></td><td>float</td><td></td><td>slip of the induction generator in region 2.5</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;P_mech_W&quot;]</code></td><td>float</td><td>W</td><td>$P$, the rated mechanical power</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;Q_max_Nm&quot;]</code></td><td>float</td><td>N&middot;m</td><td>$T_{\max}$, the torque limit</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;rate_max_Nm_s&quot;]</code></td><td>float</td><td>N&middot;m/s</td><td>torque rate limit (torque_step)</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;pitch_rgn3_deg&quot;]</code></td><td>float</td><td>deg</td><td>$\beta_3$, the pitch above which region 3 holds at any speed</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;filter_corner_rad_s&quot;]</code></td><td>float</td><td>rad/s</td><td>$\omega_c$, the corner of the speed filter (torque_step)</td></tr>
-<tr><th>returned key</th><th></th><th></th><th></th></tr>
-<tr><td><code>Q_gen_Nm</code></td><td>list of $n$ floats</td><td>N&middot;m</td><td>generator torque on the rotor, $Q_{gen} = -T$ (negative: it brakes the rotor)</td></tr>
-<tr><td><code>region</code></td><td>list of $n$ floats</td><td></td><td>control region: 1, 1.5, 2, 2.5 or 3</td></tr>
-</table>
-<h3><code>torque_step(state, Omega_meas_rad_s, pitch_deg, dt_s, params)</code></h3>
-<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
-<tr><td><code>state</code></td><td>dict or None</td><td></td><td>None on the first sample, else the new_state you returned last time</td></tr>
-<tr><td><code>Omega_meas_rad_s</code></td><td>float</td><td>rad/s</td><td>measured rotor speed of this sample</td></tr>
-<tr><td><code>pitch_deg</code></td><td>float</td><td>deg</td><td>pitch of this sample</td></tr>
-<tr><td><code>dt_s</code></td><td>float</td><td>s</td><td>sample interval $\Delta t$</td></tr>
-<tr><td><code>params</code></td><td>dict</td><td></td><td>the torque law&#x27;s settings, all on the rotor (low-speed) shaft</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;Omega_cutin_rad_s&quot;]</code></td><td>float</td><td>rad/s</td><td>$\Omega_c$, the generator&#x27;s cut-in speed</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;Omega_rgn2_rad_s&quot;]</code></td><td>float</td><td>rad/s</td><td>$\Omega_2$, where region 2 starts</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;Omega_rated_rad_s&quot;]</code></td><td>float</td><td>rad/s</td><td>$\Omega_r$, where region 3 starts by speed</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;k_Nms2&quot;]</code></td><td>float</td><td>N&middot;m&middot;s<sup>2</sup></td><td>$k$, the region-2 gain ($Q = k\Omega^2$)</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;slip&quot;]</code></td><td>float</td><td></td><td>slip of the induction generator in region 2.5</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;P_mech_W&quot;]</code></td><td>float</td><td>W</td><td>$P$, the rated mechanical power</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;Q_max_Nm&quot;]</code></td><td>float</td><td>N&middot;m</td><td>$T_{\max}$, the torque limit</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;rate_max_Nm_s&quot;]</code></td><td>float</td><td>N&middot;m/s</td><td>torque rate limit (torque_step)</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;pitch_rgn3_deg&quot;]</code></td><td>float</td><td>deg</td><td>$\beta_3$, the pitch above which region 3 holds at any speed</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;filter_corner_rad_s&quot;]</code></td><td>float</td><td>rad/s</td><td>$\omega_c$, the corner of the speed filter (torque_step)</td></tr>
-<tr><td colspan='4'><i>returns:</i> a tuple (outputs, new_state): outputs is a dict with the keys below; new_state is any dict you need at the next sample (e.g. the filtered speed and the torque)</td></tr>
-<tr><th>key of outputs</th><th></th><th></th><th></th></tr>
-<tr><td><code>Omega_f_rad_s</code></td><td>float</td><td>rad/s</td><td>filtered rotor speed $\Omega_f$</td></tr>
-<tr><td><code>Q_gen_Nm</code></td><td>float</td><td>N&middot;m</td><td>generator torque on the rotor after the rate limit</td></tr>
-<tr><td><code>region</code></td><td>float</td><td></td><td>control region of the law at the filtered speed</td></tr>
-</table>
-<h3><code>torque_controller(Omega_meas_rad_s, pitch_deg, dt_s, params)</code></h3>
-<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
-<tr><td><code>Omega_meas_rad_s</code></td><td>list of $n$ floats</td><td>rad/s</td><td>measured rotor speed history</td></tr>
-<tr><td><code>pitch_deg</code></td><td>list of $n$ floats</td><td>deg</td><td>pitch history</td></tr>
-<tr><td><code>dt_s</code></td><td>float</td><td>s</td><td>sample interval $\Delta t$</td></tr>
-<tr><td><code>params</code></td><td>dict</td><td></td><td>the torque law&#x27;s settings, all on the rotor (low-speed) shaft</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;Omega_cutin_rad_s&quot;]</code></td><td>float</td><td>rad/s</td><td>$\Omega_c$, the generator&#x27;s cut-in speed</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;Omega_rgn2_rad_s&quot;]</code></td><td>float</td><td>rad/s</td><td>$\Omega_2$, where region 2 starts</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;Omega_rated_rad_s&quot;]</code></td><td>float</td><td>rad/s</td><td>$\Omega_r$, where region 3 starts by speed</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;k_Nms2&quot;]</code></td><td>float</td><td>N&middot;m&middot;s<sup>2</sup></td><td>$k$, the region-2 gain ($Q = k\Omega^2$)</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;slip&quot;]</code></td><td>float</td><td></td><td>slip of the induction generator in region 2.5</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;P_mech_W&quot;]</code></td><td>float</td><td>W</td><td>$P$, the rated mechanical power</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;Q_max_Nm&quot;]</code></td><td>float</td><td>N&middot;m</td><td>$T_{\max}$, the torque limit</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;rate_max_Nm_s&quot;]</code></td><td>float</td><td>N&middot;m/s</td><td>torque rate limit (torque_step)</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;pitch_rgn3_deg&quot;]</code></td><td>float</td><td>deg</td><td>$\beta_3$, the pitch above which region 3 holds at any speed</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;filter_corner_rad_s&quot;]</code></td><td>float</td><td>rad/s</td><td>$\omega_c$, the corner of the speed filter (torque_step)</td></tr>
-<tr><th>returned key</th><th></th><th></th><th></th></tr>
-<tr><td><code>Omega_f_rad_s</code></td><td>list of $n$ floats</td><td>rad/s</td><td>filtered rotor speed at each sample</td></tr>
-<tr><td><code>Q_gen_Nm</code></td><td>list of $n$ floats</td><td>N&middot;m</td><td>generator torque on the rotor at each sample</td></tr>
-<tr><td><code>region</code></td><td>list of $n$ floats</td><td></td><td>control region at each sample</td></tr>
-</table>
-</details>
+<p class="note"><span class="claude">The assignment (problem statement, equations, what to submit) is in your course homework.  This page only runs the checks.</span></p>
+
+<!--/STATIC-->
 
 <div class="bar">
   <button id="load-starter">Load the starter file</button>
@@ -217,6 +158,14 @@ async function start() {
 }
 
 function esc(s) { return s.replace(/[&<>]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;"}[c])); }
+// Claude's not-yet-reviewed texts (regex sources from the build: the review-marked texts of the
+// settings and page.md) drawn in dark blue wherever they appear in the results
+const CLAUDE = ["Q_gen\\ =\\ \\-T,\\ NEGATIVE\\ \\(the\\ generator\\ brakes\\ the\\ rotor\\)\\.\\ \\ A\\ jump\\ between\\ k\\ Omega\\^2\\ and\\ P\\ /\\ Omega\\ means\\ region\\ 2\\.5\\ \\(the\\ slip\\ line\\ from\\ the\\ synchronous\\ speed\\ Omega_r\\ /\\ \\(1\\ \\+\\ slip\\)\\)\\ is\\ missing;\\ a\\ jump\\ at\\ the\\ cut\\-in\\ speed\\ means\\ region\\ 1\\.5\\ is\\ missing;\\ check\\ the\\ torque\\ limit\\ Q_max_Nm\\.", "Your\\ torque\\ jumps\\ from\\ k\\ Omega\\^2\\ straight\\ to\\ P\\ /\\ Omega\\ at\\ the\\ rated\\ speed:\\ region\\ 2\\.5\\ is\\ missing\\.\\ \\ The\\ slip\\ line\\ T\\ =\\ s25\\ \\(Omega\\ \\-\\ Omega_s\\)\\ joins\\ the\\ two\\ smoothly;\\ without\\ it\\ the\\ torque\\ \\(and\\ the\\ drivetrain\\ load\\)\\ jumps\\ by\\ a\\ large\\ step\\.", "Your\\ filtered\\ speed\\ follows\\ the\\ measurement\\ almost\\ without\\ delay:\\ the\\ weights\\ are\\ swapped\\.\\ \\ Omega_f\\ =\\ \\(1\\ \\-\\ a\\)\\ Omega_meas\\ \\+\\ a\\ Omega_f_previous\\ with\\ a\\ =\\ exp\\(\\-omega_c\\ dt\\)\\ close\\ to\\ 1\\.", "Why\\ \\$T\\ =\\ k\\\\Omega\\^2\\$\\ holds\\ the\\ rotor\\ at\\ its\\ best\\ tip\\-speed\\ ratio,\\ why\\ region\\ 3\\ holds\\ the\\ power\\ constant,\\ and\\ why\\ regions\\ 1\\.5\\ and\\ 2\\.5\\ connect\\ the\\ others\\ without\\ jumps\\.", "1,\\ 1\\.5,\\ 2,\\ 2\\.5\\ or\\ 3,\\ tested\\ in\\ this\\ order:\\ region\\ 3\\ if\\ the\\ speed\\ is\\ at\\ least\\ the\\ rated\\ speed\\ OR\\ the\\ pitch\\ is\\ at\\ least\\ pitch_rgn3_deg;\\ then\\ 1,\\ 1\\.5,\\ 2,\\ 2\\.5\\ by\\ speed\\.", "Derive\\ the\\ law's\\ connecting\\ constants\\ \\(synchronous\\ speed,\\ slopes,\\ transition\\ speed\\)\\ from\\ its\\ primary\\ parameters,\\ and\\ implement\\ a\\ sampled\\ controller\\ step\\ by\\ step\\.", "The\\ regions\\ of\\ a\\ variable\\-speed\\ generator\\ torque\\ law:\\ 1\\ \\(off\\),\\ 1\\.5\\ \\(ramp\\),\\ 2\\ \\(\\$k\\\\Omega\\^2\\$\\),\\ 2\\.5\\ \\(slip\\ line\\),\\ 3\\ \\(constant\\ power\\ \\$P/\\\\Omega\\$\\)\\.", "Locate\\ errors\\ from\\ the\\ figures:\\ jumps\\ in\\ the\\ torque\\ at\\ the\\ cut\\-in\\ or\\ rated\\ speed,\\ a\\ filtered\\ speed\\ that\\ follows\\ the\\ noise,\\ a\\ torque\\ that\\ jumps\\ at\\ once\\.", "Your\\ torque\\ jumps\\ at\\ once\\ to\\ the\\ law's\\ value:\\ limit\\ the\\ change\\ per\\ sample\\ to\\ rate_max_Nm_s\\ dt\\.\\ \\ A\\ torque\\ step\\ is\\ a\\ hammer\\ blow\\ on\\ the\\ gearbox\\.", "Your\\ law\\ ignores\\ the\\ pitch:\\ when\\ the\\ blades\\ are\\ pitched\\ \\(pitch\\ at\\ least\\ pitch_rgn3_deg\\),\\ the\\ torque\\ is\\ P\\ /\\ Omega\\ even\\ below\\ the\\ rated\\ speed\\.", "The\\ first\\ filtered\\ speed\\ equals\\ the\\ first\\ measurement;\\ then\\ Omega_f\\ =\\ \\(1\\ \\-\\ a\\)\\ Omega_meas\\ \\+\\ a\\ Omega_f_previous\\ with\\ a\\ =\\ exp\\(\\-omega_c\\ dt\\)\\.", "A\\ tested\\ generator\\ torque\\ controller\\ for\\ any\\ turbine\\ described\\ by\\ its\\ law's\\ parameters,\\ ready\\ for\\ the\\ closed\\-loop\\ simulations\\ of\\ controls\\ F\\-H\\.", "The\\ law\\ at\\ the\\ FILTERED\\ speed,\\ then\\ the\\ change\\ from\\ the\\ previous\\ sample\\ limited\\ to\\ rate_max_Nm_s\\ dt\\ \\(the\\ first\\ sample:\\ the\\ law\\ itself\\)\\.", "Speed\\ held\\ below\\ the\\ rated\\ speed\\ while\\ the\\ pitch\\ rises\\ past\\ the\\ region\\-3\\ threshold:\\ the\\ torque\\ moves\\ to\\ P\\ /\\ Omega\\ at\\ the\\ rate\\ limit\\.", "Your\\ torque\\ jumps\\ from\\ zero\\ to\\ k\\ Omega\\^2\\ at\\ the\\ cut\\-in\\ speed:\\ region\\ 1\\.5,\\ the\\ linear\\ ramp\\ s15\\ \\(Omega\\ \\-\\ Omega_c\\),\\ is\\ missing\\.", "Use\\ k\\ Omega\\^2\\ for\\ every\\ speed\\ between\\ the\\ region\\-2\\ speed\\ and\\ the\\ rated\\ speed;\\ the\\ induction\\-generator\\ slip\\ region\\ is\\ not\\ needed\\.", "The\\ assignment\\ \\(problem\\ statement,\\ equations,\\ what\\ to\\ submit\\)\\ is\\ in\\ your\\ course\\ homework\\.\\ \\ This\\ page\\ only\\ runs\\ the\\ checks\\.", "Compare\\ the\\ IEA\\ 15\\-MW's\\ law\\ with\\ the\\ ideal\\ schedule\\ of\\ control\\ C:\\ where\\ the\\ law\\ gives\\ up\\ a\\ little\\ power,\\ and\\ why\\.", "The\\ measured\\ speed\\ jumps\\ from\\ region\\ 2\\ to\\ above\\ rated:\\ the\\ filter\\ and\\ the\\ rate\\ limit\\ shape\\ the\\ response\\.", "Why\\ is\\ the\\ torque\\ limited\\ in\\ rate,\\ and\\ what\\ does\\ the\\ limit\\ do\\ to\\ the\\ rotor\\ speed\\ just\\ after\\ a\\ step\\?", "Filter\\ the\\ speed\\ with\\ Omega_f\\ =\\ a\\ Omega_meas\\ \\+\\ \\(1\\ \\-\\ a\\)\\ Omega_f_previous,\\ a\\ =\\ exp\\(\\-omega_c\\ dt\\)\\.", "Apply\\ the\\ torque\\ law's\\ value\\ directly\\ at\\ each\\ sample;\\ no\\ rate\\ limit\\ is\\ required\\ for\\ a\\ generator\\.", "Why\\ the\\ controller\\ filters\\ the\\ measured\\ speed\\ and\\ limits\\ the\\ torque's\\ rate\\ of\\ change\\.", "Rotor\\ speeds\\ below\\ the\\ rated\\ speed\\ with\\ pitch\\ 0\\.5\\ to\\ 3\\ deg:\\ region\\ 3\\ by\\ pitch\\.", "Why\\ does\\ region\\ 3\\ also\\ hold\\ when\\ the\\ blades\\ are\\ pitched,\\ below\\ the\\ rated\\ speed\\?", "The\\ measured\\ speed\\ rises\\ from\\ below\\ cut\\-in\\ to\\ above\\ rated\\ in\\ 60\\ s;\\ pitch\\ 0\\.", "Switch\\ the\\ generator\\ on\\ at\\ the\\ cut\\-in\\ speed\\ directly\\ with\\ T\\ =\\ k\\ Omega\\^2\\.", "How\\ long\\ does\\ the\\ filtered\\ speed\\ take\\ to\\ follow\\ a\\ step,\\ and\\ what\\ sets\\ it\\?", "Decide\\ region\\ 3\\ from\\ the\\ rotor\\ speed\\ alone,\\ Omega_f\\ \\&gt;=\\ Omega_rated\\.", "why\\ region\\ 2\\.5:\\ a\\ smooth\\ path\\ from\\ optimal\\ tracking\\ to\\ rated\\ power", "why\\ region\\ 1\\.5:\\ connecting\\ the\\ generator\\ without\\ a\\ torque\\ jump", "actuator\\ and\\ drivetrain\\ limits:\\ why\\ the\\ torque\\ rate\\ is\\ limited", "The\\ region\\ of\\ the\\ law\\ at\\ the\\ filtered\\ speed\\ and\\ the\\ pitch\\.", "Another\\ speed\\ and\\ pitch\\ history,\\ with\\ other\\ law\\ parameters\\.", "coordinating\\ the\\ torque\\ and\\ pitch\\ controllers\\ above\\ rated", "Every\\ region\\ of\\ the\\ IEA\\ 15\\-MW's\\ law,\\ at\\ pitch\\ 0\\.", "Why\\ does\\ the\\ torque\\ fall\\ with\\ speed\\ in\\ region\\ 3\\?", "What\\ sets\\ the\\ steepness\\ of\\ the\\ region\\-2\\.5\\ line\\?", "the\\ low\\-pass\\ filter:\\ smoothing\\ the\\ measured\\ speed", "A\\ law\\ with\\ other\\ parameters,\\ speeds\\ and\\ pitches\\.", "What\\ this\\ exercise\\ is\\ for\\ \\-\\-\\ learning\\ outcomes", "take\\ results\\ apart\\ to\\ find\\ causes\\ and\\ trends", "Score\\ on\\ the\\ visible\\ cases:\\ [^<]*?\\ of\\ [^<]*?", "Figures:\\ your\\ results\\ against\\ the\\ reference", "judge\\ results\\ and\\ designs\\ against\\ criteria", "explain\\ the\\ physics\\ in\\ your\\ own\\ words", "Additional\\ implementation\\ requirements:", "build\\ something\\ new\\ from\\ the\\ parts", "use\\ the\\ method\\ in\\ a\\ new\\ case", "recall\\ facts\\ and\\ equations"];
+if (CLAUDE.length) document.getElementById("claude-note").hidden = false;
+function tint(h) {
+  for (const p of CLAUDE) h = h.replace(new RegExp(p, "g"), m => `<span class="claude">${m}</span>`);
+  return h;
+}
 
 runBtn.onclick = async () => {
   runBtn.disabled = true;
@@ -255,7 +204,7 @@ runBtn.onclick = async () => {
         + ((f.follow_up || []).length ? `<details class="followup" open><summary><b>${esc(TEXT.follow_up_label)}</b> (click to collapse)</summary><ol>`
            + f.follow_up.map(q => `<li>${esc(q)}</li>`).join("") + `</ol></details>` : "") + `</figure>`;
     }
-    document.getElementById("results").innerHTML = html;
+    document.getElementById("results").innerHTML = tint(html);
     if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([document.getElementById("results")]);
     setStatus("Done.");
   } catch (err) { setStatus("Error: " + err); }

@@ -40,6 +40,8 @@
   table.iface { border-collapse: collapse; font-size: .9rem; margin: .2rem 0 .5rem; }
   table.iface th, table.iface td { border-bottom: 1px solid #e3e3e3; padding: .15rem .5rem; text-align: left; vertical-align: top; }
   table.iface th { background: #f4f4f4; }
+  .claude { color: rgb(0, 64, 140); }   /* Claude's draft, not yet reviewed (= \\claudecolor of the PDFs) */
+  .claude-note { font-size: .85rem; border-left: 3px solid rgb(0, 64, 140); background: #f3f6fb; padding: .3rem .6rem; }
 </style>
 </head>
 <body>
@@ -48,101 +50,22 @@
 <p class="attrib">Professor Brian J. Kirby, Cornell University, Sibley School of Mechanical and Aerospace Engineering</p>
 <!-- All text on this page comes from course.yaml (page:), assignment.yaml and page.md;
      see 3_support/docs/WHERE_TO_EDIT.md.  Do not type student-facing text here. -->
+<p class="claude-note" id="claude-note" hidden>Draft: text in <span class="claude">dark blue</span> was written by Claude and is not yet reviewed by the instructor.</p>
+<!--STATIC-->
 <p class="muted">Design tool page: your code runs in this browser (Python via Pyodide) on the visible test cases.  Nothing is uploaded.  Your code is kept in this browser between visits. This page is for practice, study, and iteration.  Cornell MAE4020/4021/5020 students: for class credit, submit <code>pitch_control.py</code> on Gradescope.  The Gradescope Unit Test Harness will run these tests as well as a number of other tests to verify your code.</p>
 
-<details class="outcomes" open><summary><b>What this exercise is for -- learning outcomes</b> (click to collapse)</summary>
-<h3>Remember <span class='muted'>(recall facts and equations)</span></h3><ul><li>The parts of a pitch controller: the speed error, proportional and integral action, the gain schedule, the pitch limits and rate limit, anti-windup.</li></ul>
-<h3>Understand <span class='muted'>(explain the physics in your own words)</span></h3><ul><li>Why pole placement on the rigid rotor gives $K_p \propto 2\zeta\omega_n$ and $K_i \propto \omega_n^2$, and why the gains must fall as the pitch grows.</li><li>Why a starting rotor needs the pitch of largest torque coefficient $C_Q$, not of largest $C_p$.</li></ul>
-<h3>Apply <span class='muted'>(use the method in a new case)</span></h3><ul><li>Compute scheduled gains from $\partial P/\partial\beta$, refine a table maximum with a parabola, and implement a sampled PI controller with a clamp and a rate-limited actuator.</li></ul>
-<h3>Analyze <span class='muted'>(take results apart to find causes and trends)</span></h3><ul><li>Locate errors from the figures: gains that grow with pitch, a pitch that moves the wrong way, a pitch that jumps, a start pitch that is too small.</li></ul>
-<h3>Evaluate <span class='muted'>(judge results and designs against criteria)</span></h3><ul><li>Judge the controller&#x27;s response to a sudden overspeed: how much the rate limit delays it, and what the integrator does after a long stretch below rated.</li></ul>
-<h3>Create <span class='muted'>(build something new from the parts)</span></h3><ul><li>A tested pitch controller for the IEA 15-MW, ready for the start-up and shutdown logic of control G.</li></ul>
+<details class="outcomes" open><summary><b><span class="claude">What this exercise is for -- learning outcomes</span></b> (click to collapse)</summary>
+<h3>Remember <span class='muted'>(<span class="claude">recall facts and equations</span>)</span></h3><ul><li><span class="claude">The parts of a pitch controller: the speed error, proportional and integral action, the gain schedule, the pitch limits and rate limit, anti-windup.</span></li></ul>
+<h3>Understand <span class='muted'>(<span class="claude">explain the physics in your own words</span>)</span></h3><ul><li><span class="claude">Why pole placement on the rigid rotor gives $K_p \propto 2\zeta\omega_n$ and $K_i \propto \omega_n^2$, and why the gains must fall as the pitch grows.</span></li><li><span class="claude">Why a starting rotor needs the pitch of largest torque coefficient $C_Q$, not of largest $C_p$.</span></li></ul>
+<h3>Apply <span class='muted'>(<span class="claude">use the method in a new case</span>)</span></h3><ul><li><span class="claude">Compute scheduled gains from $\partial P/\partial\beta$, refine a table maximum with a parabola, and implement a sampled PI controller with a clamp and a rate-limited actuator.</span></li></ul>
+<h3>Analyze <span class='muted'>(<span class="claude">take results apart to find causes and trends</span>)</span></h3><ul><li><span class="claude">Locate errors from the figures: gains that grow with pitch, a pitch that moves the wrong way, a pitch that jumps, a start pitch that is too small.</span></li></ul>
+<h3>Evaluate <span class='muted'>(<span class="claude">judge results and designs against criteria</span>)</span></h3><ul><li><span class="claude">Judge the controller&#x27;s response to a sudden overspeed: how much the rate limit delays it, and what the integrator does after a long stretch below rated.</span></li></ul>
+<h3>Create <span class='muted'>(<span class="claude">build something new from the parts</span>)</span></h3><ul><li><span class="claude">A tested pitch controller for the IEA 15-MW, ready for the start-up and shutdown logic of control G.</span></li></ul>
 </details>
 
-<p class="note">The assignment (problem statement, equations, what to submit) is in your course homework.  This page only runs the checks.</p>
-<details class="interfaces" open><summary><b>Function interfaces -- what each function takes and returns</b> (click to collapse)</summary>
-<h3><code>pitch_gains(beta_deg, params)</code></h3>
-<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
-<tr><td><code>beta_deg</code></td><td>list of $n$ floats</td><td>deg</td><td>pitch angles $\beta$ at which to give the gains</td></tr>
-<tr><td><code>params</code></td><td>dict</td><td></td><td>the pitch controller&#x27;s settings</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;J_kg_m2&quot;]</code></td><td>float</td><td>kg&middot;m<sup>2</sup></td><td>inertia $J$ of rotor and drivetrain on the rotor shaft</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;Omega_ref_rad_s&quot;]</code></td><td>float</td><td>rad/s</td><td>speed set point $\Omega_{ref}$ (rated speed)</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;dPdbeta0_W_rad&quot;]</code></td><td>float</td><td>W/rad</td><td>$\partial P/\partial\beta$ at zero pitch (negative), from the performance tables</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;theta_K_deg&quot;]</code></td><td>float</td><td>deg</td><td>$\theta_K$, the pitch at which $\partial P/\partial\beta$ doubles</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;wn_rad_s&quot;]</code></td><td>float</td><td>rad/s</td><td>natural frequency $\omega_n$ chosen for the closed speed loop</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;zeta&quot;]</code></td><td>float</td><td></td><td>damping ratio $\zeta$ chosen for the closed speed loop</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;schedule_range_deg&quot;]</code></td><td>list of 2 floats</td><td>deg</td><td>[lo, hi]: the pitch used in the schedule is held in this range</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;pitch_min_deg&quot;]</code></td><td>float</td><td>deg</td><td>lowest pitch (and lowest demand)</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;pitch_max_deg&quot;]</code></td><td>float</td><td>deg</td><td>highest pitch</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;rate_max_deg_s&quot;]</code></td><td>float</td><td>deg/s</td><td>largest pitch rate of the actuator</td></tr>
-<tr><th>returned key</th><th></th><th></th><th></th></tr>
-<tr><td><code>Kp_deg_s</code></td><td>list of $n$ floats</td><td>deg&middot;s/rad</td><td>proportional gain $K_p$: deg of pitch per rad/s of speed error</td></tr>
-<tr><td><code>Ki_deg</code></td><td>list of $n$ floats</td><td>deg/rad</td><td>integral gain $K_i$: deg of pitch per rad of integrated speed error</td></tr>
-</table>
-<h3><code>start_pitch(lambda_, table, pitch_min_deg, pitch_max_deg)</code></h3>
-<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
-<tr><td><code>lambda_</code></td><td>list of $n$ floats</td><td></td><td>tip-speed ratios $\lambda$ at which to give the start pitch</td></tr>
-<tr><td><code>table</code></td><td>dict</td><td></td><td>the performance table (windpower/data/tables/&lt;turbine&gt;.json)</td></tr>
-<tr><td><code>&nbsp;&nbsp;table[&quot;lambda&quot;]</code></td><td>list of $n_\lambda$ floats</td><td></td><td>tip-speed ratios of the rows</td></tr>
-<tr><td><code>&nbsp;&nbsp;table[&quot;pitch_deg&quot;]</code></td><td>list of $n_\beta$ floats</td><td>deg</td><td>pitch angles of the columns</td></tr>
-<tr><td><code>&nbsp;&nbsp;table[&quot;CQ&quot;]</code></td><td>$n_\lambda$ lists of $n_\beta$ floats</td><td></td><td>torque coefficient $C_Q(\lambda, \beta)$</td></tr>
-<tr><td><code>&nbsp;&nbsp;table[&quot;Cp&quot;]</code></td><td>$n_\lambda$ lists of $n_\beta$ floats</td><td></td><td>power coefficient $C_P(\lambda, \beta)$</td></tr>
-<tr><td><code>pitch_min_deg</code></td><td>float</td><td>deg</td><td>lowest allowed pitch</td></tr>
-<tr><td><code>pitch_max_deg</code></td><td>float</td><td>deg</td><td>highest allowed pitch</td></tr>
-<tr><th>returned key</th><th></th><th></th><th></th></tr>
-<tr><td><code>pitch_deg</code></td><td>list of $n$ floats</td><td>deg</td><td>start-up pitch: the pitch of largest $C_Q$ at each $\lambda$</td></tr>
-</table>
-<h3><code>pitch_step(state, Omega_f_rad_s, beta_deg, dt_s, params)</code></h3>
-<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
-<tr><td><code>state</code></td><td>dict or None</td><td></td><td>None on the first sample, else the new_state you returned last time</td></tr>
-<tr><td><code>Omega_f_rad_s</code></td><td>float</td><td>rad/s</td><td>filtered rotor speed $\Omega_f$ of this sample</td></tr>
-<tr><td><code>beta_deg</code></td><td>float</td><td>deg</td><td>ACTUAL pitch of this sample (the gains are scheduled on it)</td></tr>
-<tr><td><code>dt_s</code></td><td>float</td><td>s</td><td>sample interval $\Delta t$</td></tr>
-<tr><td><code>params</code></td><td>dict</td><td></td><td>as in pitch_gains, and:</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;J_kg_m2&quot;]</code></td><td>float</td><td>kg&middot;m<sup>2</sup></td><td>inertia $J$</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;Omega_ref_rad_s&quot;]</code></td><td>float</td><td>rad/s</td><td>speed set point $\Omega_{ref}$ (the gains always use it)</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;dPdbeta0_W_rad&quot;]</code></td><td>float</td><td>W/rad</td><td>$\partial P/\partial\beta$ at zero pitch</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;theta_K_deg&quot;]</code></td><td>float</td><td>deg</td><td>$\theta_K$</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;wn_rad_s&quot;]</code></td><td>float</td><td>rad/s</td><td>$\omega_n$</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;zeta&quot;]</code></td><td>float</td><td></td><td>$\zeta$</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;schedule_range_deg&quot;]</code></td><td>list of 2 floats</td><td>deg</td><td>schedule range</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;pitch_min_deg&quot;]</code></td><td>float</td><td>deg</td><td>lowest demand (in control H the supervisor raises it)</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;pitch_max_deg&quot;]</code></td><td>float</td><td>deg</td><td>highest demand</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;rate_max_deg_s&quot;]</code></td><td>float</td><td>deg/s</td><td>actuator rate limit (pitch_actuator)</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;Omega_set_rad_s&quot;]</code></td><td>optional float</td><td>rad/s</td><td>when present, the speed set point used in the error instead of $\Omega_{ref}$ (control H ramps it after a start)</td></tr>
-<tr><td colspan='4'><i>returns:</i> a tuple (outputs, new_state): outputs is a dict with the key below; new_state is any dict you need at the next sample (e.g. the integrator)</td></tr>
-<tr><th>key of outputs</th><th></th><th></th><th></th></tr>
-<tr><td><code>beta_dem_deg</code></td><td>float</td><td>deg</td><td>pitch demand $\beta_{dem}$</td></tr>
-</table>
-<h3><code>pitch_actuator(beta_deg, beta_dem_deg, dt_s, params)</code></h3>
-<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
-<tr><td><code>beta_deg</code></td><td>float</td><td>deg</td><td>pitch now</td></tr>
-<tr><td><code>beta_dem_deg</code></td><td>float</td><td>deg</td><td>pitch demand</td></tr>
-<tr><td><code>dt_s</code></td><td>float</td><td>s</td><td>time step $\Delta t$</td></tr>
-<tr><td><code>params</code></td><td>dict</td><td></td><td>as in pitch_gains (uses rate_max_deg_s, pitch_min_deg, pitch_max_deg)</td></tr>
-<tr><td colspan='4'><i>returns:</i> a float: the pitch (deg) after one step of the actuator</td></tr>
-</table>
-<h3><code>pitch_controller(Omega_f_rad_s, dt_s, params)</code></h3>
-<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
-<tr><td><code>Omega_f_rad_s</code></td><td>list of $n$ floats</td><td>rad/s</td><td>filtered rotor speed history</td></tr>
-<tr><td><code>dt_s</code></td><td>float</td><td>s</td><td>sample interval $\Delta t$</td></tr>
-<tr><td><code>params</code></td><td>dict</td><td></td><td>as in pitch_gains, and the starting pitch</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;J_kg_m2&quot;]</code></td><td>float</td><td>kg&middot;m<sup>2</sup></td><td>inertia $J$ of rotor and drivetrain on the rotor shaft</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;Omega_ref_rad_s&quot;]</code></td><td>float</td><td>rad/s</td><td>speed set point $\Omega_{ref}$ (rated speed)</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;dPdbeta0_W_rad&quot;]</code></td><td>float</td><td>W/rad</td><td>$\partial P/\partial\beta$ at zero pitch (negative), from the performance tables</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;theta_K_deg&quot;]</code></td><td>float</td><td>deg</td><td>$\theta_K$, the pitch at which $\partial P/\partial\beta$ doubles</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;wn_rad_s&quot;]</code></td><td>float</td><td>rad/s</td><td>natural frequency $\omega_n$ chosen for the closed speed loop</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;zeta&quot;]</code></td><td>float</td><td></td><td>damping ratio $\zeta$ chosen for the closed speed loop</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;schedule_range_deg&quot;]</code></td><td>list of 2 floats</td><td>deg</td><td>[lo, hi]: the pitch used in the schedule is held in this range</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;pitch_min_deg&quot;]</code></td><td>float</td><td>deg</td><td>lowest pitch (and lowest demand)</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;pitch_max_deg&quot;]</code></td><td>float</td><td>deg</td><td>highest pitch</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;rate_max_deg_s&quot;]</code></td><td>float</td><td>deg/s</td><td>largest pitch rate of the actuator</td></tr>
-<tr><td><code>&nbsp;&nbsp;params[&quot;beta0_deg&quot;]</code></td><td>float</td><td>deg</td><td>actual pitch at the first sample</td></tr>
-<tr><th>returned key</th><th></th><th></th><th></th></tr>
-<tr><td><code>beta_dem_deg</code></td><td>list of $n$ floats</td><td>deg</td><td>pitch demand at each sample</td></tr>
-<tr><td><code>beta_deg</code></td><td>list of $n$ floats</td><td>deg</td><td>actual pitch at each sample (before its move)</td></tr>
-</table>
-</details>
+<p class="note"><span class="claude">The assignment (problem statement, equations, what to submit) is in your course homework.  This page only runs the checks.</span></p>
+
+<!--/STATIC-->
 
 <div class="bar">
   <button id="load-starter">Load the starter file</button>
@@ -235,6 +158,14 @@ async function start() {
 }
 
 function esc(s) { return s.replace(/[&<>]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;"}[c])); }
+// Claude's not-yet-reviewed texts (regex sources from the build: the review-marked texts of the
+// settings and page.md) drawn in dark blue wherever they appear in the results
+const CLAUDE = ["Your\\ start\\ pitch\\ stays\\ at\\ the\\ pitch\\ limit,\\ fully\\ feathered,\\ at\\ every\\ tip\\-speed\\ ratio\\.\\ \\ A\\ feathered\\ blade\\ meets\\ the\\ wind\\ almost\\ edge\\-on\\ and\\ makes\\ almost\\ no\\ torque,\\ so\\ the\\ rotor\\ would\\ barely\\ start;\\ choose\\ at\\ each\\ tip\\-speed\\ ratio\\ the\\ pitch\\ of\\ largest\\ CQ,\\ which\\ falls\\ from\\ steep\\ at\\ a\\ standstill\\ to\\ the\\ running\\ pitch\\.", "Kp0\\ =\\ 2\\ zeta\\ w_n\\ J\\ Omega_ref\\ /\\ \\(\\-dP/dbeta_0\\)\\ in\\ rad\\ per\\ rad/s,\\ times\\ 180/pi\\ for\\ deg;\\ then\\ times\\ GK\\(beta\\)\\ =\\ 1\\ /\\ \\(1\\ \\+\\ beta\\ /\\ theta_K\\),\\ with\\ beta\\ held\\ within\\ schedule_range_deg\\.\\ \\ About\\ 57\\ times\\ too\\ small:\\ still\\ in\\ radians\\.", "e\\ =\\ Omega_f\\ \\-\\ Omega_ref\\ \\(positive\\ when\\ the\\ rotor\\ is\\ too\\ fast:\\ pitch\\ toward\\ feather\\);\\ I\\ starts\\ at\\ beta0\\ and\\ is\\ clamped\\ to\\ the\\ pitch\\ limits;\\ demand\\ =\\ clip\\(GK\\(beta\\)\\ Kp0\\ e\\ \\+\\ I,\\ limits\\),\\ with\\ GK\\ at\\ the\\ ACTUAL\\ pitch\\.", "At\\ each\\ table\\ tip\\-speed\\ ratio:\\ the\\ pitch\\ of\\ largest\\ CQ\\ \\(the\\ TORQUE\\ coefficient,\\ not\\ Cp\\)\\ within\\ the\\ limits,\\ refined\\ by\\ the\\ parabola\\ through\\ it\\ and\\ its\\ two\\ neighbors;\\ then\\ linear\\ interpolation\\ in\\ lambda\\.", "Your\\ gains\\ grow\\ with\\ pitch:\\ GK\\ =\\ 1\\ /\\ \\(1\\ \\+\\ beta/theta_K\\)\\.\\ \\ The\\ power\\ becomes\\ MORE\\ sensitive\\ to\\ pitch\\ as\\ the\\ pitch\\ grows,\\ so\\ the\\ gains\\ must\\ fall\\ to\\ keep\\ the\\ loop\\ the\\ same\\.", "Compute\\ scheduled\\ gains\\ from\\ \\$\\\\partial\\ P/\\\\partial\\\\beta\\$,\\ refine\\ a\\ table\\ maximum\\ with\\ a\\ parabola,\\ and\\ implement\\ a\\ sampled\\ PI\\ controller\\ with\\ a\\ clamp\\ and\\ a\\ rate\\-limited\\ actuator\\.", "Your\\ proportional\\ gain\\ is\\ off\\ by\\ the\\ factor\\ 2\\ zeta:\\ Kp0\\ =\\ 2\\ zeta\\ w_n\\ J\\ Omega_ref\\ /\\ \\(\\-dP/dbeta_0\\)\\.\\ \\ The\\ damping\\ ratio\\ sets\\ how\\ much\\ proportional\\ action\\ the\\ loop\\ needs\\.", "Why\\ pole\\ placement\\ on\\ the\\ rigid\\ rotor\\ gives\\ \\$K_p\\ \\\\propto\\ 2\\\\zeta\\\\omega_n\\$\\ and\\ \\$K_i\\ \\\\propto\\ \\\\omega_n\\^2\\$,\\ and\\ why\\ the\\ gains\\ must\\ fall\\ as\\ the\\ pitch\\ grows\\.", "Judge\\ the\\ controller's\\ response\\ to\\ a\\ sudden\\ overspeed:\\ how\\ much\\ the\\ rate\\ limit\\ delays\\ it,\\ and\\ what\\ the\\ integrator\\ does\\ after\\ a\\ long\\ stretch\\ below\\ rated\\.", "The\\ actual\\ pitch\\ moves\\ toward\\ the\\ demand\\ by\\ at\\ most\\ rate_max_deg_s\\ dt\\ per\\ sample;\\ the\\ first\\ entry\\ is\\ beta0\\ \\(the\\ pitch\\ before\\ the\\ first\\ sample's\\ move\\)\\.", "Locate\\ errors\\ from\\ the\\ figures:\\ gains\\ that\\ grow\\ with\\ pitch,\\ a\\ pitch\\ that\\ moves\\ the\\ wrong\\ way,\\ a\\ pitch\\ that\\ jumps,\\ a\\ start\\ pitch\\ that\\ is\\ too\\ small\\.", "The\\ parts\\ of\\ a\\ pitch\\ controller:\\ the\\ speed\\ error,\\ proportional\\ and\\ integral\\ action,\\ the\\ gain\\ schedule,\\ the\\ pitch\\ limits\\ and\\ rate\\ limit,\\ anti\\-windup\\.", "Your\\ pitch\\ moves\\ the\\ wrong\\ way:\\ e\\ =\\ Omega_f\\ \\-\\ Omega_ref,\\ so\\ a\\ rotor\\ that\\ is\\ too\\ fast\\ pitches\\ toward\\ feather\\ \\(larger\\ pitch\\)\\ and\\ sheds\\ power\\.", "For\\ the\\ start\\-up\\ schedule,\\ keep\\ the\\ blades\\ at\\ the\\ maximum\\ pitch\\ \\(fully\\ feathered\\)\\ at\\ every\\ tip\\-speed\\ ratio,\\ so\\ the\\ rotor\\ starts\\ gently\\.", "Ki0\\ =\\ w_n\\^2\\ J\\ Omega_ref\\ /\\ \\(\\-dP/dbeta_0\\),\\ in\\ deg\\ per\\ rad,\\ times\\ GK\\(beta\\)\\.\\ Gains\\ that\\ GROW\\ with\\ pitch\\ mean\\ the\\ schedule\\ is\\ inverted\\.", "The\\ assignment\\ \\(problem\\ statement,\\ equations,\\ what\\ to\\ submit\\)\\ is\\ in\\ your\\ course\\ homework\\.\\ \\ This\\ page\\ only\\ runs\\ the\\ checks\\.", "Your\\ gains\\ are\\ about\\ 57\\ times\\ too\\ small:\\ they\\ are\\ in\\ rad\\ per\\ rad/s,\\ but\\ the\\ pitch\\ is\\ in\\ degrees\\.\\ \\ Multiply\\ by\\ 180/pi\\.", "Below\\ rated\\ for\\ 30\\ s,\\ then\\ above:\\ the\\ clamp\\ keeps\\ the\\ integrator\\ at\\ the\\ minimum\\ pitch,\\ so\\ the\\ pitch\\ responds\\ at\\ once\\.", "A\\ tested\\ pitch\\ controller\\ for\\ the\\ IEA\\ 15\\-MW,\\ ready\\ for\\ the\\ start\\-up\\ and\\ shutdown\\ logic\\ of\\ control\\ G\\.", "Return\\ the\\ gains\\ in\\ radians\\ per\\ \\(rad/s\\)\\ and\\ radians\\ per\\ radian,\\ as\\ the\\ pole\\ placement\\ gives\\ them\\.", "Why\\ a\\ starting\\ rotor\\ needs\\ the\\ pitch\\ of\\ largest\\ torque\\ coefficient\\ \\$C_Q\\$,\\ not\\ of\\ largest\\ \\$C_p\\$\\.", "Schedule\\ the\\ gains\\ with\\ GK\\ =\\ 1\\ \\+\\ beta\\ /\\ theta_K,\\ so\\ the\\ controller\\ acts\\ harder\\ at\\ high\\ pitch\\.", "Your\\ pitch\\ jumps\\ to\\ the\\ demand\\ at\\ once:\\ the\\ actuator\\ moves\\ at\\ most\\ rate_max_deg_s\\ dt\\ per\\ sample\\.", "What\\ would\\ the\\ pitch\\ do\\ after\\ the\\ long\\ stretch\\ below\\ rated\\ without\\ the\\ clamp\\ on\\ the\\ integrator\\?", "The\\ speed\\ jumps\\ 10\\ %\\ above\\ the\\ set\\ point:\\ the\\ rate\\ limit\\ and\\ the\\ PI\\ shape\\ the\\ response\\.", "starting\\ torque:\\ the\\ pitch\\ that\\ gives\\ the\\ most\\ torque\\ changes\\ with\\ the\\ tip\\-speed\\ ratio", "Model\\ the\\ pitch\\ actuator\\ as\\ ideal:\\ the\\ pitch\\ equals\\ the\\ demand\\ at\\ every\\ sample\\.", "What\\ happens\\ to\\ the\\ gains'\\ ratio\\ \\$K_p/K_i\\$\\ as\\ the\\ pitch\\ changes,\\ and\\ why\\?", "Why\\ would\\ the\\ pitch\\ of\\ largest\\ \\$C_p\\$\\ be\\ a\\ poor\\ choice\\ at\\ standstill\\?", "Use\\ Kp0\\ =\\ w_n\\ J\\ Omega_ref\\ /\\ \\(\\-dP/dbeta_0\\)\\ for\\ the\\ proportional\\ gain\\.", "A\\ slow\\ ramp\\ of\\ the\\ filtered\\ speed\\ through\\ the\\ set\\ point\\ and\\ back\\.", "Scheduled\\ gains\\ at\\ eleven\\ pitches,\\ some\\ beyond\\ the\\ schedule's\\ range\\.", "Why\\ is\\ the\\ start\\-up\\ pitch\\ so\\ large\\ at\\ a\\ small\\ tip\\-speed\\ ratio\\?", "Other\\ inertia,\\ dP/dbeta,\\ theta_K,\\ natural\\ frequency\\ and\\ damping\\.", "The\\ start\\-up\\ pitch\\ at\\ fifteen\\ tip\\-speed\\ ratios,\\ 0\\.25\\ to\\ 12\\.", "pole\\ placement:\\ Kp\\ sets\\ the\\ damping,\\ Ki\\ the\\ natural\\ frequency", "Why\\ does\\ the\\ controller\\ need\\ smaller\\ gains\\ at\\ larger\\ pitch\\?", "Another\\ speed\\ history,\\ with\\ other\\ gains,\\ limits\\ and\\ rate\\.", "negative\\ feedback:\\ the\\ sign\\ that\\ makes\\ the\\ loop\\ stable", "Where\\ does\\ the\\ actual\\ pitch\\ lag\\ the\\ demand,\\ and\\ why\\?", "Define\\ the\\ speed\\ error\\ as\\ e\\ =\\ Omega_ref\\ \\-\\ Omega_f\\.", "What\\ this\\ exercise\\ is\\ for\\ \\-\\-\\ learning\\ outcomes", "actuator\\ limits:\\ why\\ the\\ pitch\\ rate\\ is\\ limited", "take\\ results\\ apart\\ to\\ find\\ causes\\ and\\ trends", "Score\\ on\\ the\\ visible\\ cases:\\ [^<]*?\\ of\\ [^<]*?", "Figures:\\ your\\ results\\ against\\ the\\ reference", "Other\\ tip\\-speed\\ ratios\\ and\\ pitch\\ limits\\.", "judge\\ results\\ and\\ designs\\ against\\ criteria", "gain\\ scheduling:\\ dP/dbeta\\ grows\\ with\\ pitch", "explain\\ the\\ physics\\ in\\ your\\ own\\ words", "Additional\\ implementation\\ requirements:", "build\\ something\\ new\\ from\\ the\\ parts", "use\\ the\\ method\\ in\\ a\\ new\\ case", "recall\\ facts\\ and\\ equations", "units\\ of\\ controller\\ gains"];
+if (CLAUDE.length) document.getElementById("claude-note").hidden = false;
+function tint(h) {
+  for (const p of CLAUDE) h = h.replace(new RegExp(p, "g"), m => `<span class="claude">${m}</span>`);
+  return h;
+}
 
 runBtn.onclick = async () => {
   runBtn.disabled = true;
@@ -273,7 +204,7 @@ runBtn.onclick = async () => {
         + ((f.follow_up || []).length ? `<details class="followup" open><summary><b>${esc(TEXT.follow_up_label)}</b> (click to collapse)</summary><ol>`
            + f.follow_up.map(q => `<li>${esc(q)}</li>`).join("") + `</ol></details>` : "") + `</figure>`;
     }
-    document.getElementById("results").innerHTML = html;
+    document.getElementById("results").innerHTML = tint(html);
     if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([document.getElementById("results")]);
     setStatus("Done.");
   } catch (err) { setStatus("Error: " + err); }

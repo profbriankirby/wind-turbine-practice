@@ -40,6 +40,8 @@
   table.iface { border-collapse: collapse; font-size: .9rem; margin: .2rem 0 .5rem; }
   table.iface th, table.iface td { border-bottom: 1px solid #e3e3e3; padding: .15rem .5rem; text-align: left; vertical-align: top; }
   table.iface th { background: #f4f4f4; }
+  .claude { color: rgb(0, 64, 140); }   /* Claude's draft, not yet reviewed (= \\claudecolor of the PDFs) */
+  .claude-note { font-size: .85rem; border-left: 3px solid rgb(0, 64, 140); background: #f3f6fb; padding: .3rem .6rem; }
 </style>
 </head>
 <body>
@@ -48,85 +50,22 @@
 <p class="attrib">Professor Brian J. Kirby, Cornell University, Sibley School of Mechanical and Aerospace Engineering</p>
 <!-- All text on this page comes from course.yaml (page:), assignment.yaml and page.md;
      see 3_support/docs/WHERE_TO_EDIT.md.  Do not type student-facing text here. -->
+<p class="claude-note" id="claude-note" hidden>Draft: text in <span class="claude">dark blue</span> was written by Claude and is not yet reviewed by the instructor.</p>
+<!--STATIC-->
 <p class="muted">Design tool page: your code runs in this browser (Python via Pyodide) on the visible test cases.  Nothing is uploaded.  Your code is kept in this browser between visits. This page is for practice, study, and iteration.  Cornell MAE4020/4021/5020 students: for class credit, submit <code>resource.py</code> on Gradescope.  The Gradescope Unit Test Harness will run these tests as well as a number of other tests to verify your code.</p>
 
-<details class="outcomes" open><summary><b>What this exercise is for -- learning outcomes</b> (click to collapse)</summary>
-<h3>Remember <span class='muted'>(recall facts and equations)</span></h3><ul><li>The Weibull distribution, its scale and shape parameters, the wind rose, the power law of shear, the capacity factor and the levelized cost of energy.</li></ul>
-<h3>Understand <span class='muted'>(explain the physics in your own words)</span></h3><ul><li>Why the mean wind alone does not set a turbine&#x27;s energy (the cube and the distribution), and why a steadier wind (larger $k$) changes the energy at the same mean.</li></ul>
-<h3>Apply <span class='muted'>(use the method in a new case)</span></h3><ul><li>Fit a Weibull distribution by maximum likelihood and by moments, build a sector wind rose, and integrate a power curve over a climate for the annual energy.</li></ul>
-<h3>Analyze <span class='muted'>(take results apart to find causes and trends)</span></h3><ul><li>Compare the climates and capacity factors of onshore and offshore farms and explain the differences.</li></ul>
-<h3>Evaluate <span class='muted'>(judge results and designs against criteria)</span></h3><ul><li>Judge a site from its annual energy and its cost of energy, and what the uncertainty of a one-year record means for that judgment.</li></ul>
-<h3>Create <span class='muted'>(build something new from the parts)</span></h3><ul><li>A resource module for your package windpower that turns wind records and a power curve into annual energy and cost of energy.</li></ul>
+<details class="outcomes" open><summary><b><span class="claude">What this exercise is for -- learning outcomes</span></b> (click to collapse)</summary>
+<h3>Remember <span class='muted'>(<span class="claude">recall facts and equations</span>)</span></h3><ul><li><span class="claude">The Weibull distribution, its scale and shape parameters, the wind rose, the power law of shear, the capacity factor and the levelized cost of energy.</span></li></ul>
+<h3>Understand <span class='muted'>(<span class="claude">explain the physics in your own words</span>)</span></h3><ul><li><span class="claude">Why the mean wind alone does not set a turbine&#x27;s energy (the cube and the distribution), and why a steadier wind (larger $k$) changes the energy at the same mean.</span></li></ul>
+<h3>Apply <span class='muted'>(<span class="claude">use the method in a new case</span>)</span></h3><ul><li><span class="claude">Fit a Weibull distribution by maximum likelihood and by moments, build a sector wind rose, and integrate a power curve over a climate for the annual energy.</span></li></ul>
+<h3>Analyze <span class='muted'>(<span class="claude">take results apart to find causes and trends</span>)</span></h3><ul><li><span class="claude">Compare the climates and capacity factors of onshore and offshore farms and explain the differences.</span></li></ul>
+<h3>Evaluate <span class='muted'>(<span class="claude">judge results and designs against criteria</span>)</span></h3><ul><li><span class="claude">Judge a site from its annual energy and its cost of energy, and what the uncertainty of a one-year record means for that judgment.</span></li></ul>
+<h3>Create <span class='muted'>(<span class="claude">build something new from the parts</span>)</span></h3><ul><li><span class="claude">A resource module for your package windpower that turns wind records and a power curve into annual energy and cost of energy.</span></li></ul>
 </details>
 
-<p class="note">The assignment (problem statement, equations, what to submit) is in your course homework.  This page only runs the checks.</p>
-<details class="interfaces" open><summary><b>Function interfaces -- what each function takes and returns</b> (click to collapse)</summary>
-<h3><code>weibull(U_m_s, A_m_s, k)</code></h3>
-<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
-<tr><td><code>U_m_s</code></td><td>list of $n$ floats</td><td>m/s</td><td>wind speeds</td></tr>
-<tr><td><code>A_m_s</code></td><td>float</td><td>m/s</td><td>Weibull scale parameter</td></tr>
-<tr><td><code>k</code></td><td>float</td><td></td><td>Weibull shape parameter</td></tr>
-<tr><th>returned key</th><th></th><th></th><th></th></tr>
-<tr><td><code>pdf</code></td><td>list of $n$ floats</td><td>s/m</td><td>probability density $f(U)$ (0 for $U \le 0$)</td></tr>
-<tr><td><code>cdf</code></td><td>list of $n$ floats</td><td></td><td>cumulative probability $F(U)$ (0 for $U \le 0$)</td></tr>
-</table>
-<h3><code>weibull_moments(U_m_s)</code></h3>
-<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
-<tr><td><code>U_m_s</code></td><td>list of $n$ floats</td><td>m/s</td><td>measured wind speeds (NaN and $U \le 0$ ignored)</td></tr>
-<tr><th>returned key</th><th></th><th></th><th></th></tr>
-<tr><td><code>A_m_s</code></td><td>float</td><td>m/s</td><td>scale parameter by the method of moments</td></tr>
-<tr><td><code>k</code></td><td>float</td><td></td><td>shape parameter by the method of moments</td></tr>
-</table>
-<h3><code>weibull_mle(U_m_s)</code></h3>
-<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
-<tr><td><code>U_m_s</code></td><td>list of $n$ floats</td><td>m/s</td><td>measured wind speeds (NaN and $U \le 0$ ignored)</td></tr>
-<tr><th>returned key</th><th></th><th></th><th></th></tr>
-<tr><td><code>A_m_s</code></td><td>float</td><td>m/s</td><td>scale parameter by maximum likelihood</td></tr>
-<tr><td><code>k</code></td><td>float</td><td></td><td>shape parameter by maximum likelihood</td></tr>
-</table>
-<h3><code>sector_rose(wd_deg, U_m_s, n_sectors)</code></h3>
-<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
-<tr><td><code>wd_deg</code></td><td>list of $n$ floats</td><td>deg</td><td>wind direction (from which it blows, clockwise from north) of each record</td></tr>
-<tr><td><code>U_m_s</code></td><td>list of $n$ floats</td><td>m/s</td><td>wind speed of each record</td></tr>
-<tr><td><code>n_sectors</code></td><td>int</td><td></td><td>number of direction sectors, centered on north</td></tr>
-<tr><th>returned key</th><th></th><th></th><th></th></tr>
-<tr><td><code>f</code></td><td>list of $s$ floats</td><td></td><td>frequency of each sector (they sum to 1)</td></tr>
-<tr><td><code>A_m_s</code></td><td>list of $s$ floats</td><td>m/s</td><td>Weibull scale of each sector (NaN with fewer than 10 records)</td></tr>
-<tr><td><code>k</code></td><td>list of $s$ floats</td><td></td><td>Weibull shape of each sector (NaN with fewer than 10 records)</td></tr>
-</table>
-<h3><code>shear(U1_m_s, z1_m, U2_m_s, z2_m, z_m)</code></h3>
-<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
-<tr><td><code>U1_m_s</code></td><td>float</td><td>m/s</td><td>mean wind speed at the lower height</td></tr>
-<tr><td><code>z1_m</code></td><td>float</td><td>m</td><td>lower height</td></tr>
-<tr><td><code>U2_m_s</code></td><td>float</td><td>m/s</td><td>mean wind speed at the upper height</td></tr>
-<tr><td><code>z2_m</code></td><td>float</td><td>m</td><td>upper height</td></tr>
-<tr><td><code>z_m</code></td><td>float</td><td>m</td><td>height to extrapolate to (the hub)</td></tr>
-<tr><th>returned key</th><th></th><th></th><th></th></tr>
-<tr><td><code>alpha</code></td><td>float</td><td></td><td>power-law shear exponent</td></tr>
-<tr><td><code>U_m_s</code></td><td>float</td><td>m/s</td><td>mean wind speed at height $z$</td></tr>
-</table>
-<h3><code>aep(power_U_m_s, power_kW, f, A_m_s, k, availability)</code></h3>
-<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
-<tr><td><code>power_U_m_s</code></td><td>list of $m$ floats</td><td>m/s</td><td>wind speeds of the power table (increasing)</td></tr>
-<tr><td><code>power_kW</code></td><td>list of $m$ floats</td><td>kW</td><td>electrical power at those wind speeds</td></tr>
-<tr><td><code>f</code></td><td>list of $s$ floats</td><td></td><td>sector frequencies</td></tr>
-<tr><td><code>A_m_s</code></td><td>list of $s$ floats</td><td>m/s</td><td>sector Weibull scales (NaN: sector skipped)</td></tr>
-<tr><td><code>k</code></td><td>list of $s$ floats</td><td></td><td>sector Weibull shapes</td></tr>
-<tr><td><code>availability</code></td><td>float</td><td></td><td>fraction of the time the turbine can run</td></tr>
-<tr><th>returned key</th><th></th><th></th><th></th></tr>
-<tr><td><code>AEP_kWh</code></td><td>float</td><td>kWh</td><td>annual energy of one turbine without wakes</td></tr>
-<tr><td><code>CF</code></td><td>float</td><td></td><td>capacity factor</td></tr>
-</table>
-<h3><code>lcoe(capex_per_kW, fcr, opex_per_kW_yr, aep_MWh_per_MW)</code></h3>
-<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
-<tr><td><code>capex_per_kW</code></td><td>float</td><td>USD/kW</td><td>capital expenditure</td></tr>
-<tr><td><code>fcr</code></td><td>float</td><td></td><td>fixed charge rate (a fraction per year)</td></tr>
-<tr><td><code>opex_per_kW_yr</code></td><td>float</td><td>USD/kW/yr</td><td>operating expenditure</td></tr>
-<tr><td><code>aep_MWh_per_MW</code></td><td>float</td><td>MWh/MW/yr</td><td>net annual energy per MW of rating</td></tr>
-<tr><th>returned key</th><th></th><th></th><th></th></tr>
-<tr><td><code>LCOE_per_MWh</code></td><td>float</td><td>USD/MWh</td><td>levelized cost of energy</td></tr>
-</table>
-</details>
+<p class="note"><span class="claude">The assignment (problem statement, equations, what to submit) is in your course homework.  This page only runs the checks.</span></p>
+
+<!--/STATIC-->
 
 <div class="bar">
   <button id="load-starter">Load the starter file</button>
@@ -219,6 +158,14 @@ async function start() {
 }
 
 function esc(s) { return s.replace(/[&<>]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;"}[c])); }
+// Claude's not-yet-reviewed texts (regex sources from the build: the review-marked texts of the
+// settings and page.md) drawn in dark blue wherever they appear in the results
+const CLAUDE = ["Why\\ the\\ mean\\ wind\\ alone\\ does\\ not\\ set\\ a\\ turbine's\\ energy\\ \\(the\\ cube\\ and\\ the\\ distribution\\),\\ and\\ why\\ a\\ steadier\\ wind\\ \\(larger\\ \\$k\\$\\)\\ changes\\ the\\ energy\\ at\\ the\\ same\\ mean\\.", "Solve\\ sum\\ U\\^k\\ ln\\ U\\ /\\ sum\\ U\\^k\\ \\-\\ 1/k\\ \\-\\ mean\\(ln\\ U\\)\\ =\\ 0\\ for\\ k\\ by\\ Newton's\\ method\\ \\(start\\ from\\ the\\ moments\\ k;\\ stop\\ when\\ the\\ step\\ is\\ below\\ 1e\\-10\\ k\\)\\.", "Fit\\ a\\ Weibull\\ distribution\\ by\\ maximum\\ likelihood\\ and\\ by\\ moments,\\ build\\ a\\ sector\\ wind\\ rose,\\ and\\ integrate\\ a\\ power\\ curve\\ over\\ a\\ climate\\ for\\ the\\ annual\\ energy\\.", "The\\ Weibull\\ distribution,\\ its\\ scale\\ and\\ shape\\ parameters,\\ the\\ wind\\ rose,\\ the\\ power\\ law\\ of\\ shear,\\ the\\ capacity\\ factor\\ and\\ the\\ levelized\\ cost\\ of\\ energy\\.", "8766\\ h\\ x\\ availability\\ x\\ sum_s\\ f_s\\ integral_0\\^30\\ P\\(U\\)\\ f_s\\(U\\)\\ dU\\ \\(trapezoid,\\ step\\ 0\\.05\\ m/s;\\ P\\ by\\ numpy\\.interp\\ with\\ 0\\ outside\\ the\\ table\\)\\.", "Judge\\ a\\ site\\ from\\ its\\ annual\\ energy\\ and\\ its\\ cost\\ of\\ energy,\\ and\\ what\\ the\\ uncertainty\\ of\\ a\\ one\\-year\\ record\\ means\\ for\\ that\\ judgment\\.", "A\\ resource\\ module\\ for\\ your\\ package\\ windpower\\ that\\ turns\\ wind\\ records\\ and\\ a\\ power\\ curve\\ into\\ annual\\ energy\\ and\\ cost\\ of\\ energy\\.", "The\\ assignment\\ \\(problem\\ statement,\\ equations,\\ what\\ to\\ submit\\)\\ is\\ in\\ your\\ course\\ homework\\.\\ \\ This\\ page\\ only\\ runs\\ the\\ checks\\.", "Compare\\ the\\ climates\\ and\\ capacity\\ factors\\ of\\ onshore\\ and\\ offshore\\ farms\\ and\\ explain\\ the\\ differences\\.", "The\\ mean\\ of\\ a\\ Weibull\\ distribution\\ is\\ A\\ Gamma\\(1\\ \\+\\ 1/k\\),\\ so\\ A\\ =\\ mean\\ /\\ Gamma\\(1\\ \\+\\ 1/k\\)\\.", "alpha\\ =\\ ln\\(U2/U1\\)\\ /\\ ln\\(z2/z1\\):\\ the\\ exponent\\ of\\ the\\ height,\\ from\\ the\\ ratio\\ of\\ the\\ speeds\\.", "k\\ =\\ \\(sigma\\ /\\ mean\\)\\^\\(\\-1\\.086\\):\\ a\\ steadier\\ wind\\ \\(smaller\\ sigma/mean\\)\\ has\\ a\\ LARGER\\ k\\.", "Where\\ does\\ the\\ density\\ peak,\\ and\\ why\\ is\\ that\\ not\\ the\\ wind\\ that\\ makes\\ the\\ most\\ energy\\?", "Which\\ wind\\ speeds\\ contribute\\ the\\ most\\ energy,\\ and\\ why\\ not\\ the\\ most\\ frequent\\ ones\\?", "Sectors\\ of\\ width\\ 360/n\\ CENTERED\\ on\\ 0:\\ floor\\(\\(theta\\ mod\\ 360\\ \\+\\ w/2\\)/w\\)\\ mod\\ n\\.", "The\\ north\\ sector\\ is\\ centered\\ on\\ 0\\ deg:\\ add\\ half\\ a\\ sector\\ width\\ before\\ dividing\\.", "k\\ =\\ \\(sigma\\ /\\ mean\\)\\^\\(\\-1\\.086\\),\\ sigma\\ with\\ numpy's\\ default\\ \\(population\\)\\ std\\.", "Weight\\ each\\ sector's\\ energy\\ by\\ its\\ frequency\\ f_s:\\ the\\ sectors\\ share\\ the\\ year\\.", "By\\ how\\ much\\ would\\ a\\ 10\\ %\\ higher\\ capacity\\ factor\\ lower\\ the\\ cost\\ of\\ energy\\?", "The\\ fixed\\ charge\\ rate\\ is\\ a\\ fraction\\ \\(0\\.065\\),\\ not\\ a\\ percentage\\ \\(6\\.5\\)\\.", "f\\(U\\)\\ =\\ \\(k/A\\)\\(U/A\\)\\^\\(k\\-1\\)\\ exp\\(\\-\\(U/A\\)\\^k\\),\\ 0\\ for\\ U\\ \\&lt;=\\ 0\\.", "Your\\ weibull_mle\\ on\\ each\\ sector's\\ speeds\\ \\(NaN\\ with\\ fewer\\ than\\ 10\\)\\.", "CapEx,\\ FCR\\ and\\ OpEx\\ from\\ the\\ NREL\\ Cost\\ of\\ Wind\\ Energy\\ Review\\ 2024\\.", "\\(CapEx\\ x\\ FCR\\ \\+\\ OpEx\\)\\ /\\ AEP\\ per\\ MW\\ x\\ 1000,\\ FCR\\ as\\ a\\ fraction\\.", "Where\\ in\\ the\\ distribution\\ do\\ the\\ two\\ fits\\ differ\\ most,\\ and\\ why\\?", "How\\ would\\ the\\ prevailing\\ direction\\ guide\\ the\\ layout\\ of\\ a\\ farm\\?", "The\\ farm's\\ power\\ curve\\ and\\ sector\\ climate;\\ availability\\ 97\\ %\\.", "Assign\\ each\\ direction\\ to\\ sector\\ floor\\(theta\\ /\\ \\(360\\ /\\ n\\)\\)\\.", "A\\ =\\ \\(mean\\ U\\^k\\)\\^\\(1/k\\)\\ at\\ the\\ k\\ of\\ maximum\\ likelihood\\.", "Take\\ the\\ scale\\ parameter\\ A\\ equal\\ to\\ the\\ mean\\ wind\\ speed\\.", "Compute\\ the\\ shear\\ exponent\\ as\\ ln\\(z2/z1\\)\\ /\\ ln\\(U2/U1\\)\\.", "F\\(U\\)\\ =\\ 1\\ \\-\\ exp\\(\\-\\(U/A\\)\\^k\\),\\ 0\\ for\\ U\\ \\&lt;=\\ 0\\.", "Add\\ up\\ the\\ energy\\ of\\ every\\ sector\\ without\\ weighting\\.", "The\\ maximum\\-likelihood\\ A\\ and\\ k\\ of\\ the\\ farm's\\ wind\\.", "Compute\\ k\\ as\\ \\(sigma\\ /\\ mean\\)\\ to\\ the\\ power\\ 1\\.086\\.", "the\\ shape\\ parameter\\ and\\ the\\ variability\\ of\\ the\\ wind", "What\\ this\\ exercise\\ is\\ for\\ \\-\\-\\ learning\\ outcomes", "A\\ =\\ mean\\ /\\ Gamma\\(1\\ \\+\\ 1/k\\)\\ \\(math\\.gamma\\)\\.", "take\\ results\\ apart\\ to\\ find\\ causes\\ and\\ trends", "Score\\ on\\ the\\ visible\\ cases:\\ [^<]*?\\ of\\ [^<]*?", "Two\\ measuring\\ heights\\ \\(illustrative\\ mast\\)\\.", "Figures:\\ your\\ results\\ against\\ the\\ reference", "the\\ year\\ divided\\ among\\ the\\ wind\\ directions", "judge\\ results\\ and\\ designs\\ against\\ criteria", "Why\\ is\\ \\$A\\$\\ larger\\ than\\ the\\ mean\\ wind\\?", "sectors\\ centered\\ on\\ the\\ compass\\ directions", "Your\\ weibull_mle\\ on\\ each\\ sector's\\ speeds\\.", "the\\ scale\\ parameter\\ is\\ not\\ the\\ mean\\ wind", "Use\\ the\\ fixed\\ charge\\ rate\\ in\\ percent\\.", "explain\\ the\\ physics\\ in\\ your\\ own\\ words", "Additional\\ implementation\\ requirements:", "Why\\ is\\ shear\\ weaker\\ over\\ the\\ sea\\?", "The\\ records'\\ directions\\ and\\ speeds\\.", "build\\ something\\ new\\ from\\ the\\ parts", "alpha\\ =\\ ln\\(U2/U1\\)\\ /\\ ln\\(z2/z1\\)\\.", "Other\\ records\\ and\\ sector\\ counts\\.", "units\\ of\\ the\\ fixed\\ charge\\ rate", "use\\ the\\ method\\ in\\ a\\ new\\ case", "the\\ power\\ law\\ of\\ wind\\ shear", "AEP\\ /\\ \\(8766\\ h\\ x\\ max\\ P\\)\\.", "U\\(z\\)\\ =\\ U2\\ \\(z/z2\\)\\^alpha\\.", "Other\\ curves\\ and\\ climates\\.", "recall\\ facts\\ and\\ equations", "Other\\ costs\\ and\\ energies\\.", "Other\\ A,\\ k\\ and\\ speeds\\.", "Every\\ valid\\ record\\.", "Other\\ samples\\.", "Other\\ masts\\."];
+if (CLAUDE.length) document.getElementById("claude-note").hidden = false;
+function tint(h) {
+  for (const p of CLAUDE) h = h.replace(new RegExp(p, "g"), m => `<span class="claude">${m}</span>`);
+  return h;
+}
 
 runBtn.onclick = async () => {
   runBtn.disabled = true;
@@ -257,7 +204,7 @@ runBtn.onclick = async () => {
         + ((f.follow_up || []).length ? `<details class="followup" open><summary><b>${esc(TEXT.follow_up_label)}</b> (click to collapse)</summary><ol>`
            + f.follow_up.map(q => `<li>${esc(q)}</li>`).join("") + `</ol></details>` : "") + `</figure>`;
     }
-    document.getElementById("results").innerHTML = html;
+    document.getElementById("results").innerHTML = tint(html);
     if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([document.getElementById("results")]);
     setStatus("Done.");
   } catch (err) { setStatus("Error: " + err); }

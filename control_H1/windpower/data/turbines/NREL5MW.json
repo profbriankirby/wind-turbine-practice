@@ -3,9 +3,9 @@
   "turbine": "NREL5MW",
   "name": "NREL 5-MW",
   "version": "2026-12-12",
-  "generated_by": "SCRIPTS/turbine_courseware/scripts/make_turbine_sheets.py",
+  "generated_by": "SCRIPTS/turbine_courseware/3_support/scripts/make_turbine_sheets.py",
   "sources_sha256": {
-   "turbine_dynamics config": "c9a7e03dc2f0b0dcc8b63893935ad4b7de8b5ee78c16bd17bad2903dfd98328d",
+   "turbine_dynamics config": "a1668fb9bb83f95b2467d6cbf4edce74390521350e7da395e7ecb6177dd459cb",
    "control aerodynamics table": "da7725a676f9a9d7f9c09503e8fc32c1ccea59ec626876cde774e40498e3a186",
    "ROSCO DISCON.IN": "5930369e0d8a35d5f2d1f26356a14243c9b5b9c40495255ca2580bb2d712cb17"
   }
@@ -210,6 +210,25 @@
   "overspeed_trip": 1.200000651,
   "shutdown_rate_deg_s": 1.249047993
  },
+ "tower": {
+  "note": "first fore-aft and side-side modes of tower + rotor-nacelle assembly on the foundation, each a 1-DOF oscillator in the tower-top displacement (turbine_dynamics step 10h, tdyn.control.tower_damping)",
+  "fore_aft": {
+   "f_Hz": 0.3156908238,
+   "m_kg": 444465.8525,
+   "zeta": 0.01,
+   "k_N_m": 1748727.155,
+   "phi_hub": 1.039176579
+  },
+  "side_side": {
+   "f_Hz": 0.3126800239,
+   "m_kg": 456660.874,
+   "zeta": 0.01,
+   "k_N_m": 1762600.193,
+   "phi_roll_rad_m": -0.02018052282
+  },
+  "shaft_above_top_m": 1.96256,
+  "hub_above_base_m": 89.56256
+ },
  "reference": {
   "note": "values the students compute; kept as the reference answers",
   "lambda_star": {
@@ -252,6 +271,7 @@
   "drivetrain": "turbine_dynamics step 10a (inertia from the structure) and 10b (brake: ServoDyn for the 5-MW, ILLUSTRATIVE for the 15-MW)",
   "torque_law": "turbine_dynamics step 10c (DISCON.F90 for the 5-MW; ServoDyn simple VS + ROSCO + Jonkman's rules for the 15-MW)",
   "pitch_control": "turbine_dynamics step 10d (Jonkman et al. 2009 for the 5-MW; w_n and zeta ILLUSTRATIVE for the 15-MW)",
-  "supervisor": "turbine_dynamics step 10e (ROSCO shutdown settings; start ramp and 15-MW cut-in ILLUSTRATIVE)"
+  "supervisor": "turbine_dynamics step 10e (ROSCO shutdown settings; start ramp and 15-MW cut-in ILLUSTRATIVE)",
+  "tower": "turbine_dynamics step 10h (tower_modes of the tower + RNA on its foundation; damping from the ElastoDyn tower file)"
  }
 }

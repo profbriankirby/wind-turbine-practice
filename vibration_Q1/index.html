@@ -40,6 +40,8 @@
   table.iface { border-collapse: collapse; font-size: .9rem; margin: .2rem 0 .5rem; }
   table.iface th, table.iface td { border-bottom: 1px solid #e3e3e3; padding: .15rem .5rem; text-align: left; vertical-align: top; }
   table.iface th { background: #f4f4f4; }
+  .claude { color: rgb(0, 64, 140); }   /* Claude's draft, not yet reviewed (= \\claudecolor of the PDFs) */
+  .claude-note { font-size: .85rem; border-left: 3px solid rgb(0, 64, 140); background: #f3f6fb; padding: .3rem .6rem; }
 </style>
 </head>
 <body>
@@ -48,100 +50,22 @@
 <p class="attrib">Professor Brian J. Kirby, Cornell University, Sibley School of Mechanical and Aerospace Engineering</p>
 <!-- All text on this page comes from course.yaml (page:), assignment.yaml and page.md;
      see 3_support/docs/WHERE_TO_EDIT.md.  Do not type student-facing text here. -->
+<p class="claude-note" id="claude-note" hidden>Draft: text in <span class="claude">dark blue</span> was written by Claude and is not yet reviewed by the instructor.</p>
+<!--STATIC-->
 <p class="muted">Design tool page: your code runs in this browser (Python via Pyodide) on the visible test cases.  Nothing is uploaded.  Your code is kept in this browser between visits. This page is for practice, study, and iteration.  Cornell MAE4020/4021/5020 students: for class credit, submit <code>forced_response.py</code> on Gradescope.  The Gradescope Unit Test Harness will run these tests as well as a number of other tests to verify your code.</p>
 
-<details class="outcomes" open><summary><b>What this exercise is for -- learning outcomes</b> (click to collapse)</summary>
-<h3>Remember <span class='muted'>(recall facts and equations)</span></h3><ul><li>The sources of once-per-revolution (1P) loading (mass and pitch imbalance), the dynamic amplification factor, aerodynamic damping, and the damage-equivalent load.</li></ul>
-<h3>Understand <span class='muted'>(explain the physics in your own words)</span></h3><ul><li>Why the response to a mass imbalance grows as $\Omega^2$ and peaks where 1P meets a tower frequency, and why a turbine&#x27;s fore-aft motion is damped mostly by the air.</li><li>Why a flexible tower can carry more or less fatigue load than a rigid one in the same wind.</li></ul>
-<h3>Apply <span class='muted'>(use the method in a new case)</span></h3><ul><li>Integrate modal equations in time with the Newmark average-acceleration method and compute damage-equivalent loads by rainflow counting.</li></ul>
-<h3>Analyze <span class='muted'>(take results apart to find causes and trends)</span></h3><ul><li>Compare the fatigue loads of the flexible and the rigid turbine bin by bin, and find where the dynamics add damage.</li></ul>
-<h3>Evaluate <span class='muted'>(judge results and designs against criteria)</span></h3><ul><li>Re-check the tower-base weld under the dynamic loads and judge whether the tower sized from rigid loads lasts its design life.</li></ul>
-<h3>Create <span class='muted'>(build something new from the parts)</span></h3><ul><li>A forced-response module for your package windpower, closing the loop from the turbine&#x27;s modes to its fatigue life.</li></ul>
+<details class="outcomes" open><summary><b><span class="claude">What this exercise is for -- learning outcomes</span></b> (click to collapse)</summary>
+<h3>Remember <span class='muted'>(<span class="claude">recall facts and equations</span>)</span></h3><ul><li><span class="claude">The sources of once-per-revolution (1P) loading (mass and pitch imbalance), the dynamic amplification factor, aerodynamic damping, and the damage-equivalent load.</span></li></ul>
+<h3>Understand <span class='muted'>(<span class="claude">explain the physics in your own words</span>)</span></h3><ul><li><span class="claude">Why the response to a mass imbalance grows as $\Omega^2$ and peaks where 1P meets a tower frequency, and why a turbine&#x27;s fore-aft motion is damped mostly by the air.</span></li><li><span class="claude">Why a flexible tower can carry more or less fatigue load than a rigid one in the same wind.</span></li></ul>
+<h3>Apply <span class='muted'>(<span class="claude">use the method in a new case</span>)</span></h3><ul><li><span class="claude">Integrate modal equations in time with the Newmark average-acceleration method and compute damage-equivalent loads by rainflow counting.</span></li></ul>
+<h3>Analyze <span class='muted'>(<span class="claude">take results apart to find causes and trends</span>)</span></h3><ul><li><span class="claude">Compare the fatigue loads of the flexible and the rigid turbine bin by bin, and find where the dynamics add damage.</span></li></ul>
+<h3>Evaluate <span class='muted'>(<span class="claude">judge results and designs against criteria</span>)</span></h3><ul><li><span class="claude">Re-check the tower-base weld under the dynamic loads and judge whether the tower sized from rigid loads lasts its design life.</span></li></ul>
+<h3>Create <span class='muted'>(<span class="claude">build something new from the parts</span>)</span></h3><ul><li><span class="claude">A forced-response module for your package windpower, closing the loop from the turbine&#x27;s modes to its fatigue life.</span></li></ul>
 </details>
 
-<p class="note">The assignment (problem statement, equations, what to submit) is in your course homework.  This page only runs the checks.</p>
-<details class="interfaces" open><summary><b>Function interfaces -- what each function takes and returns</b> (click to collapse)</summary>
-<h3><code>imbalance_response(rpm, dS_kgm, f_Hz, m_modal_kg, zeta)</code></h3>
-<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
-<tr><td><code>rpm</code></td><td>list of $n$ floats</td><td>rpm</td><td>rotor speeds $n$</td></tr>
-<tr><td><code>dS_kgm</code></td><td>float</td><td>kg&middot;m</td><td>residual first mass moment of the rotor (the imbalance)</td></tr>
-<tr><td><code>f_Hz</code></td><td>float</td><td>Hz</td><td>natural frequency of the tower&#x27;s side-side mode</td></tr>
-<tr><td><code>m_modal_kg</code></td><td>float</td><td>kg</td><td>its modal mass, with the tower-top deflection as the coordinate</td></tr>
-<tr><td><code>zeta</code></td><td>float</td><td></td><td>its damping ratio</td></tr>
-<tr><th>returned key</th><th></th><th></th><th></th></tr>
-<tr><td><code>F_N</code></td><td>list of $n$ floats</td><td>N</td><td>imbalance force $\Delta S\,\Omega^2$ at each speed</td></tr>
-<tr><td><code>DAF</code></td><td>list of $n$ floats</td><td></td><td>dynamic amplification factor at each speed</td></tr>
-<tr><td><code>x_m</code></td><td>list of $n$ floats</td><td>m</td><td>steady amplitude of the tower-top deflection at each speed</td></tr>
-</table>
-<h3><code>pitch_imbalance(rho, R_m, U_m_s, dCT_dbeta_per_rad, dtheta_deg, r_T_m, n_blades)</code></h3>
-<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
-<tr><td><code>rho</code></td><td>float</td><td>kg/m<sup>3</sup></td><td>air density</td></tr>
-<tr><td><code>R_m</code></td><td>float</td><td>m</td><td>rotor radius</td></tr>
-<tr><td><code>U_m_s</code></td><td>float</td><td>m/s</td><td>wind speed</td></tr>
-<tr><td><code>dCT_dbeta_per_rad</code></td><td>float</td><td>1/rad</td><td>slope of the rotor&#x27;s thrust coefficient with pitch</td></tr>
-<tr><td><code>dtheta_deg</code></td><td>float</td><td>deg</td><td>pitch error of the one blade</td></tr>
-<tr><td><code>r_T_m</code></td><td>float</td><td>m</td><td>radius of the blade&#x27;s center of thrust</td></tr>
-<tr><td><code>n_blades</code></td><td>int</td><td></td><td>number of blades</td></tr>
-<tr><th>returned key</th><th></th><th></th><th></th></tr>
-<tr><td><code>dT_blade_N</code></td><td>float</td><td>N</td><td>the mis-pitched blade&#x27;s change of thrust</td></tr>
-<tr><td><code>M_1P_Nm</code></td><td>float</td><td>N&middot;m</td><td>the rotating moment it makes (1P tilt and yaw)</td></tr>
-</table>
-<h3><code>aero_damping(lambda_, CT, U_m_s, Omega_rad_s, R_m, rho, m_modal_kg, f_Hz)</code></h3>
-<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
-<tr><td><code>lambda_</code></td><td>list of $n$ floats</td><td></td><td>tip-speed ratios of the table</td></tr>
-<tr><td><code>CT</code></td><td>list of $n$ floats</td><td></td><td>thrust coefficients at those ratios (the operating pitch)</td></tr>
-<tr><td><code>U_m_s</code></td><td>float</td><td>m/s</td><td>wind speed</td></tr>
-<tr><td><code>Omega_rad_s</code></td><td>float</td><td>rad/s</td><td>rotor speed</td></tr>
-<tr><td><code>R_m</code></td><td>float</td><td>m</td><td>rotor radius</td></tr>
-<tr><td><code>rho</code></td><td>float</td><td>kg/m<sup>3</sup></td><td>air density</td></tr>
-<tr><td><code>m_modal_kg</code></td><td>float</td><td>kg</td><td>modal mass of the fore-aft mode</td></tr>
-<tr><td><code>f_Hz</code></td><td>float</td><td>Hz</td><td>its natural frequency</td></tr>
-<tr><th>returned key</th><th></th><th></th><th></th></tr>
-<tr><td><code>lambda</code></td><td>float</td><td></td><td>the operating tip-speed ratio $\Omega R/U$</td></tr>
-<tr><td><code>CT</code></td><td>float</td><td></td><td>$C_T$ at that ratio (linear interpolation)</td></tr>
-<tr><td><code>dCT_dlambda</code></td><td>float</td><td></td><td>its slope (central difference, step 0.01)</td></tr>
-<tr><td><code>dTdU_N_s_m</code></td><td>float</td><td>N&middot;s/m</td><td>thrust change per wind-speed change at constant rotor speed and pitch</td></tr>
-<tr><td><code>zeta_aero</code></td><td>float</td><td></td><td>aerodynamic damping ratio of the fore-aft mode</td></tr>
-</table>
-<h3><code>newmark_modal(t_s, F_N, m_kg, f_Hz, zeta, x0, v0)</code></h3>
-<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
-<tr><td><code>t_s</code></td><td>list of $n$ floats</td><td>s</td><td>equally spaced times</td></tr>
-<tr><td><code>F_N</code></td><td>list of $n$ floats, or $n$ lists of $k$ floats</td><td>N</td><td>modal force of each of the $k$ modes at each time</td></tr>
-<tr><td><code>m_kg</code></td><td>float or list of $k$ floats</td><td>kg</td><td>modal masses</td></tr>
-<tr><td><code>f_Hz</code></td><td>float or list of $k$ floats</td><td>Hz</td><td>natural frequencies</td></tr>
-<tr><td><code>zeta</code></td><td>float or list of $k$ floats</td><td></td><td>damping ratios</td></tr>
-<tr><td><code>x0</code></td><td>float or list of $k$ floats</td><td>m</td><td>initial displacements</td></tr>
-<tr><td><code>v0</code></td><td>float or list of $k$ floats</td><td>m/s</td><td>initial velocities</td></tr>
-<tr><th>returned key</th><th></th><th></th><th></th></tr>
-<tr><td><code>x_m</code></td><td>$n$ lists of $k$ floats</td><td>m</td><td>modal displacement of each mode at each time</td></tr>
-</table>
-<h3><code>dynamic_amplification(M_qs_Nm, M_dyn_Nm, m, n_eq)</code></h3>
-<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
-<tr><td><code>M_qs_Nm</code></td><td>list of $n$ floats</td><td>N&middot;m</td><td>the rigid (quasi-static) moment history</td></tr>
-<tr><td><code>M_dyn_Nm</code></td><td>list of $n$ floats</td><td>N&middot;m</td><td>the flexible (dynamic) moment history of the same wind</td></tr>
-<tr><td><code>m</code></td><td>float</td><td></td><td>S-N slope of the damage-equivalent load</td></tr>
-<tr><td><code>n_eq</code></td><td>float</td><td></td><td>equivalent number of cycles</td></tr>
-<tr><th>returned key</th><th></th><th></th><th></th></tr>
-<tr><td><code>DEL_qs_Nm</code></td><td>float</td><td>N&middot;m</td><td>damage-equivalent load of the rigid history</td></tr>
-<tr><td><code>DEL_dyn_Nm</code></td><td>float</td><td>N&middot;m</td><td>damage-equivalent load of the flexible history</td></tr>
-<tr><td><code>ratio</code></td><td>float</td><td></td><td>DEL_dyn / DEL_qs, the dynamic amplification of fatigue</td></tr>
-</table>
-<h3><code>lifetime_recheck(DEL_bins_Nm, probs, n_eq_10min, life_years, W_m3, dsigma_C_Pa, m, gamma_F, gamma_M)</code></h3>
-<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
-<tr><td><code>DEL_bins_Nm</code></td><td>list of $b$ floats</td><td>N&middot;m</td><td>damage-equivalent moment of each wind bin, n_eq_10min cycles per 10 minutes</td></tr>
-<tr><td><code>probs</code></td><td>list of $b$ floats</td><td></td><td>probability of each bin</td></tr>
-<tr><td><code>n_eq_10min</code></td><td>float</td><td></td><td>equivalent cycles per 10 minutes</td></tr>
-<tr><td><code>life_years</code></td><td>float</td><td>years</td><td>design life</td></tr>
-<tr><td><code>W_m3</code></td><td>float</td><td>m<sup>3</sup></td><td>section modulus of the welded section</td></tr>
-<tr><td><code>dsigma_C_Pa</code></td><td>float</td><td>Pa</td><td>detail category: stress range at 2e6 cycles</td></tr>
-<tr><td><code>m</code></td><td>float</td><td></td><td>slope of the S-N curve</td></tr>
-<tr><td><code>gamma_F</code></td><td>float</td><td></td><td>partial factor on the loads</td></tr>
-<tr><td><code>gamma_M</code></td><td>float</td><td></td><td>partial factor on the fatigue strength</td></tr>
-<tr><th>returned key</th><th></th><th></th><th></th></tr>
-<tr><td><code>damage</code></td><td>float</td><td></td><td>Miner damage over the design life</td></tr>
-<tr><td><code>life_years</code></td><td>float</td><td>years</td><td>the life at which the damage reaches 1</td></tr>
-</table>
-</details>
+<p class="note"><span class="claude">The assignment (problem statement, equations, what to submit) is in your course homework.  This page only runs the checks.</span></p>
+
+<!--/STATIC-->
 
 <div class="bar">
   <button id="load-starter">Load the starter file</button>
@@ -234,6 +158,14 @@ async function start() {
 }
 
 function esc(s) { return s.replace(/[&<>]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;"}[c])); }
+// Claude's not-yet-reviewed texts (regex sources from the build: the review-marked texts of the
+// settings and page.md) drawn in dark blue wherever they appear in the results
+const CLAUDE = ["Average\\ acceleration:\\ a_0\\ from\\ the\\ equation\\ at\\ t\\ =\\ 0;\\ k\\^\\ =\\ k\\ \\+\\ 2c/dt\\ \\+\\ 4m/dt\\^2;\\ F\\^\\ =\\ F_\\(n\\+1\\)\\ \\+\\ m\\ \\(4x/dt\\^2\\ \\+\\ 4v/dt\\ \\+\\ a\\)\\ \\+\\ c\\ \\(2x/dt\\ \\+\\ v\\);\\ x_\\(n\\+1\\)\\ =\\ F\\^/k\\^;\\ then\\ v\\ and\\ a\\.", "Above\\ rated\\ the\\ pitch\\ controller\\ changes\\ the\\ blades'\\ pitch\\ when\\ the\\ wind\\ changes:\\ how\\ can\\ that\\ lower\\ the\\ fore\\-aft\\ damping\\ this\\ frozen\\-pitch\\ model\\ computes,\\ or\\ even\\ make\\ it\\ negative\\?", "Why\\ the\\ response\\ to\\ a\\ mass\\ imbalance\\ grows\\ as\\ \\$\\\\Omega\\^2\\$\\ and\\ peaks\\ where\\ 1P\\ meets\\ a\\ tower\\ frequency,\\ and\\ why\\ a\\ turbine's\\ fore\\-aft\\ motion\\ is\\ damped\\ mostly\\ by\\ the\\ air\\.", "The\\ sources\\ of\\ once\\-per\\-revolution\\ \\(1P\\)\\ loading\\ \\(mass\\ and\\ pitch\\ imbalance\\),\\ the\\ dynamic\\ amplification\\ factor,\\ aerodynamic\\ damping,\\ and\\ the\\ damage\\-equivalent\\ load\\.", "Where\\ does\\ the\\ one\\-mode\\ moment\\ differ\\ from\\ turbine_dynamics'\\ flexible\\ moment,\\ and\\ which\\ of\\ its\\ modes\\ or\\ effects\\ does\\ the\\ one\\-mode\\ model\\ leave\\ out\\?", "Rainflow\\ as\\ in\\ sizing\\ I\\ \\(ASTM\\ E1049\\ three\\-point\\ method;\\ residue\\ and\\ starting\\-point\\ cycles\\ count\\ half\\):\\ DEL\\ =\\ \\(sum\\ n_i\\ S_i\\^m\\ /\\ N_eq\\)\\^\\(1/m\\)\\.", "dT/dU\\ =\\ rho\\ A\\ U\\ \\[C_T\\ \\-\\ \\(lambda\\ /\\ 2\\)\\ dC_T/dlambda\\]:\\ a\\ gust\\ raises\\ U\\ and\\ also\\ lowers\\ lambda\\ \\(the\\ rotor\\ speed\\ is\\ held\\),\\ which\\ changes\\ C_T\\.", "S_i\\ =\\ gamma_F\\ DEL_i\\ /\\ W;\\ N_i\\ =\\ 2e6\\ \\(dsigma_C\\ /\\ \\(gamma_M\\ S_i\\)\\)\\^m;\\ D\\ =\\ sum\\ p_i\\ \\(life\\ x\\ 52\\ 596\\ ten\\-minute\\ periods\\)\\ n_eq\\ /\\ N_i\\.", "Integrate\\ modal\\ equations\\ in\\ time\\ with\\ the\\ Newmark\\ average\\-acceleration\\ method\\ and\\ compute\\ damage\\-equivalent\\ loads\\ by\\ rainflow\\ counting\\.", "Re\\-check\\ the\\ tower\\-base\\ weld\\ under\\ the\\ dynamic\\ loads\\ and\\ judge\\ whether\\ the\\ tower\\ sized\\ from\\ rigid\\ loads\\ lasts\\ its\\ design\\ life\\.", "The\\ assignment\\ \\(problem\\ statement,\\ equations,\\ what\\ to\\ submit\\)\\ is\\ in\\ your\\ course\\ homework\\.\\ \\ This\\ page\\ only\\ runs\\ the\\ checks\\.", "The\\ average\\-acceleration\\ rule\\ keeps\\ the\\ amplitude\\ exactly\\ but\\ lengthens\\ the\\ period:\\ by\\ how\\ much\\ at\\ 20\\ steps\\ per\\ period\\?", "Compare\\ the\\ fatigue\\ loads\\ of\\ the\\ flexible\\ and\\ the\\ rigid\\ turbine\\ bin\\ by\\ bin,\\ and\\ find\\ where\\ the\\ dynamics\\ add\\ damage\\.", "A\\ forced\\-response\\ module\\ for\\ your\\ package\\ windpower,\\ closing\\ the\\ loop\\ from\\ the\\ turbine's\\ modes\\ to\\ its\\ fatigue\\ life\\.", "At\\ constant\\ rotor\\ speed\\ a\\ gust\\ also\\ lowers\\ lambda\\ =\\ Omega\\ R\\ /\\ U:\\ include\\ \\-\\(lambda\\ /\\ 2\\)\\ dC_T/dlambda\\ in\\ dT/dU\\.", "The\\ tower\\ was\\ sized\\ \\(family\\ L\\)\\ from\\ rigid\\ loads:\\ what\\ does\\ the\\ re\\-check\\ say,\\ and\\ what\\ would\\ you\\ change\\?", "Why\\ does\\ a\\ balanced\\ rotor\\ still\\ have\\ a\\ small\\ residual\\ imbalance,\\ and\\ how\\ is\\ it\\ measured\\ in\\ the\\ field\\?", "Start\\ from\\ the\\ acceleration\\ the\\ equation\\ gives\\ at\\ t\\ =\\ 0:\\ a_0\\ =\\ \\(F_0\\ \\-\\ c\\ v_0\\ \\-\\ k\\ x_0\\)\\ /\\ m\\.", "The\\ rigid\\ tower\\-base\\ moment\\ divided\\ by\\ the\\ tower\\ height,\\ with\\ structural\\ and\\ aerodynamic\\ damping\\.", "Why\\ does\\ a\\ pitch\\ error\\ show\\ in\\ the\\ nacelle's\\ tilt\\ and\\ yaw\\ rather\\ than\\ in\\ the\\ fore\\-aft\\ thrust\\?", "Why\\ a\\ flexible\\ tower\\ can\\ carry\\ more\\ or\\ less\\ fatigue\\ load\\ than\\ a\\ rigid\\ one\\ in\\ the\\ same\\ wind\\.", "0\\.5\\ %\\ of\\ one\\ blade's\\ first\\ mass\\ moment,\\ from\\ standstill\\ to\\ 20\\ %\\ above\\ the\\ maximum\\ speed\\.", "dT_b\\ =\\ \\(1/2\\)\\ rho\\ pi\\ R\\^2\\ U\\^2\\ \\(dC_T/dbeta\\)\\ d_theta\\ /\\ N_b,\\ with\\ d_theta\\ in\\ radians\\.", "How\\ can\\ the\\ flexible\\ tower\\ carry\\ LESS\\ fatigue\\ load\\ than\\ the\\ rigid\\ one\\ at\\ some\\ winds\\?", "\\[C_T\\(lambda\\ \\+\\ 0\\.01\\)\\ \\-\\ C_T\\(lambda\\ \\-\\ 0\\.01\\)\\]\\ /\\ 0\\.02,\\ each\\ by\\ numpy\\.interp\\.", "The\\ centrifugal\\ force\\ needs\\ Omega\\ in\\ rad/s:\\ Omega\\ =\\ 2\\ pi\\ n\\ /\\ 60,\\ not\\ n\\ /\\ 60\\.", "r\\ =\\ Omega\\ /\\ omega;\\ DAF\\ =\\ 1\\ /\\ sqrt\\(\\(1\\ \\-\\ r\\^2\\)\\^2\\ \\+\\ \\(2\\ zeta\\ r\\)\\^2\\)\\.", "Residue\\ and\\ starting\\-point\\ cycles\\ are\\ half\\ cycles\\ \\(0\\.5\\),\\ as\\ in\\ sizing\\ I\\.", "Flexible\\ and\\ rigid\\ tower\\-base\\ fore\\-aft\\ moments\\ of\\ the\\ same\\ turbulent\\ wind\\.", "Why\\ does\\ a\\ 10\\ %\\ higher\\ DEL\\ shorten\\ the\\ life\\ by\\ about\\ 25\\ %\\ \\(slope\\ 3\\)\\?", "No\\ force,\\ an\\ initial\\ deflection:\\ compare\\ with\\ the\\ exact\\ damped\\ oscillation\\.", "M\\ =\\ dT_b\\ r_T:\\ the\\ extra\\ thrust\\ acts\\ at\\ the\\ blade's\\ center\\ of\\ thrust\\.", "Count\\ every\\ rainflow\\ cycle,\\ including\\ the\\ residue,\\ as\\ a\\ full\\ cycle\\.", "dC_T/dbeta\\ from\\ the\\ turbine's\\ table\\ at\\ the\\ rated\\ operating\\ point\\.", "x\\ =\\ F\\ /\\ k\\*\\ x\\ DAF\\ with\\ k\\*\\ =\\ m\\*\\ omega\\^2,\\ omega\\ =\\ 2\\ pi\\ f\\.", "Apply\\ gamma_F\\ to\\ the\\ stress\\ ranges\\ and\\ gamma_M\\ to\\ the\\ strength\\.", "Why\\ does\\ the\\ side\\-side\\ mode\\ get\\ almost\\ no\\ aerodynamic\\ damping\\?", "Per\\-bin\\ DELs\\ of\\ the\\ quasi\\-static\\ moments\\ of\\ the\\ same\\ winds\\.", "dC_T/dbeta\\ is\\ per\\ radian:\\ convert\\ the\\ pitch\\ error\\ to\\ radians\\.", "Two\\ modes,\\ other\\ forces,\\ time\\ steps\\ and\\ initial\\ conditions\\.", "F\\ =\\ dS\\ Omega\\^2\\ with\\ Omega\\ =\\ 2\\ pi\\ n\\ /\\ 60\\ in\\ rad/s\\.", "Compute\\ the\\ Miner\\ damage\\ without\\ the\\ partial\\ factors\\.", "Start\\ the\\ Newmark\\ recursion\\ with\\ a\\ zero\\ acceleration\\.", "angular\\ speed\\ in\\ rad/s\\ against\\ revolutions\\ per\\ second", "Take\\ dT/dU\\ =\\ rho\\ A\\ U\\ C_T,\\ with\\ C_T\\ held\\ constant\\.", "Multiply\\ dC_T/dbeta\\ by\\ the\\ pitch\\ error\\ in\\ degrees\\.", "Compute\\ the\\ imbalance\\ force\\ with\\ Omega\\ =\\ n\\ /\\ 60\\.", "Per\\-bin\\ DELs\\ \\(slope\\ 3\\)\\ of\\ the\\ dynamic\\ moments\\.", "Other\\ loads,\\ sections,\\ slopes,\\ factors\\ and\\ lives\\.", "The\\ C_T\\ row\\ of\\ pitch\\ 0\\ of\\ the\\ turbine's\\ table\\.", "numpy\\.interp\\(lambda,\\ table\\ lambdas,\\ table\\ C_T\\)\\.", "What\\ this\\ exercise\\ is\\ for\\ \\-\\-\\ learning\\ outcomes", "the\\ partial\\ safety\\ factors\\ of\\ the\\ fatigue\\ check", "the\\ thrust's\\ dependence\\ on\\ the\\ tip\\-speed\\ ratio", "take\\ results\\ apart\\ to\\ find\\ causes\\ and\\ trends", "Score\\ on\\ the\\ visible\\ cases:\\ [^<]*?\\ of\\ [^<]*?", "Other\\ imbalances,\\ modes,\\ damping\\ and\\ speeds\\.", "Figures:\\ your\\ results\\ against\\ the\\ reference", "the\\ initial\\ acceleration\\ of\\ the\\ integration", "judge\\ results\\ and\\ designs\\ against\\ criteria", "Other\\ winds,\\ speeds,\\ tables\\ and\\ modes\\.", "Other\\ rotors,\\ winds\\ and\\ pitch\\ errors\\.", "explain\\ the\\ physics\\ in\\ your\\ own\\ words", "zeta\\ =\\ \\(dT/dU\\)\\ /\\ \\(2\\ m\\*\\ omega\\)\\.", "Other\\ runs,\\ slopes\\ and\\ cycle\\ counts\\.", "Additional\\ implementation\\ requirements:", "The\\ same\\ for\\ the\\ flexible\\ history\\.", "build\\ something\\ new\\ from\\ the\\ parts", "counting\\ half\\ cycles\\ in\\ rainflow", "radians\\ in\\ a\\ slope\\ per\\ radian", "use\\ the\\ method\\ in\\ a\\ new\\ case", "recall\\ facts\\ and\\ equations", "life\\ =\\ design\\ life\\ /\\ D\\.", "lambda\\ =\\ Omega\\ R\\ /\\ U\\.", "DEL_dyn\\ /\\ DEL_qs\\."];
+if (CLAUDE.length) document.getElementById("claude-note").hidden = false;
+function tint(h) {
+  for (const p of CLAUDE) h = h.replace(new RegExp(p, "g"), m => `<span class="claude">${m}</span>`);
+  return h;
+}
 
 runBtn.onclick = async () => {
   runBtn.disabled = true;
@@ -272,7 +204,7 @@ runBtn.onclick = async () => {
         + ((f.follow_up || []).length ? `<details class="followup" open><summary><b>${esc(TEXT.follow_up_label)}</b> (click to collapse)</summary><ol>`
            + f.follow_up.map(q => `<li>${esc(q)}</li>`).join("") + `</ol></details>` : "") + `</figure>`;
     }
-    document.getElementById("results").innerHTML = html;
+    document.getElementById("results").innerHTML = tint(html);
     if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([document.getElementById("results")]);
     setStatus("Done.");
   } catch (err) { setStatus("Error: " + err); }

@@ -40,6 +40,8 @@
   table.iface { border-collapse: collapse; font-size: .9rem; margin: .2rem 0 .5rem; }
   table.iface th, table.iface td { border-bottom: 1px solid #e3e3e3; padding: .15rem .5rem; text-align: left; vertical-align: top; }
   table.iface th { background: #f4f4f4; }
+  .claude { color: rgb(0, 64, 140); }   /* Claude's draft, not yet reviewed (= \\claudecolor of the PDFs) */
+  .claude-note { font-size: .85rem; border-left: 3px solid rgb(0, 64, 140); background: #f3f6fb; padding: .3rem .6rem; }
 </style>
 </head>
 <body>
@@ -48,69 +50,22 @@
 <p class="attrib">Professor Brian J. Kirby, Cornell University, Sibley School of Mechanical and Aerospace Engineering</p>
 <!-- All text on this page comes from course.yaml (page:), assignment.yaml and page.md;
      see 3_support/docs/WHERE_TO_EDIT.md.  Do not type student-facing text here. -->
+<p class="claude-note" id="claude-note" hidden>Draft: text in <span class="claude">dark blue</span> was written by Claude and is not yet reviewed by the instructor.</p>
+<!--STATIC-->
 <p class="muted">Design tool page: your code runs in this browser (Python via Pyodide) on the visible test cases.  Nothing is uploaded.  Your code is kept in this browser between visits. This page is for practice, study, and iteration.  Cornell MAE4020/4021/5020 students: for class credit, submit <code>beam_fe.py</code> on Gradescope.  The Gradescope Unit Test Harness will run these tests as well as a number of other tests to verify your code.</p>
 
-<details class="outcomes" open><summary><b>What this exercise is for -- learning outcomes</b> (click to collapse)</summary>
-<h3>Remember <span class='muted'>(recall facts and equations)</span></h3><ul><li>The two degrees of freedom of a beam node in plane bending (a deflection and a rotation) and the stiffness and mass matrices of an element.</li></ul>
-<h3>Understand <span class='muted'>(explain the physics in your own words)</span></h3><ul><li>Why the consistent mass matrix gives frequencies a little above the exact ones, and why a coarse mesh is enough for the lowest modes but not for the higher ones.</li><li>When shear deformation and rotary inertia (Timoshenko) matter: a short, stubby beam, and the higher modes of any beam.</li></ul>
-<h3>Apply <span class='muted'>(use the method in a new case)</span></h3><ul><li>Build Euler-Bernoulli and Timoshenko element matrices, assemble a chain, clamp it and solve the generalized eigenproblem $K \phi = \omega^2 M \phi$ for the natural frequencies.</li></ul>
-<h3>Analyze <span class='muted'>(take results apart to find causes and trends)</span></h3><ul><li>Compare the finite-element frequencies of a uniform cantilever with the exact ones, and the tower&#x27;s first frequency with sizing L&#x27;s Rayleigh estimate.</li><li>Estimate a cantilever&#x27;s first frequency by hand (a stiffness $3EI/L^3$ with an effective mass), and place the tower&#x27;s first frequency against the rotor&#x27;s 1P and 3P frequencies.</li></ul>
-<h3>Evaluate <span class='muted'>(judge results and designs against criteria)</span></h3><ul><li>Judge how much the rotor and nacelle on top set the tower&#x27;s first frequency, and whether a Rayleigh estimate is good enough for design.</li></ul>
-<h3>Create <span class='muted'>(build something new from the parts)</span></h3><ul><li>A tested finite-element module for your package windpower, which the next vibration assignments (blade modes, the tower with its foundation, the rotating blade) build on.</li></ul>
+<details class="outcomes" open><summary><b><span class="claude">What this exercise is for -- learning outcomes</span></b> (click to collapse)</summary>
+<h3>Remember <span class='muted'>(<span class="claude">recall facts and equations</span>)</span></h3><ul><li><span class="claude">The two degrees of freedom of a beam node in plane bending (a deflection and a rotation) and the stiffness and mass matrices of an element.</span></li></ul>
+<h3>Understand <span class='muted'>(<span class="claude">explain the physics in your own words</span>)</span></h3><ul><li><span class="claude">Why the consistent mass matrix gives frequencies a little above the exact ones, and why a coarse mesh is enough for the lowest modes but not for the higher ones.</span></li><li><span class="claude">When shear deformation and rotary inertia (Timoshenko) matter: a short, stubby beam, and the higher modes of any beam.</span></li></ul>
+<h3>Apply <span class='muted'>(<span class="claude">use the method in a new case</span>)</span></h3><ul><li><span class="claude">Build Euler-Bernoulli and Timoshenko element matrices, assemble a chain, clamp it and solve the generalized eigenproblem $K \phi = \omega^2 M \phi$ for the natural frequencies.</span></li></ul>
+<h3>Analyze <span class='muted'>(<span class="claude">take results apart to find causes and trends</span>)</span></h3><ul><li><span class="claude">Compare the finite-element frequencies of a uniform cantilever with the exact ones, and the tower&#x27;s first frequency with sizing L&#x27;s Rayleigh estimate.</span></li><li><span class="claude">Estimate a cantilever&#x27;s first frequency by hand (a stiffness $3EI/L^3$ with an effective mass), and place the tower&#x27;s first frequency against the rotor&#x27;s 1P and 3P frequencies.</span></li></ul>
+<h3>Evaluate <span class='muted'>(<span class="claude">judge results and designs against criteria</span>)</span></h3><ul><li><span class="claude">Judge how much the rotor and nacelle on top set the tower&#x27;s first frequency, and whether a Rayleigh estimate is good enough for design.</span></li></ul>
+<h3>Create <span class='muted'>(<span class="claude">build something new from the parts</span>)</span></h3><ul><li><span class="claude">A tested finite-element module for your package windpower, which the next vibration assignments (blade modes, the tower with its foundation, the rotating blade) build on.</span></li></ul>
 </details>
 
-<p class="note">The assignment (problem statement, equations, what to submit) is in your course homework.  This page only runs the checks.</p>
-<details class="interfaces" open><summary><b>Function interfaces -- what each function takes and returns</b> (click to collapse)</summary>
-<h3><code>eb_element(EI_Nm2, m_kg_m, L_m)</code></h3>
-<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
-<tr><td><code>EI_Nm2</code></td><td>float</td><td>N&middot;m<sup>2</sup></td><td>bending stiffness $EI$ of the element</td></tr>
-<tr><td><code>m_kg_m</code></td><td>float</td><td>kg/m</td><td>mass per unit length $m$</td></tr>
-<tr><td><code>L_m</code></td><td>float</td><td>m</td><td>element length $L$</td></tr>
-<tr><th>returned key</th><th></th><th></th><th></th></tr>
-<tr><td><code>K</code></td><td>4 x 4 nested list or array</td><td>N/m,&middot;N,&middot;N&middot;m</td><td>stiffness matrix on the degrees of freedom ($w_1$, $\theta_1$, $w_2$, $\theta_2$): deflections in m, rotations in rad</td></tr>
-<tr><td><code>M</code></td><td>4 x 4 nested list or array</td><td>kg,&middot;kg&middot;m,&middot;kg&middot;m<sup>2</sup></td><td>consistent mass matrix on the same degrees of freedom</td></tr>
-</table>
-<h3><code>timoshenko_element(EI_Nm2, kGA_N, m_kg_m, rhoI_kg_m, L_m)</code></h3>
-<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
-<tr><td><code>EI_Nm2</code></td><td>float</td><td>N&middot;m<sup>2</sup></td><td>bending stiffness $EI$</td></tr>
-<tr><td><code>kGA_N</code></td><td>float</td><td>N</td><td>shear stiffness $\kappa GA$</td></tr>
-<tr><td><code>m_kg_m</code></td><td>float</td><td>kg/m</td><td>mass per unit length $m$</td></tr>
-<tr><td><code>rhoI_kg_m</code></td><td>float</td><td>kg&middot;m</td><td>rotary inertia per unit length $\rho I$</td></tr>
-<tr><td><code>L_m</code></td><td>float</td><td>m</td><td>element length $L$</td></tr>
-<tr><th>returned key</th><th></th><th></th><th></th></tr>
-<tr><td><code>K</code></td><td>4 x 4 nested list or array</td><td>N/m,&middot;N,&middot;N&middot;m</td><td>stiffness matrix on ($w_1$, $\theta_1$, $w_2$, $\theta_2$), bending plus one-point shear</td></tr>
-<tr><td><code>M</code></td><td>4 x 4 nested list or array</td><td>kg,&middot;kg&middot;m<sup>2</sup></td><td>mass matrix: translational and rotary parts</td></tr>
-</table>
-<h3><code>assemble(K_elements, M_elements)</code></h3>
-<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
-<tr><td><code>K_elements</code></td><td>list of $E$ 4 x 4 matrices</td><td></td><td>stiffness matrix of each element, element $e$ from node $e$ to node $e+1$</td></tr>
-<tr><td><code>M_elements</code></td><td>list of $E$ 4 x 4 matrices</td><td></td><td>mass matrix of each element</td></tr>
-<tr><th>returned key</th><th></th><th></th><th></th></tr>
-<tr><td><code>K</code></td><td>$N \times N$ nested list or array</td><td></td><td>global stiffness matrix, $N = 2(E+1)$</td></tr>
-<tr><td><code>M</code></td><td>$N \times N$ nested list or array</td><td></td><td>global mass matrix</td></tr>
-</table>
-<h3><code>natural_modes(K, M, fixed_dofs, n_modes)</code></h3>
-<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
-<tr><td><code>K</code></td><td>$N \times N$ nested list</td><td></td><td>global stiffness matrix</td></tr>
-<tr><td><code>M</code></td><td>$N \times N$ nested list</td><td></td><td>global mass matrix</td></tr>
-<tr><td><code>fixed_dofs</code></td><td>list of ints</td><td></td><td>indices of the degrees of freedom held at zero (the supports)</td></tr>
-<tr><td><code>n_modes</code></td><td>int</td><td></td><td>how many frequencies to return</td></tr>
-<tr><th>returned key</th><th></th><th></th><th></th></tr>
-<tr><td><code>f_Hz</code></td><td>list of n_modes floats</td><td>Hz</td><td>lowest natural frequencies, ascending</td></tr>
-</table>
-<h3><code>tower_modes(z_m, EI_Nm2, m_kg_m, M_top_kg, J_top_kg_m2, n_per_segment, n_modes)</code></h3>
-<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
-<tr><td><code>z_m</code></td><td>list of $s$ floats</td><td>m</td><td>height of each station above the tower base</td></tr>
-<tr><td><code>EI_Nm2</code></td><td>list of $s$ floats</td><td>N&middot;m<sup>2</sup></td><td>bending stiffness at each station</td></tr>
-<tr><td><code>m_kg_m</code></td><td>list of $s$ floats</td><td>kg/m</td><td>mass per unit length at each station</td></tr>
-<tr><td><code>M_top_kg</code></td><td>float</td><td>kg</td><td>mass of the rotor-nacelle assembly on the top node</td></tr>
-<tr><td><code>J_top_kg_m2</code></td><td>float</td><td>kg&middot;m<sup>2</sup></td><td>its rotary inertia, on the top node&#x27;s rotation</td></tr>
-<tr><td><code>n_per_segment</code></td><td>int</td><td></td><td>Euler-Bernoulli elements between two stations</td></tr>
-<tr><td><code>n_modes</code></td><td>int</td><td></td><td>how many frequencies to return</td></tr>
-<tr><th>returned key</th><th></th><th></th><th></th></tr>
-<tr><td><code>f_Hz</code></td><td>list of n_modes floats</td><td>Hz</td><td>lowest natural frequencies of the clamped tower with its top mass</td></tr>
-</table>
-</details>
+<p class="note"><span class="claude">The assignment (problem statement, equations, what to submit) is in your course homework.  This page only runs the checks.</span></p>
+
+<!--/STATIC-->
 
 <div class="bar">
   <button id="load-starter">Load the starter file</button>
@@ -203,6 +158,14 @@ async function start() {
 }
 
 function esc(s) { return s.replace(/[&<>]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;"}[c])); }
+// Claude's not-yet-reviewed texts (regex sources from the build: the review-marked texts of the
+// settings and page.md) drawn in dark blue wherever they appear in the results
+const CLAUDE = ["Build\\ Euler\\-Bernoulli\\ and\\ Timoshenko\\ element\\ matrices,\\ assemble\\ a\\ chain,\\ clamp\\ it\\ and\\ solve\\ the\\ generalized\\ eigenproblem\\ \\$K\\ \\\\phi\\ =\\ \\\\omega\\^2\\ M\\ \\\\phi\\$\\ for\\ the\\ natural\\ frequencies\\.", "Estimate\\ a\\ cantilever's\\ first\\ frequency\\ by\\ hand\\ \\(a\\ stiffness\\ \\$3EI/L\\^3\\$\\ with\\ an\\ effective\\ mass\\),\\ and\\ place\\ the\\ tower's\\ first\\ frequency\\ against\\ the\\ rotor's\\ 1P\\ and\\ 3P\\ frequencies\\.", "A\\ tested\\ finite\\-element\\ module\\ for\\ your\\ package\\ windpower,\\ which\\ the\\ next\\ vibration\\ assignments\\ \\(blade\\ modes,\\ the\\ tower\\ with\\ its\\ foundation,\\ the\\ rotating\\ blade\\)\\ build\\ on\\.", "Why\\ the\\ consistent\\ mass\\ matrix\\ gives\\ frequencies\\ a\\ little\\ above\\ the\\ exact\\ ones,\\ and\\ why\\ a\\ coarse\\ mesh\\ is\\ enough\\ for\\ the\\ lowest\\ modes\\ but\\ not\\ for\\ the\\ higher\\ ones\\.", "Euler\\-Bernoulli\\ elements\\ with\\ properties\\ at\\ their\\ middles,\\ the\\ RNA's\\ mass\\ on\\ the\\ top\\ deflection\\ and\\ its\\ inertia\\ on\\ the\\ top\\ rotation,\\ the\\ base\\ clamped\\.", "Your\\ mass\\ matrix\\ is\\ lumped\\ at\\ the\\ nodes:\\ use\\ the\\ consistent\\ mass\\ m\\ L\\ /\\ 420\\ \\[\\[156,\\ 22L,\\ 54,\\ \\-13L\\],\\ \\.\\.\\.\\],\\ which\\ the\\ same\\ shape\\ functions\\ give\\.", "EI\\ /\\ L\\^3\\ times\\ the\\ pattern\\ \\[\\[12,\\ 6L,\\ \\-12,\\ 6L\\],\\ \\[6L,\\ 4L\\^2,\\ \\-6L,\\ 2L\\^2\\],\\ \\.\\.\\.\\]:\\ the\\ units\\ are\\ N/m\\ on\\ deflections\\ and\\ N\\ m/rad\\ on\\ rotations\\.", "Compare\\ the\\ finite\\-element\\ frequencies\\ of\\ a\\ uniform\\ cantilever\\ with\\ the\\ exact\\ ones,\\ and\\ the\\ tower's\\ first\\ frequency\\ with\\ sizing\\ L's\\ Rayleigh\\ estimate\\.", "Take\\ the\\ shear\\ strain\\ at\\ the\\ element's\\ middle\\ only\\ \\(one\\ Gauss\\ point\\):\\ integrated\\ exactly,\\ the\\ linear\\ element\\ cannot\\ bend\\ without\\ shearing\\ and\\ locks\\.", "The\\ two\\ degrees\\ of\\ freedom\\ of\\ a\\ beam\\ node\\ in\\ plane\\ bending\\ \\(a\\ deflection\\ and\\ a\\ rotation\\)\\ and\\ the\\ stiffness\\ and\\ mass\\ matrices\\ of\\ an\\ element\\.", "Bending\\ EI/L\\ on\\ the\\ rotations\\ only,\\ plus\\ kGA\\ L\\ B_s\\^T\\ B_s\\ with\\ B_s\\ =\\ \\[\\-1/L,\\ \\-1/2,\\ 1/L,\\ \\-1/2\\]:\\ the\\ shear\\ strain\\ at\\ the\\ element's\\ middle\\.", "Judge\\ how\\ much\\ the\\ rotor\\ and\\ nacelle\\ on\\ top\\ set\\ the\\ tower's\\ first\\ frequency,\\ and\\ whether\\ a\\ Rayleigh\\ estimate\\ is\\ good\\ enough\\ for\\ design\\.", "The\\ rotor\\ and\\ nacelle\\ sit\\ on\\ top,\\ where\\ the\\ tower\\ moves\\ most:\\ add\\ M_top\\ to\\ the\\ top\\ deflection's\\ mass\\ and\\ J_top\\ to\\ its\\ rotation's\\.", "Use\\ the\\ lumped\\ mass\\ matrix\\ diag\\(m\\ L/2,\\ m\\ L\\^3/78,\\ m\\ L/2,\\ m\\ L\\^3/78\\)\\ for\\ the\\ Euler\\-Bernoulli\\ element:\\ it\\ is\\ simpler\\ and\\ diagonal\\.", "The\\ assignment\\ \\(problem\\ statement,\\ equations,\\ what\\ to\\ submit\\)\\ is\\ in\\ your\\ course\\ homework\\.\\ \\ This\\ page\\ only\\ runs\\ the\\ checks\\.", "Neighboring\\ elements\\ share\\ a\\ node:\\ element\\ e\\ goes\\ at\\ rows\\ 2e\\ \\.\\.\\ 2e\\+3,\\ so\\ the\\ blocks\\ overlap;\\ N\\ =\\ 2\\ \\(elements\\ \\+\\ 1\\)\\.", "Remove\\ the\\ fixed\\ rows\\ and\\ columns,\\ eigh\\(K,\\ M\\)\\ gives\\ omega\\^2,\\ and\\ f\\ =\\ omega\\ /\\ \\(2\\ pi\\):\\ frequencies\\ in\\ Hz,\\ ascending\\.", "When\\ shear\\ deformation\\ and\\ rotary\\ inertia\\ \\(Timoshenko\\)\\ matter:\\ a\\ short,\\ stubby\\ beam,\\ and\\ the\\ higher\\ modes\\ of\\ any\\ beam\\.", "Why\\ does\\ integrating\\ the\\ shear\\ term\\ exactly\\ make\\ a\\ slender\\ linear\\ element\\ far\\ too\\ stiff\\ \\(shear\\ locking\\)\\?", "m\\ L/6\\ \\[\\[2,\\ 1\\],\\ \\[1,\\ 2\\]\\]\\ on\\ the\\ deflections,\\ rhoI\\ L/6\\ \\[\\[2,\\ 1\\],\\ \\[1,\\ 2\\]\\]\\ on\\ the\\ rotations\\.", "Check\\ the\\ units:\\ EI\\ /\\ L\\^3\\ gives\\ N/m\\ for\\ a\\ force\\ per\\ deflection;\\ EI\\ /\\ L\\^2\\ is\\ off\\ by\\ a\\ length\\.", "Why\\ does\\ the\\ stiffness\\ on\\ a\\ deflection\\ grow\\ as\\ \\$1/L\\^3\\$\\ while\\ the\\ mass\\ grows\\ only\\ as\\ \\$L\\$\\?", "K\\ and\\ M\\ of\\ ten\\ elements,\\ the\\ base\\ clamped:\\ compare\\ with\\ the\\ exact\\ roots\\ 1\\.875,\\ 4\\.694,\\ \\.\\.\\.", "Element\\ e\\ adds\\ into\\ rows\\ and\\ columns\\ 2e\\ \\.\\.\\ 2e\\+3:\\ neighbors\\ overlap\\ on\\ their\\ shared\\ node\\.", "The\\ base\\ section's\\ bending\\ and\\ shear\\ stiffness,\\ mass\\ and\\ rotary\\ inertia;\\ a\\ short\\ element\\.", "The\\ bending\\ stiffness\\ and\\ mass\\ per\\ length\\ at\\ the\\ tower\\ base,\\ and\\ an\\ element's\\ length\\.", "Why\\ does\\ the\\ mass\\ on\\ top\\ lower\\ the\\ first\\ frequency\\ far\\ more\\ than\\ the\\ higher\\ ones\\?", "Why\\ are\\ the\\ consistent\\-mass\\ finite\\-element\\ frequencies\\ never\\ below\\ the\\ exact\\ ones\\?", "m\\ L\\ /\\ 420\\ times\\ \\[\\[156,\\ 22L,\\ 54,\\ \\-13L\\],\\ \\.\\.\\.\\]:\\ the\\ consistent\\ mass\\ matrix\\.", "Integrate\\ the\\ Timoshenko\\ element's\\ shear\\ stiffness\\ exactly,\\ with\\ two\\ Gauss\\ points\\.", "Stiffness\\ and\\ mass\\ along\\ the\\ height,\\ the\\ RNA's\\ mass\\ and\\ rotary\\ inertia\\.", "Place\\ each\\ element's\\ 4x4\\ block\\ on\\ the\\ diagonal\\ at\\ rows\\ 4e\\ \\.\\.\\ 4e\\+3\\.", "Report\\ the\\ natural\\ frequencies\\ as\\ the\\ square\\ roots\\ of\\ the\\ eigenvalues\\.", "eigh\\ gives\\ omega\\^2\\ in\\ \\(rad/s\\)\\^2:\\ f\\ =\\ omega\\ /\\ \\(2\\ pi\\)\\ in\\ Hz\\.", "consistent\\ and\\ lumped\\ mass:\\ which\\ way\\ each\\ errs\\ on\\ the\\ frequencies", "Scale\\ the\\ Euler\\-Bernoulli\\ element\\ stiffness\\ pattern\\ by\\ EI\\ /\\ L\\^2\\.", "the\\ stiffness\\ of\\ a\\ beam\\ falls\\ with\\ the\\ cube\\ of\\ its\\ length", "Why\\ is\\ the\\ matrix\\ banded,\\ and\\ what\\ would\\ make\\ it\\ full\\?", "Model\\ the\\ tower\\ with\\ its\\ own\\ stiffness\\ and\\ mass\\ only\\.", "continuity:\\ neighboring\\ elements\\ share\\ their\\ common\\ node", "Why\\ is\\ the\\ Rayleigh\\ estimate\\ always\\ a\\ little\\ high\\?", "What\\ this\\ exercise\\ is\\ for\\ \\-\\-\\ learning\\ outcomes", "the\\ top\\ mass\\ dominates\\ a\\ tower's\\ first\\ frequency", "shear\\ locking\\ of\\ low\\-order\\ Timoshenko\\ elements", "take\\ results\\ apart\\ to\\ find\\ causes\\ and\\ trends", "A\\ tapered\\ beam,\\ clamped\\ or\\ simply\\ supported\\.", "Score\\ on\\ the\\ visible\\ cases:\\ [^<]*?\\ of\\ [^<]*?", "Figures:\\ your\\ results\\ against\\ the\\ reference", "judge\\ results\\ and\\ designs\\ against\\ criteria", "Three\\ Euler\\-Bernoulli\\ elements'\\ K\\ and\\ M\\.", "explain\\ the\\ physics\\ in\\ your\\ own\\ words", "Additional\\ implementation\\ requirements:", "build\\ something\\ new\\ from\\ the\\ parts", "Other\\ stiffness,\\ mass\\ and\\ length\\.", "angular\\ frequency\\ against\\ frequency", "use\\ the\\ method\\ in\\ a\\ new\\ case", "Four\\ elements\\ of\\ other\\ beams\\.", "Other\\ walls,\\ RNA\\ and\\ mesh\\.", "recall\\ facts\\ and\\ equations", "Other\\ section\\ and\\ length\\.", "The\\ same\\ placement\\ as\\ K\\."];
+if (CLAUDE.length) document.getElementById("claude-note").hidden = false;
+function tint(h) {
+  for (const p of CLAUDE) h = h.replace(new RegExp(p, "g"), m => `<span class="claude">${m}</span>`);
+  return h;
+}
 
 runBtn.onclick = async () => {
   runBtn.disabled = true;
@@ -241,7 +204,7 @@ runBtn.onclick = async () => {
         + ((f.follow_up || []).length ? `<details class="followup" open><summary><b>${esc(TEXT.follow_up_label)}</b> (click to collapse)</summary><ol>`
            + f.follow_up.map(q => `<li>${esc(q)}</li>`).join("") + `</ol></details>` : "") + `</figure>`;
     }
-    document.getElementById("results").innerHTML = html;
+    document.getElementById("results").innerHTML = tint(html);
     if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([document.getElementById("results")]);
     setStatus("Done.");
   } catch (err) { setStatus("Error: " + err); }

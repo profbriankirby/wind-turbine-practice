@@ -40,6 +40,8 @@
   table.iface { border-collapse: collapse; font-size: .9rem; margin: .2rem 0 .5rem; }
   table.iface th, table.iface td { border-bottom: 1px solid #e3e3e3; padding: .15rem .5rem; text-align: left; vertical-align: top; }
   table.iface th { background: #f4f4f4; }
+  .claude { color: rgb(0, 64, 140); }   /* Claude's draft, not yet reviewed (= \\claudecolor of the PDFs) */
+  .claude-note { font-size: .85rem; border-left: 3px solid rgb(0, 64, 140); background: #f3f6fb; padding: .3rem .6rem; }
 </style>
 </head>
 <body>
@@ -48,129 +50,22 @@
 <p class="attrib">Professor Brian J. Kirby, Cornell University, Sibley School of Mechanical and Aerospace Engineering</p>
 <!-- All text on this page comes from course.yaml (page:), assignment.yaml and page.md;
      see 3_support/docs/WHERE_TO_EDIT.md.  Do not type student-facing text here. -->
+<p class="claude-note" id="claude-note" hidden>Draft: text in <span class="claude">dark blue</span> was written by Claude and is not yet reviewed by the instructor.</p>
+<!--STATIC-->
 <p class="muted">Design tool page: your code runs in this browser (Python via Pyodide) on the visible test cases.  Nothing is uploaded.  Your code is kept in this browser between visits. This page is for practice, study, and iteration.  Cornell MAE4020/4021/5020 students: for class credit, submit <code>blade_structure.py</code> on Gradescope.  The Gradescope Unit Test Harness will run these tests as well as a number of other tests to verify your code.</p>
 
-<details class="outcomes" open><summary><b>What this exercise is for -- learning outcomes</b> (click to collapse)</summary>
-<h3>Remember <span class='muted'>(recall facts and equations)</span></h3><ul><li>The parts of a blade&#x27;s structure that carry bending (the spar caps), the bearing at its root (the pitch bearing) and the drive that turns it.</li></ul>
-<h3>Understand <span class='muted'>(explain the physics in your own words)</span></h3><ul><li>Why the caps&#x27; lever arm is $h - t$, why a long blade is sized by its stiffness (the tower clearance) rather than its strength, and why tilt and cone keep the tip away from the tower.</li><li>Why a pitch bearing&#x27;s life is counted in revolutions of summed movement, and why the overturning moment dominates both its load and its friction.</li></ul>
-<h3>Apply <span class='muted'>(use the method in a new case)</span></h3><ul><li>Compute the flapwise moment, the caps for strength and fatigue, the tip deflection and the stiffness factor, the clearance, the rotor inertia, the life of a slewing ring by DG03 2024, and the actuator torque.</li></ul>
-<h3>Analyze <span class='muted'>(take results apart to find causes and trends)</span></h3><ul><li>Read from the results whether strength, fatigue or stiffness sizes the caps, and which bearing type the loads require.</li></ul>
-<h3>Evaluate <span class='muted'>(judge results and designs against criteria)</span></h3><ul><li>Judge the sized blade against the published one: cap thickness, mass and inertia.</li></ul>
-<h3>Create <span class='muted'>(build something new from the parts)</span></h3><ul><li>A tested blade-structure module for the IEA 15-MW, whose inertia feeds the control assignments and whose masses feed the shaft, tower and vibration steps.</li></ul>
+<details class="outcomes" open><summary><b><span class="claude">What this exercise is for -- learning outcomes</span></b> (click to collapse)</summary>
+<h3>Remember <span class='muted'>(<span class="claude">recall facts and equations</span>)</span></h3><ul><li><span class="claude">The parts of a blade&#x27;s structure that carry bending (the spar caps), the bearing at its root (the pitch bearing) and the drive that turns it.</span></li></ul>
+<h3>Understand <span class='muted'>(<span class="claude">explain the physics in your own words</span>)</span></h3><ul><li><span class="claude">Why the caps&#x27; lever arm is $h - t$, why a long blade is sized by its stiffness (the tower clearance) rather than its strength, and why tilt and cone keep the tip away from the tower.</span></li><li><span class="claude">Why a pitch bearing&#x27;s life is counted in revolutions of summed movement, and why the overturning moment dominates both its load and its friction.</span></li></ul>
+<h3>Apply <span class='muted'>(<span class="claude">use the method in a new case</span>)</span></h3><ul><li><span class="claude">Compute the flapwise moment, the caps for strength and fatigue, the tip deflection and the stiffness factor, the clearance, the rotor inertia, the life of a slewing ring by DG03 2024, and the actuator torque.</span></li></ul>
+<h3>Analyze <span class='muted'>(<span class="claude">take results apart to find causes and trends</span>)</span></h3><ul><li><span class="claude">Read from the results whether strength, fatigue or stiffness sizes the caps, and which bearing type the loads require.</span></li></ul>
+<h3>Evaluate <span class='muted'>(<span class="claude">judge results and designs against criteria</span>)</span></h3><ul><li><span class="claude">Judge the sized blade against the published one: cap thickness, mass and inertia.</span></li></ul>
+<h3>Create <span class='muted'>(<span class="claude">build something new from the parts</span>)</span></h3><ul><li><span class="claude">A tested blade-structure module for the IEA 15-MW, whose inertia feeds the control assignments and whose masses feed the shaft, tower and vibration steps.</span></li></ul>
 </details>
 
-<p class="note">The assignment (problem statement, equations, what to submit) is in your course homework.  This page only runs the checks.</p>
-<details class="interfaces" open><summary><b>Function interfaces -- what each function takes and returns</b> (click to collapse)</summary>
-<h3><code>flap_moment(r_m, Fn_N_m, r_hub_m)</code></h3>
-<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
-<tr><td><code>r_m</code></td><td>list of $n$ floats</td><td>m</td><td>radius $r$ of each blade section, from the shaft</td></tr>
-<tr><td><code>Fn_N_m</code></td><td>list of $n$ floats</td><td>N/m</td><td>out-of-plane force per unit span $F_n$ at each section</td></tr>
-<tr><td><code>r_hub_m</code></td><td>float</td><td>m</td><td>hub radius (the blade root)</td></tr>
-<tr><th>returned key</th><th></th><th></th><th></th></tr>
-<tr><td><code>M_Nm</code></td><td>list of $n+1$ floats</td><td>N&middot;m</td><td>flapwise bending moment at the hub radius, then at each section</td></tr>
-</table>
-<h3><code>cap_thickness(h_m, w_m, M_d_Nm, M_del_Nm, Xc_Pa, Xt_Pa, m, gamma_m, gamma_mf, n_eq, t_min_m)</code></h3>
-<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
-<tr><td><code>h_m</code></td><td>list of $n$ floats</td><td>m</td><td>depth $h$ between the outer faces of the two spar caps at each station</td></tr>
-<tr><td><code>w_m</code></td><td>list of $n$ floats</td><td>m</td><td>spar-cap width $w$</td></tr>
-<tr><td><code>M_d_Nm</code></td><td>list of $n$ floats</td><td>N&middot;m</td><td>design (ultimate) flapwise moment $M_d$</td></tr>
-<tr><td><code>M_del_Nm</code></td><td>list of $n$ floats</td><td>N&middot;m</td><td>fatigue damage-equivalent moment range $M_{DEL}$</td></tr>
-<tr><td><code>Xc_Pa</code></td><td>float</td><td>Pa</td><td>compressive strength $X_c$ of the cap material</td></tr>
-<tr><td><code>Xt_Pa</code></td><td>float</td><td>Pa</td><td>tensile strength $X_t$ of the cap material</td></tr>
-<tr><td><code>m</code></td><td>float</td><td></td><td>S-N slope $m$ of the cap material</td></tr>
-<tr><td><code>gamma_m</code></td><td>float</td><td></td><td>partial safety factor of the material for ultimate strength</td></tr>
-<tr><td><code>gamma_mf</code></td><td>float</td><td></td><td>partial safety factor of the material for fatigue</td></tr>
-<tr><td><code>n_eq</code></td><td>float</td><td></td><td>equivalent number of cycles $N_{eq}$ of the DEL</td></tr>
-<tr><td><code>t_min_m</code></td><td>float</td><td>m</td><td>smallest cap thickness</td></tr>
-<tr><th>returned key</th><th></th><th></th><th></th></tr>
-<tr><td><code>t_ult_m</code></td><td>list of $n$ floats</td><td>m</td><td>thickness needed for the ultimate load</td></tr>
-<tr><td><code>t_fat_m</code></td><td>list of $n$ floats</td><td>m</td><td>thickness needed for fatigue</td></tr>
-<tr><td><code>t_m</code></td><td>list of $n$ floats</td><td>m</td><td>cap thickness: the largest of the two and $t_{\min}$</td></tr>
-</table>
-<h3><code>tip_deflection(s_m, EI_Nm2, M_Nm)</code></h3>
-<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
-<tr><td><code>s_m</code></td><td>list of $n$ floats</td><td>m</td><td>distance $s$ from the blade root of each station</td></tr>
-<tr><td><code>EI_Nm2</code></td><td>list of $n$ floats</td><td>N&middot;m<sup>2</sup></td><td>flapwise bending stiffness $EI$</td></tr>
-<tr><td><code>M_Nm</code></td><td>list of $n$ floats</td><td>N&middot;m</td><td>flapwise bending moment $M$</td></tr>
-<tr><th>returned key</th><th></th><th></th><th></th></tr>
-<tr><td><code>delta_m</code></td><td>list of 1 float</td><td>m</td><td>tip deflection $\delta$</td></tr>
-</table>
-<h3><code>stiffness_factor(s_m, EI_rest_Nm2, E_Pa, w_m, h_m, t_m, M_Nm, delta_allow_m)</code></h3>
-<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
-<tr><td><code>s_m</code></td><td>list of $n$ floats</td><td>m</td><td>distance $s$ from the blade root</td></tr>
-<tr><td><code>EI_rest_Nm2</code></td><td>list of $n$ floats</td><td>N&middot;m<sup>2</sup></td><td>flapwise stiffness of everything but the caps</td></tr>
-<tr><td><code>E_Pa</code></td><td>float</td><td>Pa</td><td>modulus $E$ of the cap material along the fibers</td></tr>
-<tr><td><code>w_m</code></td><td>list of $n$ floats</td><td>m</td><td>cap width $w$</td></tr>
-<tr><td><code>h_m</code></td><td>list of $n$ floats</td><td>m</td><td>depth $h$ between the caps&#x27; outer faces</td></tr>
-<tr><td><code>t_m</code></td><td>list of $n$ floats</td><td>m</td><td>cap thickness $t$ sized for strength</td></tr>
-<tr><td><code>M_Nm</code></td><td>list of $n$ floats</td><td>N&middot;m</td><td>flapwise moment of the deflection check</td></tr>
-<tr><td><code>delta_allow_m</code></td><td>float</td><td>m</td><td>allowed tip deflection</td></tr>
-<tr><th>returned key</th><th></th><th></th><th></th></tr>
-<tr><td><code>k</code></td><td>list of 1 float</td><td></td><td>smallest factor $k \ge 1$ on the cap thicknesses that meets the allowed deflection</td></tr>
-<tr><td><code>delta_m</code></td><td>list of 1 float</td><td>m</td><td>tip deflection with the factor applied</td></tr>
-</table>
-<h3><code>tip_clearance(L_m, r_hub_m, cone_deg, tilt_deg, overhang_m, prebend_m, z_hub_m, tower_z, tower_D)</code></h3>
-<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
-<tr><td><code>L_m</code></td><td>float</td><td>m</td><td>blade length $L$</td></tr>
-<tr><td><code>r_hub_m</code></td><td>float</td><td>m</td><td>hub radius</td></tr>
-<tr><td><code>cone_deg</code></td><td>float</td><td>deg</td><td>rotor cone (precone) angle, positive away from the tower</td></tr>
-<tr><td><code>tilt_deg</code></td><td>float</td><td>deg</td><td>shaft tilt angle</td></tr>
-<tr><td><code>overhang_m</code></td><td>float</td><td>m</td><td>distance upwind from the tower axis to the rotor center</td></tr>
-<tr><td><code>prebend_m</code></td><td>float</td><td>m</td><td>upwind pre-bend of the blade tip</td></tr>
-<tr><td><code>z_hub_m</code></td><td>float</td><td>m</td><td>hub height</td></tr>
-<tr><td><code>tower_z</code></td><td>list of $m$ floats</td><td>m</td><td>heights of the tower stations</td></tr>
-<tr><td><code>tower_D</code></td><td>list of $m$ floats</td><td>m</td><td>outer diameter of the tower at those heights</td></tr>
-<tr><th>returned key</th><th></th><th></th><th></th></tr>
-<tr><td><code>clearance_m</code></td><td>list of 1 float</td><td>m</td><td>gap between the tip of the downward blade and the tower surface (undeflected)</td></tr>
-<tr><td><code>x_tip_m</code></td><td>list of 1 float</td><td>m</td><td>downwind position of that tip from the tower axis</td></tr>
-<tr><td><code>z_tip_m</code></td><td>list of 1 float</td><td>m</td><td>height of that tip</td></tr>
-</table>
-<h3><code>rotor_inertia(s_m, m_kg_m, r_hub_m, cone_deg, B, J_hub_kg_m2, J_gen_kg_m2)</code></h3>
-<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
-<tr><td><code>s_m</code></td><td>list of $n$ floats</td><td>m</td><td>distance $s$ from the blade root</td></tr>
-<tr><td><code>m_kg_m</code></td><td>list of $n$ floats</td><td>kg/m</td><td>blade mass per unit length $m(s)$</td></tr>
-<tr><td><code>r_hub_m</code></td><td>float</td><td>m</td><td>hub radius</td></tr>
-<tr><td><code>cone_deg</code></td><td>float</td><td>deg</td><td>cone angle</td></tr>
-<tr><td><code>B</code></td><td>int</td><td></td><td>number of blades</td></tr>
-<tr><td><code>J_hub_kg_m2</code></td><td>float</td><td>kg&middot;m<sup>2</sup></td><td>hub inertia about the shaft</td></tr>
-<tr><td><code>J_gen_kg_m2</code></td><td>float</td><td>kg&middot;m<sup>2</sup></td><td>generator (and gearbox) inertia referred to the rotor shaft</td></tr>
-<tr><th>returned key</th><th></th><th></th><th></th></tr>
-<tr><td><code>J_blades_kg_m2</code></td><td>list of 1 float</td><td>kg&middot;m<sup>2</sup></td><td>inertia of the blades about the shaft</td></tr>
-<tr><td><code>J_kg_m2</code></td><td>list of 1 float</td><td>kg&middot;m<sup>2</sup></td><td>drivetrain inertia on the rotor shaft, $J = J_{blades} + J_{hub} + J_{gen}$</td></tr>
-</table>
-<h3><code>ring_life(kind, d_pw_m, D_m, Z, rows, F_r_N, F_a_N, M_Nm, movement, revs_req)</code></h3>
-<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
-<tr><td><code>kind</code></td><td>str</td><td></td><td>bearing type: &quot;ball&quot; (four-point contact) or &quot;three-row roller&quot;</td></tr>
-<tr><td><code>d_pw_m</code></td><td>float</td><td>m</td><td>pitch diameter $d_{pw}$ of the rolling elements</td></tr>
-<tr><td><code>D_m</code></td><td>float</td><td>m</td><td>ball diameter, or roller diameter and length</td></tr>
-<tr><td><code>Z</code></td><td>int</td><td></td><td>rolling elements per row</td></tr>
-<tr><td><code>rows</code></td><td>int</td><td></td><td>number of rows (ball bearings)</td></tr>
-<tr><td><code>F_r_N</code></td><td>list of $c$ floats</td><td>N</td><td>radial force of each duty-cycle condition</td></tr>
-<tr><td><code>F_a_N</code></td><td>list of $c$ floats</td><td>N</td><td>axial force of each condition</td></tr>
-<tr><td><code>M_Nm</code></td><td>list of $c$ floats</td><td>N&middot;m</td><td>tilting moment of each condition</td></tr>
-<tr><td><code>movement</code></td><td>list of $c$ floats</td><td></td><td>weight of each condition: its share of the pitch movement</td></tr>
-<tr><td><code>revs_req</code></td><td>float</td><td>rev</td><td>revolutions of summed pitch movement over the design life</td></tr>
-<tr><th>returned key</th><th></th><th></th><th></th></tr>
-<tr><td><code>C_a_N</code></td><td>list of 1 float</td><td>N</td><td>basic dynamic axial load rating $C_a$</td></tr>
-<tr><td><code>P_a_N</code></td><td>list of 1 float</td><td>N</td><td>equivalent dynamic axial load $P_a$ over the duty cycle</td></tr>
-<tr><td><code>L10_Mrev</code></td><td>list of 1 float</td><td>10<sup>6</sup>&middot;rev</td><td>rating life $L_{10}$</td></tr>
-<tr><td><code>life_ratio</code></td><td>list of 1 float</td><td></td><td>$L_{10}$ / the required revolutions (at least 1 to pass)</td></tr>
-</table>
-<h3><code>actuator_torque(F_r_N, F_a_N, M_Nm, d_pw_m, mu, start_factor, J_pitch_kg_m2, alpha_rad_s2)</code></h3>
-<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
-<tr><td><code>F_r_N</code></td><td>float</td><td>N</td><td>radial force on the pitch bearing (design case)</td></tr>
-<tr><td><code>F_a_N</code></td><td>float</td><td>N</td><td>axial force</td></tr>
-<tr><td><code>M_Nm</code></td><td>float</td><td>N&middot;m</td><td>tilting moment</td></tr>
-<tr><td><code>d_pw_m</code></td><td>float</td><td>m</td><td>pitch diameter $d_{pw}$</td></tr>
-<tr><td><code>mu</code></td><td>float</td><td></td><td>friction coefficient $\mu$ of the bearing</td></tr>
-<tr><td><code>start_factor</code></td><td>float</td><td></td><td>factor on the friction torque for starting (breakaway)</td></tr>
-<tr><td><code>J_pitch_kg_m2</code></td><td>float</td><td>kg&middot;m<sup>2</sup></td><td>blade inertia about the pitch axis</td></tr>
-<tr><td><code>alpha_rad_s2</code></td><td>float</td><td>rad/s<sup>2</sup></td><td>pitch acceleration to provide</td></tr>
-<tr><th>returned key</th><th></th><th></th><th></th></tr>
-<tr><td><code>T_f_Nm</code></td><td>list of 1 float</td><td>N&middot;m</td><td>friction torque of the bearing (DG03 eq. 47)</td></tr>
-<tr><td><code>T_act_Nm</code></td><td>list of 1 float</td><td>N&middot;m</td><td>actuator torque: start_factor $\times T_f + J\alpha$</td></tr>
-</table>
-</details>
+<p class="note"><span class="claude">The assignment (problem statement, equations, what to submit) is in your course homework.  This page only runs the checks.</span></p>
+
+<!--/STATIC-->
 
 <div class="bar">
   <button id="load-starter">Load the starter file</button>
@@ -263,6 +158,14 @@ async function start() {
 }
 
 function esc(s) { return s.replace(/[&<>]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;"}[c])); }
+// Claude's not-yet-reviewed texts (regex sources from the build: the review-marked texts of the
+// settings and page.md) drawn in dark blue wherever they appear in the results
+const CLAUDE = ["Compute\\ the\\ flapwise\\ moment,\\ the\\ caps\\ for\\ strength\\ and\\ fatigue,\\ the\\ tip\\ deflection\\ and\\ the\\ stiffness\\ factor,\\ the\\ clearance,\\ the\\ rotor\\ inertia,\\ the\\ life\\ of\\ a\\ slewing\\ ring\\ by\\ DG03\\ 2024,\\ and\\ the\\ actuator\\ torque\\.", "Why\\ the\\ caps'\\ lever\\ arm\\ is\\ \\$h\\ \\-\\ t\\$,\\ why\\ a\\ long\\ blade\\ is\\ sized\\ by\\ its\\ stiffness\\ \\(the\\ tower\\ clearance\\)\\ rather\\ than\\ its\\ strength,\\ and\\ why\\ tilt\\ and\\ cone\\ keep\\ the\\ tip\\ away\\ from\\ the\\ tower\\.", "The\\ smallest\\ factor\\ k\\ \\&gt;=\\ 1\\ on\\ the\\ strength\\ thicknesses\\ that\\ brings\\ the\\ tip\\ deflection\\ within\\ the\\ allowance:\\ EI\\ =\\ EI_rest\\ \\+\\ 2\\ E\\ w\\ \\(k\\ t\\)\\(\\(h\\ \\-\\ k\\ t\\)/2\\)\\^2\\.", "M\\(x\\)\\ =\\ sum\\ over\\ the\\ sections\\ outboard\\ of\\ x\\ of\\ F_n\\ dr\\ \\(r\\ \\-\\ x\\):\\ each\\ section's\\ force\\ times\\ its\\ lever\\ arm\\ about\\ x\\.\\ \\ dr:\\ from\\ the\\ midpoints\\ between\\ sections\\.", "A\\ tested\\ blade\\-structure\\ module\\ for\\ the\\ IEA\\ 15\\-MW,\\ whose\\ inertia\\ feeds\\ the\\ control\\ assignments\\ and\\ whose\\ masses\\ feed\\ the\\ shaft,\\ tower\\ and\\ vibration\\ steps\\.", "The\\ parts\\ of\\ a\\ blade's\\ structure\\ that\\ carry\\ bending\\ \\(the\\ spar\\ caps\\),\\ the\\ bearing\\ at\\ its\\ root\\ \\(the\\ pitch\\ bearing\\)\\ and\\ the\\ drive\\ that\\ turns\\ it\\.", "Glass\\ caps\\ would\\ need\\ roughly\\ three\\ times\\ the\\ thickness\\ for\\ the\\ same\\ stiffness:\\ what\\ happens\\ to\\ the\\ blade's\\ mass,\\ its\\ gravity\\ loads\\ and\\ its\\ cost\\?", "Why\\ a\\ pitch\\ bearing's\\ life\\ is\\ counted\\ in\\ revolutions\\ of\\ summed\\ movement,\\ and\\ why\\ the\\ overturning\\ moment\\ dominates\\ both\\ its\\ load\\ and\\ its\\ friction\\.", "Integrate\\ twice:\\ curvature\\ M/EI,\\ its\\ integral\\ the\\ slope,\\ the\\ slope's\\ integral\\ the\\ deflection\\ \\(trapezoids,\\ zero\\ slope\\ and\\ deflection\\ at\\ the\\ root\\)\\.", "P_a\\ =\\ 0\\.75\\ F_r\\ \\+\\ F_a\\ \\+\\ 2\\.5\\ M\\ /\\ D_pw\\ \\(ball\\)\\ or\\ F_a\\ \\+\\ 2\\.5\\ M\\ /\\ D_pw\\ \\(roller\\),\\ averaged\\ over\\ the\\ duty\\ cycle\\ weighted\\ by\\ the\\ movement\\.", "Your\\ inertia\\ is\\ too\\ small:\\ the\\ blade's\\ mass\\ turns\\ about\\ the\\ SHAFT,\\ at\\ radius\\ r_hub\\ \\+\\ s\\ \\(times\\ cos\\(cone\\)\\),\\ not\\ about\\ the\\ blade\\ root\\.", "Your\\ friction\\ torque\\ misses\\ the\\ moment\\ term\\ 4\\.4\\ M\\ /\\ D_pw:\\ the\\ overturning\\ moment\\ presses\\ the\\ balls\\ hardest\\ and\\ dominates\\ the\\ friction\\.", "The\\ assignment\\ \\(problem\\ statement,\\ equations,\\ what\\ to\\ submit\\)\\ is\\ in\\ your\\ course\\ homework\\.\\ \\ This\\ page\\ only\\ runs\\ the\\ checks\\.", "Your\\ caps\\ are\\ too\\ thin:\\ the\\ two\\ caps'\\ centroids\\ are\\ h\\ \\-\\ t\\ apart,\\ not\\ h;\\ solve\\ t\\ \\(h\\ \\-\\ t\\)\\ =\\ A\\ for\\ the\\ smaller\\ root\\.", "Tilt\\ and\\ cone\\ swing\\ the\\ LOWER\\ tip\\ upwind,\\ away\\ from\\ the\\ tower:\\ x_tip\\ =\\ \\-overhang\\ \\-\\ a\\ cos\\(tilt\\)\\ \\-\\ b\\ sin\\(tilt\\)\\.", "Read\\ from\\ the\\ results\\ whether\\ strength,\\ fatigue\\ or\\ stiffness\\ sizes\\ the\\ caps,\\ and\\ which\\ bearing\\ type\\ the\\ loads\\ require\\.", "Your\\ equivalent\\ load\\ uses\\ k_M\\ =\\ 2\\ \\(the\\ 2009\\ guideline\\);\\ DG03\\ 2024\\ recommends\\ 2\\.5\\ for\\ a\\ four\\-point\\ or\\ roller\\ ring\\.", "Your\\ \"moment\"\\ is\\ a\\ force:\\ multiply\\ each\\ outboard\\ section's\\ force\\ by\\ its\\ lever\\ arm\\ \\(r\\ \\-\\ x\\)\\ about\\ the\\ station\\.", "The\\ shaft\\ tilt\\ swings\\ the\\ lower\\ tip\\ AWAY\\ from\\ the\\ tower:\\ x_tip\\ =\\ \\-overhang\\ \\-\\ a\\ cos\\(tilt\\)\\ \\-\\ b\\ sin\\(tilt\\)\\.", "You\\ integrated\\ M/EI\\ once:\\ that\\ is\\ the\\ tip\\ SLOPE\\ \\(rad\\)\\.\\ \\ Integrate\\ the\\ slope\\ again\\ for\\ the\\ deflection\\ \\(m\\)\\.", "B\\ x\\ int\\ m\\(s\\)\\ \\(\\(r_hub\\ \\+\\ s\\)\\ cos\\(cone\\)\\)\\^2\\ ds:\\ the\\ radius\\ from\\ the\\ SHAFT,\\ not\\ from\\ the\\ blade\\ root\\.", "Size\\ the\\ cap\\ thickness\\ as\\ t\\ =\\ A\\ /\\ h,\\ with\\ the\\ airfoil\\ depth\\ h\\ as\\ the\\ caps'\\ lever\\ arm\\.", "Why\\ is\\ the\\ actuator\\ sized\\ for\\ starting\\ friction\\ rather\\ than\\ for\\ accelerating\\ the\\ blade\\?", "Design\\ and\\ fatigue\\ moments\\ along\\ the\\ span,\\ the\\ layup's\\ cap\\ width\\ and\\ airfoil\\ depth\\.", "The\\ flapwise\\ root\\ moment\\ at\\ x\\ is\\ the\\ sum\\ of\\ the\\ outboard\\ section\\ forces\\ F_n\\ dr\\.", "Judge\\ the\\ sized\\ blade\\ against\\ the\\ published\\ one:\\ cap\\ thickness,\\ mass\\ and\\ inertia\\.", "Use\\ the\\ distance\\ from\\ the\\ blade\\ root,\\ s,\\ as\\ the\\ radius\\ in\\ the\\ inertia\\ integral\\.", "Why\\ does\\ the\\ deflection\\ grow\\ so\\ much\\ faster\\ than\\ the\\ moment\\ with\\ blade\\ length\\?", "t\\ \\(h\\ \\-\\ t\\)\\ =\\ M_DEL\\ /\\ \\(w\\ dsig\\),\\ dsig\\ =\\ 2\\ X_t\\ N_eq\\^\\(\\-1/m\\)\\ /\\ gamma_mf\\.", "How\\ would\\ a\\ lighter\\ tip\\ change\\ the\\ rotor's\\ response\\ to\\ a\\ gust\\ \\(control\\ D\\)\\?", "The\\ shaft\\ tilt\\ moves\\ the\\ lower\\ blade\\ tip\\ toward\\ the\\ tower\\ by\\ b\\ sin\\(tilt\\)\\.", "a\\ =\\ \\(r_hub\\ \\+\\ L\\)\\ sin\\(cone\\)\\ \\+\\ prebend,\\ b\\ =\\ \\(r_hub\\ \\+\\ L\\)\\ cos\\(cone\\)\\.", "Why\\ does\\ the\\ moment\\ term\\ \\$k_M\\ M\\ /\\ D_[^<]*?\\$\\ dominate\\ the\\ equivalent\\ load\\?", "Why\\ does\\ a\\ carbon\\ cap's\\ fatigue\\ rarely\\ govern,\\ where\\ a\\ glass\\ cap's\\ might\\?", "L10\\ x\\ 1e6\\ over\\ the\\ revolutions\\ of\\ summed\\ pitch\\ movement\\ \\(360\\ deg\\ each\\)\\.", "The\\ design\\ root\\ loads,\\ ball\\ spacers\\ \\(mu\\ 0\\.004\\),\\ starting\\ factor\\ 1\\.5\\.", "mu\\ D_pw\\ /\\ 2\\ \\(4\\.4\\ M\\ /\\ D_pw\\ \\+\\ 2\\.2\\ F_r\\ \\+\\ F_a\\)\\ \\(DG03\\ eq\\.\\ 47\\)\\.", "The\\ strength\\ caps,\\ the\\ rest\\ of\\ the\\ section's\\ stiffness,\\ the\\ clearance\\.", "\\(C_a\\ /\\ P_a\\)\\^3\\ \\(ball\\);\\ rollers\\ combine\\ the\\ axial\\ and\\ radial\\ rows\\.", "The\\ out\\-of\\-plane\\ force\\ per\\ length\\ of\\ the\\ steady\\ BEM\\ at\\ rated\\ wind\\.", "The\\ duty\\ cycle\\ of\\ the\\ turbulence\\ runs\\ and\\ the\\ chosen\\ slewing\\ ring\\.", "What\\ else\\ could\\ the\\ designer\\ change\\ instead\\ of\\ thickening\\ the\\ caps\\?", "The\\ deflection\\ at\\ that\\ k:\\ equal\\ to\\ the\\ allowance\\ when\\ k\\ \\&gt;\\ 1\\.", "Why\\ is\\ the\\ shaft\\ tilted\\ up,\\ and\\ why\\ are\\ the\\ blades\\ coned\\ upwind\\?", "Plus\\ the\\ hub's\\ and\\ the\\ generator's\\ inertia\\ \\(on\\ the\\ rotor\\ side\\)\\.", "The\\ bearing\\ friction\\ torque\\ is\\ mu\\ D_pw\\ /\\ 2\\ \\(2\\.2\\ F_r\\ \\+\\ F_a\\)\\.", "In\\ the\\ equivalent\\ axial\\ load\\ use\\ the\\ moment\\ term\\ 2\\ M\\ /\\ D_pw\\.", "The\\ tip\\ deflection\\ is\\ the\\ integral\\ of\\ M\\ /\\ EI\\ along\\ the\\ span\\.", "Why\\ is\\ the\\ cap\\ material\\ only\\ a\\ small\\ part\\ of\\ a\\ blade's\\ cost\\?", "The\\ operating\\ design\\ moment\\ on\\ the\\ published\\ layup's\\ stiffness\\.", "Why\\ does\\ the\\ moment\\ fall\\ faster\\ than\\ linearly\\ toward\\ the\\ tip\\?", "Overhang,\\ shaft\\ tilt,\\ cone,\\ prebend\\ and\\ the\\ tower's\\ diameter\\.", "t\\ \\(h\\ \\-\\ t\\)\\ =\\ M_d\\ gamma_m\\ /\\ \\(w\\ X_c\\),\\ the\\ smaller\\ root\\.", "DG03\\ 2024\\ eq\\.\\ 5\\.3\\ \\(ball\\)\\ or\\ 5\\.4\\ \\(roller\\ axial\\ rows\\)\\.", "The\\ published\\ blade\\ mass\\ distribution,\\ hub\\ and\\ generator\\.", "the\\ moment's\\ share\\ of\\ a\\ slewing\\ ring's\\ equivalent\\ load", "z_tip\\ =\\ z_hub\\ \\+\\ a\\ sin\\(tilt\\)\\ \\-\\ b\\ cos\\(tilt\\)\\.", "What\\ this\\ exercise\\ is\\ for\\ \\-\\-\\ learning\\ outcomes", "mass\\ moment\\ of\\ inertia\\ about\\ the\\ rotation\\ axis", "Score\\ on\\ the\\ visible\\ cases:\\ [^<]*?\\ of\\ [^<]*?", "take\\ results\\ apart\\ to\\ find\\ causes\\ and\\ trends", "The\\ larger\\ of\\ the\\ two,\\ and\\ at\\ least\\ t_min\\.", "Figures:\\ your\\ results\\ against\\ the\\ reference", "judge\\ results\\ and\\ designs\\ against\\ criteria", "beam\\ bending:\\ curvature,\\ slope,\\ deflection", "start_factor\\ x\\ T_f\\ \\+\\ J_pitch\\ x\\ alpha\\.", "bending\\ moment\\ as\\ force\\ times\\ lever\\ arm", "explain\\ the\\ physics\\ in\\ your\\ own\\ words", "The\\ other\\ ring\\ type\\ and\\ other\\ loads\\.", "Additional\\ implementation\\ requirements:", "friction\\ under\\ an\\ overturning\\ moment", "build\\ something\\ new\\ from\\ the\\ parts", "the\\ lever\\ arm\\ of\\ the\\ caps'\\ forces", "why\\ rotors\\ are\\ tilted\\ and\\ coned", "use\\ the\\ method\\ in\\ a\\ new\\ case", "Another\\ blade\\ and\\ material\\.", "recall\\ facts\\ and\\ equations", "Another\\ load\\ distribution\\.", "Other\\ loads\\ and\\ bearing\\.", "Another\\ allowance\\.", "Another\\ blade\\."];
+if (CLAUDE.length) document.getElementById("claude-note").hidden = false;
+function tint(h) {
+  for (const p of CLAUDE) h = h.replace(new RegExp(p, "g"), m => `<span class="claude">${m}</span>`);
+  return h;
+}
 
 runBtn.onclick = async () => {
   runBtn.disabled = true;
@@ -301,7 +204,7 @@ runBtn.onclick = async () => {
         + ((f.follow_up || []).length ? `<details class="followup" open><summary><b>${esc(TEXT.follow_up_label)}</b> (click to collapse)</summary><ol>`
            + f.follow_up.map(q => `<li>${esc(q)}</li>`).join("") + `</ol></details>` : "") + `</figure>`;
     }
-    document.getElementById("results").innerHTML = html;
+    document.getElementById("results").innerHTML = tint(html);
     if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([document.getElementById("results")]);
     setStatus("Done.");
   } catch (err) { setStatus("Error: " + err); }

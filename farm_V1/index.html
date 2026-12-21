@@ -40,6 +40,8 @@
   table.iface { border-collapse: collapse; font-size: .9rem; margin: .2rem 0 .5rem; }
   table.iface th, table.iface td { border-bottom: 1px solid #e3e3e3; padding: .15rem .5rem; text-align: left; vertical-align: top; }
   table.iface th { background: #f4f4f4; }
+  .claude { color: rgb(0, 64, 140); }   /* Claude's draft, not yet reviewed (= \\claudecolor of the PDFs) */
+  .claude-note { font-size: .85rem; border-left: 3px solid rgb(0, 64, 140); background: #f3f6fb; padding: .3rem .6rem; }
 </style>
 </head>
 <body>
@@ -48,105 +50,22 @@
 <p class="attrib">Professor Brian J. Kirby, Cornell University, Sibley School of Mechanical and Aerospace Engineering</p>
 <!-- All text on this page comes from course.yaml (page:), assignment.yaml and page.md;
      see 3_support/docs/WHERE_TO_EDIT.md.  Do not type student-facing text here. -->
+<p class="claude-note" id="claude-note" hidden>Draft: text in <span class="claude">dark blue</span> was written by Claude and is not yet reviewed by the instructor.</p>
+<!--STATIC-->
 <p class="muted">Design tool page: your code runs in this browser (Python via Pyodide) on the visible test cases.  Nothing is uploaded.  Your code is kept in this browser between visits. This page is for practice, study, and iteration.  Cornell MAE4020/4021/5020 students: for class credit, submit <code>scada.py</code> on Gradescope.  The Gradescope Unit Test Harness will run these tests as well as a number of other tests to verify your code.</p>
 
-<details class="outcomes" open><summary><b>What this exercise is for -- learning outcomes</b> (click to collapse)</summary>
-<h3>Remember <span class='muted'>(recall facts and equations)</span></h3><ul><li>What a wind turbine&#x27;s 10-minute SCADA record holds (means, standard deviations, availability), and why the nacelle anemometer and the yaw sensor must be corrected before use.</li></ul>
-<h3>Understand <span class='muted'>(explain the physics in your own words)</span></h3><ul><li>Why angles are averaged as unit vectors, why a wake makes a turbine&#x27;s record unrepresentative of the free wind, and why the power curve is normalized to one air density.</li></ul>
-<h3>Apply <span class='muted'>(use the method in a new case)</span></h3><ul><li>Filter SCADA records to normal, free-stream operation and build a power curve by the method of bins with a robust outlier filter.</li></ul>
-<h3>Analyze <span class='muted'>(take results apart to find causes and trends)</span></h3><ul><li>Read a farm&#x27;s yaw-sensor offsets, its free-stream fraction and its power curve, and explain the scatter of the records about the curve.</li></ul>
-<h3>Evaluate <span class='muted'>(judge results and designs against criteria)</span></h3><ul><li>Judge how far a power coefficient and a thrust curve estimated from SCADA can be trusted, and what they leave out.</li></ul>
-<h3>Create <span class='muted'>(build something new from the parts)</span></h3><ul><li>A SCADA module for your package windpower, turning raw records of a real wind farm into the turbine curves the wake models of the next families need.</li></ul>
+<details class="outcomes" open><summary><b><span class="claude">What this exercise is for -- learning outcomes</span></b> (click to collapse)</summary>
+<h3>Remember <span class='muted'>(<span class="claude">recall facts and equations</span>)</span></h3><ul><li><span class="claude">What a wind turbine&#x27;s 10-minute SCADA record holds (means, standard deviations, availability), and why the nacelle anemometer and the yaw sensor must be corrected before use.</span></li></ul>
+<h3>Understand <span class='muted'>(<span class="claude">explain the physics in your own words</span>)</span></h3><ul><li><span class="claude">Why angles are averaged as unit vectors, why a wake makes a turbine&#x27;s record unrepresentative of the free wind, and why the power curve is normalized to one air density.</span></li></ul>
+<h3>Apply <span class='muted'>(<span class="claude">use the method in a new case</span>)</span></h3><ul><li><span class="claude">Filter SCADA records to normal, free-stream operation and build a power curve by the method of bins with a robust outlier filter.</span></li></ul>
+<h3>Analyze <span class='muted'>(<span class="claude">take results apart to find causes and trends</span>)</span></h3><ul><li><span class="claude">Read a farm&#x27;s yaw-sensor offsets, its free-stream fraction and its power curve, and explain the scatter of the records about the curve.</span></li></ul>
+<h3>Evaluate <span class='muted'>(<span class="claude">judge results and designs against criteria</span>)</span></h3><ul><li><span class="claude">Judge how far a power coefficient and a thrust curve estimated from SCADA can be trusted, and what they leave out.</span></li></ul>
+<h3>Create <span class='muted'>(<span class="claude">build something new from the parts</span>)</span></h3><ul><li><span class="claude">A SCADA module for your package windpower, turning raw records of a real wind farm into the turbine curves the wake models of the next families need.</span></li></ul>
 </details>
 
-<p class="note">The assignment (problem statement, equations, what to submit) is in your course homework.  This page only runs the checks.</p>
-<details class="interfaces" open><summary><b>Function interfaces -- what each function takes and returns</b> (click to collapse)</summary>
-<h3><code>operating(P_kW, avail, nac_deg, p_min_kW, avail_min)</code></h3>
-<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
-<tr><td><code>P_kW</code></td><td>$T$ lists of $N$ floats</td><td>kW</td><td>power of each turbine (columns) in each 10-minute record (rows); NaN where not logged</td></tr>
-<tr><td><code>avail</code></td><td>$T$ lists of $N$ floats</td><td></td><td>time-based availability of each record (1 = available the whole 10 minutes)</td></tr>
-<tr><td><code>nac_deg</code></td><td>$T$ lists of $N$ floats</td><td>deg</td><td>nacelle position (yaw) of each record; NaN where not logged</td></tr>
-<tr><td><code>p_min_kW</code></td><td>float</td><td>kW</td><td>smallest power counted as producing</td></tr>
-<tr><td><code>avail_min</code></td><td>float</td><td></td><td>smallest availability counted as available</td></tr>
-<tr><th>returned key</th><th></th><th></th><th></th></tr>
-<tr><td><code>op</code></td><td>$T$ lists of $N$ ints</td><td></td><td>1 for a record of normal operation, else 0</td></tr>
-</table>
-<h3><code>wrap(a_deg)</code></h3>
-<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
-<tr><td><code>a_deg</code></td><td>list of $n$ floats</td><td>deg</td><td>angle differences</td></tr>
-<tr><th>returned key</th><th></th><th></th><th></th></tr>
-<tr><td><code>a_deg</code></td><td>list of $n$ floats</td><td>deg</td><td>the same angles wrapped into $(-180, 180]$</td></tr>
-</table>
-<h3><code>circ_mean(deg)</code></h3>
-<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
-<tr><td><code>deg</code></td><td>$T$ lists of $N$ floats</td><td>deg</td><td>angles; NaN entries are skipped</td></tr>
-<tr><th>returned key</th><th></th><th></th><th></th></tr>
-<tr><td><code>mean_deg</code></td><td>list of $T$ floats</td><td>deg</td><td>circular mean of each row in $[0, 360)$; NaN for a row without angles</td></tr>
-</table>
-<h3><code>relative_offsets(nac_deg, op, period, n_iter, min_rec, max_resid)</code></h3>
-<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
-<tr><td><code>nac_deg</code></td><td>$T$ lists of $N$ floats</td><td>deg</td><td>nacelle positions</td></tr>
-<tr><td><code>op</code></td><td>$T$ lists of $N$ ints</td><td></td><td>operating flags (from operating)</td></tr>
-<tr><td><code>period</code></td><td>list of $T$ ints</td><td></td><td>period (e.g. week) of each record</td></tr>
-<tr><td><code>n_iter</code></td><td>int</td><td></td><td>passes of the calibration</td></tr>
-<tr><td><code>min_rec</code></td><td>int</td><td></td><td>records a turbine needs in a period for its own offset</td></tr>
-<tr><td><code>max_resid</code></td><td>float</td><td>deg</td><td>largest difference from the consensus of a trusted record</td></tr>
-<tr><th>returned key</th><th></th><th></th><th></th></tr>
-<tr><td><code>offsets_deg</code></td><td>$P$ lists of $N$ floats</td><td>deg</td><td>offset of each turbine&#x27;s yaw sensor in each period (median over the turbines 0)</td></tr>
-<tr><td><code>consensus_deg</code></td><td>list of $T$ floats</td><td>deg</td><td>farm wind direction of each record (corrected positions of the trusted records)</td></tr>
-</table>
-<h3><code>free_stream(wd_deg, x_m, y_m, D_m, max_LD)</code></h3>
-<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
-<tr><td><code>wd_deg</code></td><td>list of $T$ floats</td><td>deg</td><td>wind direction (from which it blows, clockwise from north) of each record</td></tr>
-<tr><td><code>x_m</code></td><td>list of $N$ floats</td><td>m</td><td>east coordinates of the turbines</td></tr>
-<tr><td><code>y_m</code></td><td>list of $N$ floats</td><td>m</td><td>north coordinates of the turbines</td></tr>
-<tr><td><code>D_m</code></td><td>float</td><td>m</td><td>rotor diameter</td></tr>
-<tr><td><code>max_LD</code></td><td>float</td><td></td><td>neighbors farther than this many diameters are ignored</td></tr>
-<tr><th>returned key</th><th></th><th></th><th></th></tr>
-<tr><td><code>free</code></td><td>$T$ lists of $N$ ints</td><td></td><td>1 where the turbine sees undisturbed wind, else 0</td></tr>
-</table>
-<h3><code>air_density(Tamb_C, z_m)</code></h3>
-<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
-<tr><td><code>Tamb_C</code></td><td>$T$ lists of $N$ floats</td><td>C</td><td>ambient temperature at each turbine; NaN where not logged (taken as 10 C)</td></tr>
-<tr><td><code>z_m</code></td><td>list of $N$ floats</td><td>m</td><td>hub height above sea level of each turbine</td></tr>
-<tr><th>returned key</th><th></th><th></th><th></th></tr>
-<tr><td><code>rho</code></td><td>$T$ lists of $N$ floats</td><td>kg/m<sup>3</sup></td><td>air density</td></tr>
-</table>
-<h3><code>normalized_wind(U_m_s, rho)</code></h3>
-<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
-<tr><td><code>U_m_s</code></td><td>$T$ lists of $N$ floats</td><td>m/s</td><td>wind speed</td></tr>
-<tr><td><code>rho</code></td><td>$T$ lists of $N$ floats</td><td>kg/m<sup>3</sup></td><td>air density</td></tr>
-<tr><th>returned key</th><th></th><th></th><th></th></tr>
-<tr><td><code>Un_m_s</code></td><td>$T$ lists of $N$ floats</td><td>m/s</td><td>wind speed normalized to 1.225 kg/m$^3$</td></tr>
-</table>
-<h3><code>bin_curve(U_m_s, P_kW, edges, min_pts)</code></h3>
-<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
-<tr><td><code>U_m_s</code></td><td>list of $n$ floats</td><td>m/s</td><td>wind speed of each record used</td></tr>
-<tr><td><code>P_kW</code></td><td>list of $n$ floats</td><td>kW</td><td>power of each record used</td></tr>
-<tr><td><code>edges</code></td><td>list of $b+1$ floats</td><td>m/s</td><td>bin edges</td></tr>
-<tr><td><code>min_pts</code></td><td>int</td><td></td><td>fewest records a bin needs</td></tr>
-<tr><th>returned key</th><th></th><th></th><th></th></tr>
-<tr><td><code>U_bin_m_s</code></td><td>list of $b$ floats</td><td>m/s</td><td>mean wind speed of each bin (NaN for an empty bin)</td></tr>
-<tr><td><code>P_bin_kW</code></td><td>list of $b$ floats</td><td>kW</td><td>mean power of each bin (NaN for an empty bin)</td></tr>
-<tr><td><code>n</code></td><td>list of $b$ ints</td><td></td><td>records used in each bin</td></tr>
-</table>
-<h3><code>power_coefficient(U_m_s, P_kW, D_m)</code></h3>
-<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
-<tr><td><code>U_m_s</code></td><td>list of $n$ floats</td><td>m/s</td><td>wind speeds</td></tr>
-<tr><td><code>P_kW</code></td><td>list of $n$ floats</td><td>kW</td><td>electrical powers</td></tr>
-<tr><td><code>D_m</code></td><td>float</td><td>m</td><td>rotor diameter</td></tr>
-<tr><th>returned key</th><th></th><th></th><th></th></tr>
-<tr><td><code>Cp</code></td><td>list of $n$ floats</td><td></td><td>electrical power coefficient at 1.225 kg/m$^3$ (NaN below 3 m/s)</td></tr>
-</table>
-<h3><code>thrust_from_power(U_m_s, Cp, ct_region2)</code></h3>
-<table class='iface'><tr><th>argument</th><th>type, shape</th><th>unit</th><th>meaning</th></tr>
-<tr><td><code>U_m_s</code></td><td>list of $n$ floats</td><td>m/s</td><td>wind speeds (increasing)</td></tr>
-<tr><td><code>Cp</code></td><td>list of $n$ floats</td><td></td><td>power coefficients</td></tr>
-<tr><td><code>ct_region2</code></td><td>float</td><td></td><td>thrust coefficient up to the wind speed of the best $C_P$</td></tr>
-<tr><th>returned key</th><th></th><th></th><th></th></tr>
-<tr><td><code>CT</code></td><td>list of $n$ floats</td><td></td><td>estimated thrust coefficient</td></tr>
-</table>
-</details>
+<p class="note"><span class="claude">The assignment (problem statement, equations, what to submit) is in your course homework.  This page only runs the checks.</span></p>
+
+<!--/STATIC-->
 
 <div class="bar">
   <button id="load-starter">Load the starter file</button>
@@ -239,6 +158,14 @@ async function start() {
 }
 
 function esc(s) { return s.replace(/[&<>]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;"}[c])); }
+// Claude's not-yet-reviewed texts (regex sources from the build: the review-marked texts of the
+// settings and page.md) drawn in dark blue wherever they appear in the results
+const CLAUDE = ["Each\\ pass:\\ consensus\\ =\\ circular\\ mean\\ of\\ the\\ operating\\ turbines'\\ corrected\\ positions;\\ offset\\ =\\ median\\ of\\ wrap\\(position\\ \\-\\ consensus\\)\\ over\\ the\\ period's\\ records\\ with\\ \\&gt;=\\ 3\\ operating\\ turbines\\ \\(min_rec\\ of\\ them,\\ else\\ the\\ nearest\\ period\\);\\ subtract\\ the\\ median\\ over\\ the\\ turbines\\.", "CT\\ =\\ ct_region2\\ up\\ to\\ the\\ speed\\ of\\ the\\ largest\\ Cp\\ in\\ 4\\-12\\ m/s;\\ above\\ it\\ solve\\ 4a\\(1\\-a\\)\\^2\\ =\\ \\(Cp/Cp_max\\)\\ 4a0\\(1\\-a0\\)\\^2\\ on\\ \\[0,\\ a0\\]\\ by\\ bisection\\ \\(60\\ steps\\),\\ CT\\ =\\ 4a\\(1\\-a\\)\\.", "Bearing\\ from\\ turbine\\ i\\ to\\ j:\\ atan2\\(x_j\\ \\-\\ x_i,\\ y_j\\ \\-\\ y_i\\);\\ disturbed\\ within\\ HALF\\ of\\ 1\\.3\\ atan\\(2\\.5\\ D\\ /\\ L\\ \\+\\ 0\\.15\\)\\ \\+\\ 10\\ deg\\ of\\ it,\\ for\\ neighbors\\ closer\\ than\\ max_LD\\ D\\.", "What\\ a\\ wind\\ turbine's\\ 10\\-minute\\ SCADA\\ record\\ holds\\ \\(means,\\ standard\\ deviations,\\ availability\\),\\ and\\ why\\ the\\ nacelle\\ anemometer\\ and\\ the\\ yaw\\ sensor\\ must\\ be\\ corrected\\ before\\ use\\.", "Why\\ angles\\ are\\ averaged\\ as\\ unit\\ vectors,\\ why\\ a\\ wake\\ makes\\ a\\ turbine's\\ record\\ unrepresentative\\ of\\ the\\ free\\ wind,\\ and\\ why\\ the\\ power\\ curve\\ is\\ normalized\\ to\\ one\\ air\\ density\\.", "By\\ how\\ much\\ does\\ the\\ power\\ of\\ a\\ turbine\\ running\\ at\\ winds\\ below\\ rated\\ change\\ between\\ a\\ cold\\ winter\\ month\\ and\\ a\\ warm\\ summer\\ month\\ at\\ the\\ same\\ wind\\ speed\\?", "A\\ SCADA\\ module\\ for\\ your\\ package\\ windpower,\\ turning\\ raw\\ records\\ of\\ a\\ real\\ wind\\ farm\\ into\\ the\\ turbine\\ curves\\ the\\ wake\\ models\\ of\\ the\\ next\\ families\\ need\\.", "Read\\ a\\ farm's\\ yaw\\-sensor\\ offsets,\\ its\\ free\\-stream\\ fraction\\ and\\ its\\ power\\ curve,\\ and\\ explain\\ the\\ scatter\\ of\\ the\\ records\\ about\\ the\\ curve\\.", "Filter\\ SCADA\\ records\\ to\\ normal,\\ free\\-stream\\ operation\\ and\\ build\\ a\\ power\\ curve\\ by\\ the\\ method\\ of\\ bins\\ with\\ a\\ robust\\ outlier\\ filter\\.", "The\\ wake\\ models\\ of\\ the\\ next\\ families\\ need\\ \\$C_T\\$:\\ what\\ is\\ lost\\ by\\ estimating\\ it\\ from\\ the\\ power\\ instead\\ of\\ measuring\\ the\\ thrust\\?", "Remove\\ the\\ curtailed\\ and\\ faulty\\ records\\ of\\ each\\ bin\\ \\(\\|P\\ \\-\\ median\\|\\ \\&gt;\\ 3\\ x\\ 1\\.4826\\ MAD,\\ at\\ least\\ 50\\ kW\\)\\ before\\ averaging\\.", "Records\\ of\\ a\\ bin:\\ drop\\ \\|P\\ \\-\\ median\\|\\ \\&gt;\\ max\\(3\\ x\\ 1\\.4826\\ x\\ MAD,\\ 50\\ kW\\);\\ a\\ bin\\ needs\\ min_pts\\ records\\ before\\ and\\ after\\.", "The\\ assignment\\ \\(problem\\ statement,\\ equations,\\ what\\ to\\ submit\\)\\ is\\ in\\ your\\ course\\ homework\\.\\ \\ This\\ page\\ only\\ runs\\ the\\ checks\\.", "After\\ the\\ passes:\\ the\\ circular\\ mean\\ of\\ the\\ corrected\\ positions\\ of\\ the\\ trusted\\ records\\ \\(within\\ max_resid\\ of\\ the\\ consensus\\)\\.", "Available\\ \\(avail\\ \\&gt;=\\ avail_min\\)\\ AND\\ producing\\ \\(P\\ \\&gt;\\ p_min_kW\\)\\ AND\\ a\\ finite\\ nacelle\\ position;\\ NaN\\ compares\\ as\\ false\\.", "Judge\\ how\\ far\\ a\\ power\\ coefficient\\ and\\ a\\ thrust\\ curve\\ estimated\\ from\\ SCADA\\ can\\ be\\ trusted,\\ and\\ what\\ they\\ leave\\ out\\.", "The\\ relative\\ calibration\\ fixes\\ the\\ turbines\\ against\\ each\\ other:\\ what\\ fixes\\ the\\ farm's\\ direction\\ against\\ true\\ north\\?", "Why\\ would\\ an\\ offset\\ computed\\ from\\ unwrapped\\ differences\\ be\\ wrong\\ for\\ a\\ turbine\\ whose\\ sensor\\ reads\\ near\\ north\\?", "Which\\ records\\ does\\ the\\ availability\\ flag\\ remove\\ that\\ the\\ power\\ threshold\\ does\\ not,\\ and\\ the\\ other\\ way\\ round\\?", "The\\ angle\\ of\\ the\\ sum\\ of\\ exp\\(i\\ theta\\)\\ over\\ the\\ valid\\ entries,\\ in\\ \\[0,\\ 360\\);\\ NaN\\ where\\ a\\ row\\ has\\ none\\.", "Cp\\ =\\ P\\ /\\ \\(1/2\\ x\\ 1\\.225\\ x\\ pi\\ D\\^2\\ /\\ 4\\ x\\ U\\^3\\)\\ with\\ P\\ in\\ W\\ \\(the\\ SCADA\\ logs\\ kW\\);\\ NaN\\ below\\ 3\\ m/s\\.", "Power\\ goes\\ as\\ rho\\ U\\^3,\\ so\\ the\\ wind\\ is\\ normalized\\ by\\ the\\ cube\\ root:\\ U\\ \\(rho/1\\.225\\)\\^\\(1/3\\)\\.", "What\\ does\\ the\\ scatter\\ of\\ the\\ records\\ about\\ the\\ curve\\ at\\ 8\\ m/s\\ tell\\ you\\ about\\ turbulence\\?", "rho\\ =\\ 101325\\ exp\\(\\-z\\ /\\ 8434\\)\\ /\\ \\(287\\.05\\ \\(T\\ \\+\\ 273\\.15\\)\\),\\ T\\ =\\ 10\\ C\\ where\\ missing\\.", "The\\ IEC\\ formula\\ gives\\ the\\ FULL\\ width\\ of\\ the\\ disturbed\\ sector:\\ compare\\ with\\ half\\ of\\ it\\.", "Why\\ can\\ a\\ turbine\\ 20\\ diameters\\ downstream\\ of\\ another\\ still\\ not\\ count\\ as\\ free\\-stream\\?", "Exclude\\ directions\\ within\\ 1\\.3\\ atan\\(2\\.5\\ D/L\\ \\+\\ 0\\.15\\)\\ \\+\\ 10\\ deg\\ of\\ the\\ bearing\\.", "Average\\ directions\\ as\\ unit\\ vectors:\\ the\\ arithmetic\\ mean\\ of\\ 350\\ and\\ 10\\ deg\\ is\\ 180\\.", "Wrap\\ into\\ \\(\\-180,\\ 180\\]:\\ \\(\\(a\\ \\+\\ 180\\)\\ mod\\ 360\\)\\ \\-\\ 180,\\ not\\ a\\ mod\\ 360\\.", "Why\\ is\\ the\\ electrical\\ \\$C_P\\$\\ lower\\ than\\ the\\ rotor's\\ aerodynamic\\ \\$C_P\\$\\?", "What\\ is\\ the\\ arithmetic\\ mean\\ of\\ 350\\ and\\ 10\\ deg,\\ and\\ why\\ is\\ it\\ wrong\\?", "Differences\\ of\\ every\\ sign\\ and\\ size,\\ and\\ the\\ edge\\ cases\\ 180\\ and\\ \\-180\\.", "Free\\-stream,\\ fully\\ available\\ records,\\ density\\-normalized;\\ 0\\.5\\ m/s\\ bins\\.", "\\(\\(a\\ \\+\\ 180\\)\\ mod\\ 360\\)\\ \\-\\ 180:\\ 359\\ \\-\\ 1\\ deg\\ is\\ \\-2\\ deg,\\ not\\ 358\\.", "Why\\ does\\ the\\ month's\\ curve\\ differ\\ slightly\\ from\\ the\\ all\\-years\\ curve\\?", "The\\ calibrated\\ farm\\ direction\\ of\\ every\\ record;\\ neighbors\\ within\\ 20\\ D\\.", "Use\\ the\\ logged\\ power\\ directly\\ in\\ Cp\\ =\\ P\\ /\\ \\(1/2\\ rho\\ A\\ U\\^3\\)\\.", "Four\\ passes,\\ 50\\ records\\ a\\ week\\ at\\ least,\\ trusted\\ within\\ 15\\ deg\\.", "The\\ SCADA\\ logs\\ power\\ in\\ kW:\\ multiply\\ by\\ 1000\\ for\\ watts\\ in\\ Cp\\.", "The\\ free\\-stream\\ wind\\ \\(nacelle\\ factor\\ applied\\)\\ and\\ the\\ density\\.", "The\\ logged\\ ambient\\ temperatures;\\ hub\\ heights\\ above\\ sea\\ level\\.", "U_n\\ =\\ U\\ \\(rho\\ /\\ 1\\.225\\)\\^\\(1/3\\):\\ power\\ goes\\ as\\ rho\\ U\\^3\\.", "One\\ row\\ per\\ record;\\ NaN\\ where\\ a\\ turbine\\ was\\ not\\ operating\\.", "The\\ number\\ of\\ records\\ kept\\ \\(0\\ for\\ an\\ empty\\ bin\\)\\.", "The\\ month's\\ power\\ curve\\ interpolated\\ every\\ 0\\.1\\ m/s\\.", "Average\\ the\\ nacelle\\ positions\\ with\\ numpy\\.nanmean\\.", "What\\ this\\ exercise\\ is\\ for\\ \\-\\-\\ learning\\ outcomes", "The\\ month's\\ 10\\-minute\\ records\\ of\\ all\\ turbines\\.", "a\\ difference\\ of\\ directions\\ is\\ centered\\ on\\ zero", "Other\\ curves\\ and\\ region\\-2\\ thrust\\ coefficients\\.", "Another\\ month,\\ or\\ a\\ farm\\ with\\ known\\ offsets\\.", "Score\\ on\\ the\\ visible\\ cases:\\ [^<]*?\\ of\\ [^<]*?", "take\\ results\\ apart\\ to\\ find\\ causes\\ and\\ trends", "Figures:\\ your\\ results\\ against\\ the\\ reference", "judge\\ results\\ and\\ designs\\ against\\ criteria", "Normalize\\ the\\ wind\\ as\\ U\\ rho\\ /\\ 1\\.225\\.", "units\\ of\\ power\\ in\\ the\\ power\\ coefficient", "density\\ normalization\\ of\\ the\\ wind\\ speed", "robust\\ averaging\\ in\\ the\\ method\\ of\\ bins", "explain\\ the\\ physics\\ in\\ your\\ own\\ words", "The\\ mean\\ power\\ of\\ the\\ records\\ kept\\.", "Additional\\ implementation\\ requirements:", "Another\\ month\\ and\\ other\\ thresholds\\.", "build\\ something\\ new\\ from\\ the\\ parts", "Average\\ every\\ record\\ of\\ a\\ bin\\.", "the\\ mean\\ of\\ angles\\ across\\ north", "Wrap\\ angles\\ with\\ a\\ modulo\\ 360\\.", "the\\ width\\ of\\ a\\ disturbed\\ sector", "Angles\\ on\\ both\\ sides\\ of\\ north\\.", "Other\\ temperatures\\ and\\ heights\\.", "The\\ bins\\ of\\ the\\ power\\ curve\\.", "use\\ the\\ method\\ in\\ a\\ new\\ case", "Other\\ layouts\\ and\\ directions\\.", "Other\\ winds\\ and\\ densities\\.", "Another\\ month,\\ other\\ bins\\.", "recall\\ facts\\ and\\ equations", "Other\\ curves\\ and\\ rotors\\.", "Why\\ the\\ cube\\ root\\?", "Other\\ angles\\."];
+if (CLAUDE.length) document.getElementById("claude-note").hidden = false;
+function tint(h) {
+  for (const p of CLAUDE) h = h.replace(new RegExp(p, "g"), m => `<span class="claude">${m}</span>`);
+  return h;
+}
 
 runBtn.onclick = async () => {
   runBtn.disabled = true;
@@ -277,7 +204,7 @@ runBtn.onclick = async () => {
         + ((f.follow_up || []).length ? `<details class="followup" open><summary><b>${esc(TEXT.follow_up_label)}</b> (click to collapse)</summary><ol>`
            + f.follow_up.map(q => `<li>${esc(q)}</li>`).join("") + `</ol></details>` : "") + `</figure>`;
     }
-    document.getElementById("results").innerHTML = html;
+    document.getElementById("results").innerHTML = tint(html);
     if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([document.getElementById("results")]);
     setStatus("Done.");
   } catch (err) { setStatus("Error: " + err); }
