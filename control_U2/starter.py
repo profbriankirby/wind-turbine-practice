@@ -67,15 +67,16 @@ def pi_step(state, theta_deg, yaw_deg, dt_s, params):
       yaw_deg (float, deg): nacelle heading
       dt_s (float, s): sample interval
       params (dict): the PI controller's settings
-        params["Kp"] (float): proportional gain
-        params["Ki"] (float, 1/s): integral gain
+        params["Kp"] (float, 1/s): proportional gain: yaw rate per degree of filtered error
+        params["Ki"] (float, 1/s^2): integral gain
+        params["tau_f_s"] (float, s): time constant of the error filter
         params["rate_deg_s"] (float, deg/s): the drive's largest yaw rate
 
     Returns (from the interface table):
       A tuple (outputs, new_state).
       Keys of outputs:
         rate_deg_s (float, deg/s): yaw rate command
-        error_f_deg (float, deg): the (unfiltered) yaw error"""
+        error_f_deg (float, deg): filtered yaw error"""
     raise NotImplementedError
 
 
