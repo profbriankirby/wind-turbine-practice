@@ -37,7 +37,7 @@ def _pdf(u, A, k):
 def _hist(ax, curves):
     e = _a(curves.get("hist_edges", []))
     if e.size:
-        ax.stairs(curves["hist"], e, color="0.6", label="records (%s)" % ("measured" if curves.get("kind") == "scada" else "synthetic"))
+        ax.stairs(curves["hist"], e, color="0.6", label="records (%s)" % {"scada": "measured", "era5": "ERA5 reanalysis"}.get(curves.get("kind"), "synthetic"))
 
 
 def _ab_bars(ax, ref, mine, title):
