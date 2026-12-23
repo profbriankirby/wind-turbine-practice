@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Storage, Curtailment and the Grid (AB4: Lillgrund) -- design tool</title>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js"></script>
+<script>window.MathJax = {tex: {inlineMath: [["$", "$"]], macros: {"Uinfty": "U_\\infty", "CL": "C_{L}", "CD": "C_{D}", "CLd": "C_{L,\\mathrm{d}}", "alphad": "\\alpha_{\\mathrm{d}}", "Urel": "U_{\\mathrm{rel}}", "Cn": "C_n", "Ct": "C_t", "Fn": "F_n", "Ft": "F_t"}}, svg: {fontCache: "global"}};</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js" async id="MathJax-script"></script>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0 auto; max-width: 1100px; padding: 1rem 1.5rem; color: #1f1f1f; }
+  h1 { font-size: 1.5rem; margin-bottom: .2rem; }
+  .muted { color: #666; }
+  .attrib { color: #444; margin: 0 0 .6rem; font-size: .95rem; }
+  .home { margin: 0 0 .4rem; font-size: .95rem; }
+  details.assign { border: 1px solid #ddd; border-radius: 6px; padding: .5rem 1rem; margin: 1rem 0; }
+  details.assign iframe { width: 100%; height: 80vh; border: 1px solid #ddd; }
+  .note { background: #f6f6f6; border-left: 3px solid #999; padding: .5rem .8rem; }
+  textarea { width: 100%; height: 26rem; font-family: ui-monospace, Consolas, monospace; font-size: 13px; tab-size: 4; box-sizing: border-box; }
+  .bar { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; margin: .5rem 0; }
+  button { padding: .4rem .9rem; font-size: .95rem; cursor: pointer; }
+  button.primary { background: #1e5bb8; color: white; border: none; border-radius: 4px; }
+  button:disabled { opacity: .5; cursor: default; }
+  #status { margin-left: .5rem; }
+  .score { font-size: 1.2rem; font-weight: 600; margin: 1rem 0 .5rem; }
+  .test { border: 1px solid #ddd; border-radius: 6px; margin: .5rem 0; }
+  .test h3 { margin: 0; padding: .4rem .8rem; font-size: 1rem; display: flex; justify-content: space-between; }
+  .test.full h3 { background: #e7f4ea; } .test.part h3 { background: #fff4e0; } .test.none h3 { background: #fbe9e9; }
+  .test pre { margin: 0; padding: .5rem .8rem; white-space: pre-wrap; font-size: 12.5px; }
+  figure { margin: 1.2rem 0; } figure img { max-width: 100%; border: 1px solid #eee; }
+  figcaption { margin-bottom: .3rem; } figcaption b { font-size: 1.05rem; }
+  .lookfor { background: #f3f6fb; border-left: 3px solid #1e5bb8; padding: .4rem .7rem; margin: .3rem 0 0; font-size: .92rem; }
+  details.followup { background: #f7f5fb; border-left: 3px solid #6a4fb3; padding: .4rem .7rem; margin: .3rem 0 0; font-size: .92rem; }
+  details.followup ol { margin: .3rem 0 .2rem; padding-left: 1.4rem; } details.followup li { margin: .2rem 0; }
+  details.outcomes { border: 1px solid #ddd; border-radius: 6px; padding: .5rem 1rem; margin: 1rem 0; }
+  details.outcomes h3 { font-size: 1rem; margin: .6rem 0 .2rem; }
+  details.outcomes ul { margin: .2rem 0 .4rem; }
+  details.interfaces { border: 1px solid #ddd; border-radius: 6px; padding: .5rem 1rem; margin: 1rem 0; }
+  details.interfaces h3 { font-size: 1rem; margin: .7rem 0 .2rem; }
+  table.iface { border-collapse: collapse; font-size: .9rem; margin: .2rem 0 .5rem; }
+  table.iface th, table.iface td { border-bottom: 1px solid #e3e3e3; padding: .15rem .5rem; text-align: left; vertical-align: top; }
+  table.iface th { background: #f4f4f4; }
+  .claude { color: rgb(0, 64, 140); }   /* Claude's draft, not yet reviewed (= \\claudecolor of the PDFs) */
+  .claude-note { font-size: .85rem; border-left: 3px solid rgb(0, 64, 140); background: #f3f6fb; padding: .3rem .6rem; }
+</style>
+</head>
+<body>
+<p class="home"><a href="https://profbriankirby.github.io/wind-turbine-practice/">&larr; All Cornell MAE 4020 Wind Turbine Design Tools</a></p>
+<h1>Storage, Curtailment and the Grid (AB4: Lillgrund)</h1>
+<p class="attrib">Professor Brian J. Kirby, Cornell University, Sibley School of Mechanical and Aerospace Engineering</p>
+<!-- All text on this page comes from course.yaml (page:), assignment.yaml and page.md;
+     see 3_support/docs/WHERE_TO_EDIT.md.  Do not type student-facing text here. -->
+<p class="claude-note" id="claude-note" hidden>Draft: text in <span class="claude">dark blue</span> was written by Claude and is not yet reviewed by the instructor.</p>
+<!--STATIC-->
+<p class="muted">Design tool page: your code runs in this browser (Python via Pyodide) on the visible test cases.  Nothing is uploaded.  Your code is kept in this browser between visits. This page is for practice, study, and iteration.  Cornell MAE4020/4021/5020 students: for class credit, submit <code>storage.py</code> on Gradescope.  The Gradescope Unit Test Harness will run these tests as well as a number of other tests to verify your code.</p>
+
+<details class="outcomes" open><summary><b><span class="claude">What this exercise is for -- learning outcomes</span></b> (click to collapse)</summary>
+<h3>Remember <span class='muted'>(<span class="claude">recall facts and equations</span>)</span></h3><ul><li><span class="claude">The capture price, the value factor, curtailment, round-trip efficiency, the capital recovery factor, capacity credit and the power factor; the round trips and costs of batteries, pumped hydro and hydrogen.</span></li></ul>
+<h3>Understand <span class='muted'>(<span class="claude">explain the physics in your own words</span>)</span></h3><ul><li><span class="claude">Why wind sells below the average price, why a smaller grid connection can pay, which storage suits which time scale, and why a grid code asks for reactive power.</span></li></ul>
+<h3>Apply <span class='muted'>(<span class="claude">use the method in a new case</span>)</span></h3><ul><li><span class="claude">Compute a farm&#x27;s revenue and value factor, its curtailment by an export limit, a store&#x27;s dispatch and economics, the store that firms its output, and its reactive-power capability.</span></li></ul>
+<h3>Analyze <span class='muted'>(<span class="claude">take results apart to find causes and trends</span>)</span></h3><ul><li><span class="claude">Separate the revenue a store gains from capturing curtailed energy and from shifting energy in time, and find what sets the size of a firming store.</span></li></ul>
+<h3>Evaluate <span class='muted'>(<span class="claude">judge results and designs against criteria</span>)</span></h3><ul><li><span class="claude">Judge whether a battery, pumped hydro or hydrogen beside Lillgrund would pay, and what else besides price shifting would have to pay for it.</span></li></ul>
+<h3>Create <span class='muted'>(<span class="claude">build something new from the parts</span>)</span></h3><ul><li><span class="claude">A storage-and-grid module for your package windpower that runs any farm&#x27;s output against any market.</span></li></ul>
+</details>
+
+<p class="note"><span class="claude">The assignment (problem statement, equations, what to submit) is in your course homework.  This page only runs the checks.</span></p>
+
+<!--/STATIC-->
+
+<div class="bar">
+  <button id="load-starter">Load the starter file</button>
+  <label><button id="upload-btn" type="button">Open a file...</button>
+    <input id="upload" type="file" accept=".py" style="display:none"></label>
+  <button id="download">Download as storage.py</button>
+</div>
+<textarea id="code" spellcheck="false"></textarea>
+<div class="bar" id="suite-bar" style="display:none">
+  <label><button id="zip-btn" type="button">Choose your windpower zip...</button>
+    <input id="zip" type="file" accept=".zip" style="display:none"></label>
+  <span id="zip-name" class="muted">(compress your windpower folder with your computer's
+    built-in Compress, then choose the .zip)</span>
+</div>
+<div class="bar">
+  <button id="run" class="primary" disabled>Run checks</button>
+  <span id="status" class="muted">Loading Python...</span>
+</div>
+<div id="results"></div>
+
+<script>
+const FILES = ["courseware/__init__.py", "courseware/compare.py", "courseware/runner.py", "courseware/grader.py", "courseware/practice.py", "courseware/spec.py", "courseware/package_files.py", "courseware/plant.py", "courseware/simulation.py", "courseware/axis_labels.py", "courseware/axis_labels.json", "courseware/legend_labels.json", "courseware/cost.py", "plots.py", "spec.json", "messages.json", "cases/visible.json", "curves.json", "windpower/__init__.py", "windpower/given.py"];            // files written into Pyodide's file system
+const TEXT = {"score_line": "Score on the visible cases: {score} of {total}", "figures_heading": "Figures: your results against the reference", "look_for_label": "Look for:", "follow_up_label": "Follow-up questions (click to open)"};              // page wording from course.yaml (page:)
+function fill(t, v) { return t.replace(/\{(\w+)\}/g, (m, k) => (k in v ? v[k] : m)); }
+const STARTER = "starter.py";   // the starter file (review markers removed)
+const KIND = "code";         // "code": a Python module; "design": a data file, never run
+const PACKAGES = ["numpy", "matplotlib"];   // Pyodide packages loaded at start
+const KEY = "courseware:farm_AB4:code";
+const code = document.getElementById("code");
+const status = document.getElementById("status");
+const runBtn = document.getElementById("run");
+let pyodide = null;
+
+function setStatus(t) { status.textContent = t; }
+async function text(path) { const r = await fetch(path); if (!r.ok) throw new Error(path + ": " + r.status); return r.text(); }
+
+code.value = localStorage.getItem(KEY) || "";
+code.addEventListener("input", () => localStorage.setItem(KEY, code.value));
+code.addEventListener("keydown", e => {          // Tab inserts four spaces
+  if (e.key === "Tab") { e.preventDefault(); const s = code.selectionStart;
+    code.setRangeText("    ", s, code.selectionEnd, "end"); localStorage.setItem(KEY, code.value); }
+});
+document.getElementById("load-starter").onclick = async () => {
+  if (code.value.trim() && !confirm("Replace your code with the starter file?")) return;
+  code.value = await text(STARTER); localStorage.setItem(KEY, code.value);
+};
+document.getElementById("upload-btn").onclick = () => document.getElementById("upload").click();
+document.getElementById("upload").onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  code.value = await f.text(); localStorage.setItem(KEY, code.value);
+};
+document.getElementById("download").onclick = () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([code.value], {type: "text/x-python"}));
+  a.download = "storage.py"; a.click();
+};
+
+let zipBytes = null;
+if (KIND === "suite") {             // the capstone: the student's whole package, zipped
+  code.style.display = "none";
+  document.getElementById("suite-bar").style.display = "";
+  document.getElementById("upload-btn").parentElement.style.display = "none";
+  document.getElementById("load-starter").style.display = "none";
+  document.getElementById("download").onclick = async () => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([await text(STARTER)], {type: "text/x-python"}));
+    a.download = "storage.py"; a.click();
+  };
+  document.getElementById("zip-btn").onclick = () => document.getElementById("zip").click();
+  document.getElementById("zip").onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    zipBytes = new Uint8Array(await f.arrayBuffer());
+    document.getElementById("zip-name").textContent = f.name + " (" + Math.round(f.size / 1024) + " kB)";
+  };
+}
+async function start() {
+  try {
+    if (!code.value.trim()) { code.value = await text(STARTER); localStorage.setItem(KEY, code.value); }
+    pyodide = await loadPyodide();
+    setStatus("Loading " + PACKAGES.join(", ") + "...");
+    await pyodide.loadPackage(PACKAGES);
+    for (const f of FILES) {
+      const parts = f.split("/"); let dir = "";
+      for (const p of parts.slice(0, -1)) { dir += (dir ? "/" : "") + p; try { pyodide.FS.mkdir(dir); } catch (e) {} }
+      pyodide.FS.writeFile(f, await text(f));
+    }
+    pyodide.runPython("import sys; sys.path.insert(0, '.')");
+    runBtn.disabled = false; setStatus("Ready.");
+  } catch (err) { setStatus("Could not start Python: " + err); }
+}
+
+function esc(s) { return s.replace(/[&<>]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;"}[c])); }
+// Claude's not-yet-reviewed texts (regex sources from the build: the review-marked texts of the
+// settings and page.md) drawn in dark blue wherever they appear in the results
+const CLAUDE = ["The\\ capture\\ price,\\ the\\ value\\ factor,\\ curtailment,\\ round\\-trip\\ efficiency,\\ the\\ capital\\ recovery\\ factor,\\ capacity\\ credit\\ and\\ the\\ power\\ factor;\\ the\\ round\\ trips\\ and\\ costs\\ of\\ batteries,\\ pumped\\ hydro\\ and\\ hydrogen\\.", "Compute\\ a\\ farm's\\ revenue\\ and\\ value\\ factor,\\ its\\ curtailment\\ by\\ an\\ export\\ limit,\\ a\\ store's\\ dispatch\\ and\\ economics,\\ the\\ store\\ that\\ firms\\ its\\ output,\\ and\\ its\\ reactive\\-power\\ capability\\.", "Why\\ wind\\ sells\\ below\\ the\\ average\\ price,\\ why\\ a\\ smaller\\ grid\\ connection\\ can\\ pay,\\ which\\ storage\\ suits\\ which\\ time\\ scale,\\ and\\ why\\ a\\ grid\\ code\\ asks\\ for\\ reactive\\ power\\.", "Separate\\ the\\ revenue\\ a\\ store\\ gains\\ from\\ capturing\\ curtailed\\ energy\\ and\\ from\\ shifting\\ energy\\ in\\ time,\\ and\\ find\\ what\\ sets\\ the\\ size\\ of\\ a\\ firming\\ store\\.", "Judge\\ whether\\ a\\ battery,\\ pumped\\ hydro\\ or\\ hydrogen\\ beside\\ Lillgrund\\ would\\ pay,\\ and\\ what\\ else\\ besides\\ price\\ shifting\\ would\\ have\\ to\\ pay\\ for\\ it\\.", "Charge\\ efficiency\\ and\\ discharge\\ efficiency\\ each\\ sqrt\\(eta_rt\\);\\ capture\\ first,\\ then\\ charge\\ at\\ low\\ prices,\\ discharge\\ at\\ high\\ ones\\.", "The\\ assignment\\ \\(problem\\ statement,\\ equations,\\ what\\ to\\ submit\\)\\ is\\ in\\ your\\ course\\ homework\\.\\ \\ This\\ page\\ only\\ runs\\ the\\ checks\\.", "The\\ capture\\ price\\ weights\\ each\\ hour\\ by\\ the\\ energy\\ sold\\ in\\ it:\\ revenue\\ /\\ energy,\\ not\\ the\\ mean\\ price\\ of\\ the\\ producing\\ hours\\.", "The\\ store\\ refills\\ and\\ spills:\\ the\\ capacity\\ is\\ the\\ largest\\ drop\\ from\\ an\\ EARLIER\\ peak,\\ not\\ the\\ overall\\ max\\ \\-\\ min\\.", "Capital\\ costs\\ money\\ while\\ it\\ is\\ paid\\ back:\\ CRF\\ =\\ r\\ \\(1\\ \\+\\ r\\)\\^n\\ /\\ \\(\\(1\\ \\+\\ r\\)\\^n\\ \\-\\ 1\\),\\ not\\ 1/n\\.", "Which\\ other\\ services\\ could\\ a\\ battery\\ at\\ Lillgrund\\ sell,\\ and\\ roughly\\ how\\ much\\ would\\ they\\ need\\ to\\ pay\\?", "A\\ storage\\-and\\-grid\\ module\\ for\\ your\\ package\\ windpower\\ that\\ runs\\ any\\ farm's\\ output\\ against\\ any\\ market\\.", "The\\ export\\ limit\\ binds\\ the\\ farm\\ and\\ the\\ store\\ together:\\ discharge\\ only\\ into\\ the\\ headroom\\ below\\ it\\.", "At\\ what\\ connection\\ cost\\ per\\ MW\\ would\\ the\\ smaller\\ connection\\ pay\\ for\\ the\\ energy\\ it\\ curtails\\?", "Take\\ the\\ storage\\ needed\\ as\\ the\\ maximum\\ minus\\ the\\ minimum\\ of\\ the\\ cumulative\\ stored\\ energy\\.", "The\\ capacity\\ value\\ is\\ the\\ output\\ when\\ it\\ is\\ NEEDED\\ \\(scarcity\\ hours\\),\\ not\\ on\\ average\\.", "Take\\ the\\ capacity\\ credit\\ as\\ the\\ mean\\ output\\ over\\ the\\ year\\ divided\\ by\\ the\\ rating\\.", "Take\\ the\\ capture\\ price\\ as\\ the\\ mean\\ price\\ over\\ the\\ hours\\ when\\ the\\ farm\\ produces\\.", "What\\ would\\ happen\\ to\\ the\\ value\\ factor\\ if\\ the\\ market\\ doubled\\ its\\ wind\\ capacity\\?", "The\\ largest\\ drop\\ of\\ the\\ stored\\ energy\\ from\\ an\\ earlier\\ peak,\\ not\\ max\\ \\-\\ min\\.", "How\\ would\\ a\\ rule\\ that\\ knew\\ tomorrow's\\ prices\\ charge\\ and\\ discharge\\ differently\\?", "Minus\\ the\\ revenue\\ of\\ exporting\\ all\\ of\\ P\\ \\(negative\\ prices\\ make\\ it\\ a\\ gain\\)\\.", "Why\\ does\\ the\\ store\\ grow\\ so\\ fast\\ as\\ the\\ target\\ approaches\\ the\\ mean\\ output\\?", "eta_rt\\ is\\ the\\ ROUND\\ trip:\\ charging\\ and\\ discharging\\ each\\ lose\\ sqrt\\(eta_rt\\)\\.", "Cost\\ per\\ kWh\\ multiplies\\ the\\ CAPACITY\\ E\\ \\(MWh\\),\\ cost\\ per\\ kW\\ the\\ power\\ P\\.", "Discharge\\ at\\ full\\ power\\ whenever\\ the\\ price\\ is\\ high,\\ and\\ export\\ everything\\.", "Why\\ is\\ a\\ price\\-based\\ proxy\\ only\\ an\\ approximation\\ of\\ the\\ capacity\\ value\\?", "Active\\ and\\ reactive\\ power\\ add\\ as\\ vectors:\\ Q\\ =\\ sqrt\\(S\\^2\\ \\-\\ P\\^2\\)\\.", "Express\\ the\\ curtailed\\ energy\\ as\\ a\\ fraction\\ of\\ the\\ energy\\ PRODUCED\\.", "Why\\ do\\ grid\\ operators\\ ask\\ wind\\ farms\\ for\\ reactive\\ power\\ at\\ all\\?", "1000\\ \\(P\\ c_kW\\ \\+\\ E\\ c_kWh\\):\\ power\\ and\\ energy\\ priced\\ separately\\.", "\\(Highest\\ stored\\-energy\\ peak\\ \\-\\ the\\ start\\)\\ /\\ charge\\ efficiency\\.", "The\\ sum\\ of\\ the\\ discharge\\ power\\ times\\ dt\\ \\(at\\ the\\ grid\\ side\\)\\.", "sqrt\\(S\\^2\\ \\-\\ P\\^2\\):\\ the\\ apparent\\-power\\ circle,\\ not\\ S\\ \\-\\ P\\.", "Revenue\\ /\\ energy:\\ each\\ hour\\ weighted\\ by\\ what\\ the\\ farm\\ sold\\.", "Mean\\ of\\ P\\ over\\ the\\ top_hours\\ steps\\ with\\ the\\ highest\\ prices\\.", "The\\ 5th\\ percentile\\ of\\ P\\ \\(numpy's\\ default\\ interpolation\\)\\.", "The\\ output\\ above\\ the\\ limit\\ that\\ went\\ into\\ the\\ store\\.", "Apply\\ eta_rt\\ both\\ when\\ charging\\ and\\ when\\ discharging\\.", "min\\(P,\\ limit\\);\\ zero\\ at\\ negative\\ prices\\ when\\ asked\\.", "Divide\\ the\\ curtailed\\ energy\\ by\\ the\\ delivered\\ energy\\.", "P\\ \\-\\ charge\\ \\+\\ discharge,\\ never\\ above\\ the\\ limit\\.", "What\\ this\\ exercise\\ is\\ for\\ \\-\\-\\ learning\\ outcomes", "Take\\ the\\ capital\\ recovery\\ factor\\ as\\ 1\\ /\\ life\\.", "The\\ share\\ of\\ the\\ powers\\ with\\ margin\\ \\&gt;=\\ 0\\.", "Energy\\ in\\ the\\ steps\\ with\\ a\\ price\\ below\\ zero\\.", "Take\\ the\\ reactive\\ power\\ available\\ as\\ S\\ \\-\\ P\\.", "Synthetic\\ output\\ and\\ prices;\\ half\\-hour\\ steps\\.", "Score\\ on\\ the\\ visible\\ cases:\\ [^<]*?\\ of\\ [^<]*?", "Against\\ min\\(P,\\ limit\\)\\ sold\\ without\\ storage\\.", "take\\ results\\ apart\\ to\\ find\\ causes\\ and\\ trends", "r\\ \\(1\\ \\+\\ r\\)\\^n\\ /\\ \\(\\(1\\ \\+\\ r\\)\\^n\\ \\-\\ 1\\)\\.", "Figures:\\ your\\ results\\ against\\ the\\ reference", "Multiply\\ both\\ costs\\ by\\ the\\ power\\ rating\\.", "judge\\ results\\ and\\ designs\\ against\\ criteria", "2216\\ USD/kW\\ \\+\\ 6\\.05\\ USD/kWh,\\ 30\\ years\\.", "the\\ share\\ of\\ the\\ wind\\ that\\ was\\ wasted", "explain\\ the\\ physics\\ in\\ your\\ own\\ words", "742\\ USD/kW\\ \\+\\ 76\\ USD/kWh,\\ 60\\ years\\.", "what\\ the\\ farm\\ actually\\ earns\\ per\\ MWh", "power\\ and\\ energy\\ are\\ sized\\ separately", "Additional\\ implementation\\ requirements:", "the\\ losses\\ in\\ and\\ out\\ of\\ the\\ store", "The\\ sum\\ of\\ \\(P\\ \\-\\ delivered\\)\\ dt\\.", "wind\\ at\\ the\\ times\\ of\\ system\\ stress", "\\(Gain\\ \\-\\ fixed\\ O\\&amp;M\\)\\ /\\ CRF\\.", "build\\ something\\ new\\ from\\ the\\ parts", "80\\ %\\ of\\ the\\ farm's\\ highest\\ hour\\.", "Highest\\ peak\\ \\-\\ the\\ last\\ value\\.", "Annual\\ cost\\ /\\ energy\\ discharged\\.", "The\\ plain\\ mean\\ of\\ the\\ prices\\.", "Other\\ targets\\ and\\ efficiencies\\.", "Other\\ ratings\\ and\\ requirements\\.", "sqrt\\(P_rated\\^2\\ \\+\\ Q_req\\^2\\)\\.", "use\\ the\\ method\\ in\\ a\\ new\\ case", "Other\\ stores\\ and\\ thresholds\\.", "the\\ grid\\ connection's\\ rating", "How\\ fast\\ the\\ store\\ grows\\.", "CRF\\ CapEx\\ \\+\\ 1000\\ P\\ FOM\\.", "The\\ largest\\ target\\ \\-\\ P\\.", "recall\\ facts\\ and\\ equations", "The\\ largest\\ P\\ \\-\\ target\\.", "The\\ highest\\-price\\ hours\\.", "The\\ sum\\ of\\ P\\ price\\ dt\\.", "the\\ apparent\\-power\\ circle", "Of\\ the\\ delivered\\ energy\\.", "Of\\ the\\ energy\\ PRODUCED\\.", "the\\ time\\ value\\ of\\ money", "385\\ USD/kWh,\\ 16\\ years\\.", "Other\\ costs\\ and\\ lives\\.", "Discharged\\ /\\ capacity\\.", "Available\\ \\-\\ required\\.", "the\\ sequent\\-peak\\ rule", "Gain\\ \\-\\ annual\\ cost\\.", "Round\\ trip\\ 82\\.6\\ %\\.", "q\\ times\\ the\\ rating\\.", "P_rated\\ /\\ S_needed\\.", "Capture\\ /\\ baseload\\.", "S\\ =\\ 1\\.06\\ P_rated\\.", "The\\ sum\\ of\\ P\\ dt\\.", "Battery\\ efficiency\\.", "Stopping\\ can\\ pay\\.", "Round\\ trip\\ 80\\ %\\.", "Round\\ trip\\ 31\\ %\\.", "Mean\\ P\\ /\\ rating\\.", "Synthetic\\ years\\.", "That\\ /\\ rating\\.", "Of\\ the\\ export\\.", "Other\\ limits\\.", "S\\ =\\ P_rated\\."];
+if (CLAUDE.length) document.getElementById("claude-note").hidden = false;
+function tint(h) {
+  for (const p of CLAUDE) h = h.replace(new RegExp(p, "g"), m => `<span class="claude">${m}</span>`);
+  return h;
+}
+
+runBtn.onclick = async () => {
+  runBtn.disabled = true;
+  try {
+    if (KIND === "code" || KIND === "suite") {
+      setStatus("Loading the packages your code imports...");
+      await pyodide.loadPackagesFromImports(code.value);
+    }
+    setStatus(KIND === "design" ? "Evaluating your design with the BEM (this takes a few seconds)..."
+              : KIND === "suite" ? "Checking your package and running the turbine with your controller (this takes a minute or two)..."
+              : "Running the checks...");
+    await new Promise(r => setTimeout(r, 30));     // let the status line draw first
+    let out;
+    if (KIND === "suite") {
+      if (!zipBytes) { setStatus("Choose your windpower zip first."); runBtn.disabled = false; return; }
+      pyodide.globals.set("zip_bytes", zipBytes);
+      out = JSON.parse(pyodide.runPython(
+        "from courseware.practice import run_suite\nrun_suite(bytes(zip_bytes.to_py()))"));
+    } else {
+      pyodide.globals.set("student_source", code.value);
+      out = JSON.parse(pyodide.runPython(
+        "from courseware.practice import run_checks\nrun_checks(student_source)"));
+    }
+    let html = `<div class="score">${esc(fill(TEXT.score_line, {score: out.score.toFixed(1), total: out.max_score.toFixed(1)}))}</div>`;
+    html += `<pre>${esc(out.output)}</pre>`;
+    for (const t of out.tests) {
+      const cls = t.score >= t.max_score ? "full" : (t.score > 0 ? "part" : "none");
+      html += `<div class="test ${cls}"><h3><span>${esc(t.name)}</span><span>${t.score.toFixed(2)} / ${t.max_score}</span></h3><pre>${esc(t.output)}</pre></div>`;
+    }
+    if (out.figures.length) html += `<h2>${esc(TEXT.figures_heading)}</h2>`;
+    for (const f of out.figures) {
+      html += `<figure><figcaption><b>${esc(f.title)}</b>` + (f.case ? ` <span class="muted">(${esc(f.case)})</span>` : "")
+        + (f.shows ? `<br>${esc(f.shows)}` : "") + `</figcaption>`
+        + (f.png_base64 ? `<img src="data:image/png;base64,${f.png_base64}">` : "")
+        + (f.look_for ? `<p class="lookfor"><b>${esc(TEXT.look_for_label)}</b> ${esc(f.look_for)}</p>` : "")
+        + ((f.follow_up || []).length ? `<details class="followup" open><summary><b>${esc(TEXT.follow_up_label)}</b> (click to collapse)</summary><ol>`
+           + f.follow_up.map(q => `<li>${esc(q)}</li>`).join("") + `</ol></details>` : "") + `</figure>`;
+    }
+    document.getElementById("results").innerHTML = tint(html);
+    if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([document.getElementById("results")]);
+    setStatus("Done.");
+  } catch (err) { setStatus("Error: " + err); }
+  runBtn.disabled = false;
+};
+start();
+</script>
+</body>
+</html>
