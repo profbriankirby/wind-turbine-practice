@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Cost of Energy of a Wind Farm (AA1: Kelmarsh) -- design tool</title>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js"></script>
+<script>window.MathJax = {tex: {inlineMath: [["$", "$"]], macros: {"Uinfty": "U_\\infty", "CL": "C_{L}", "CD": "C_{D}", "CLd": "C_{L,\\mathrm{d}}", "alphad": "\\alpha_{\\mathrm{d}}", "Urel": "U_{\\mathrm{rel}}", "Cn": "C_n", "Ct": "C_t", "Fn": "F_n", "Ft": "F_t"}}, svg: {fontCache: "global"}};</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js" async id="MathJax-script"></script>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0 auto; max-width: 1100px; padding: 1rem 1.5rem; color: #1f1f1f; }
+  h1 { font-size: 1.5rem; margin-bottom: .2rem; }
+  .muted { color: #666; }
+  .attrib { color: #444; margin: 0 0 .6rem; font-size: .95rem; }
+  .home { margin: 0 0 .4rem; font-size: .95rem; }
+  details.assign { border: 1px solid #ddd; border-radius: 6px; padding: .5rem 1rem; margin: 1rem 0; }
+  details.assign iframe { width: 100%; height: 80vh; border: 1px solid #ddd; }
+  .note { background: #f6f6f6; border-left: 3px solid #999; padding: .5rem .8rem; }
+  textarea { width: 100%; height: 26rem; font-family: ui-monospace, Consolas, monospace; font-size: 13px; tab-size: 4; box-sizing: border-box; }
+  .bar { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; margin: .5rem 0; }
+  button { padding: .4rem .9rem; font-size: .95rem; cursor: pointer; }
+  button.primary { background: #1e5bb8; color: white; border: none; border-radius: 4px; }
+  button:disabled { opacity: .5; cursor: default; }
+  #status { margin-left: .5rem; }
+  .score { font-size: 1.2rem; font-weight: 600; margin: 1rem 0 .5rem; }
+  .test { border: 1px solid #ddd; border-radius: 6px; margin: .5rem 0; }
+  .test h3 { margin: 0; padding: .4rem .8rem; font-size: 1rem; display: flex; justify-content: space-between; }
+  .test.full h3 { background: #e7f4ea; } .test.part h3 { background: #fff4e0; } .test.none h3 { background: #fbe9e9; }
+  .test pre { margin: 0; padding: .5rem .8rem; white-space: pre-wrap; font-size: 12.5px; }
+  figure { margin: 1.2rem 0; } figure img { max-width: 100%; border: 1px solid #eee; }
+  figcaption { margin-bottom: .3rem; } figcaption b { font-size: 1.05rem; }
+  .lookfor { background: #f3f6fb; border-left: 3px solid #1e5bb8; padding: .4rem .7rem; margin: .3rem 0 0; font-size: .92rem; }
+  details.followup { background: #f7f5fb; border-left: 3px solid #6a4fb3; padding: .4rem .7rem; margin: .3rem 0 0; font-size: .92rem; }
+  details.followup ol { margin: .3rem 0 .2rem; padding-left: 1.4rem; } details.followup li { margin: .2rem 0; }
+  details.outcomes { border: 1px solid #ddd; border-radius: 6px; padding: .5rem 1rem; margin: 1rem 0; }
+  details.outcomes h3 { font-size: 1rem; margin: .6rem 0 .2rem; }
+  details.outcomes ul { margin: .2rem 0 .4rem; }
+  details.interfaces { border: 1px solid #ddd; border-radius: 6px; padding: .5rem 1rem; margin: 1rem 0; }
+  details.interfaces h3 { font-size: 1rem; margin: .7rem 0 .2rem; }
+  table.iface { border-collapse: collapse; font-size: .9rem; margin: .2rem 0 .5rem; }
+  table.iface th, table.iface td { border-bottom: 1px solid #e3e3e3; padding: .15rem .5rem; text-align: left; vertical-align: top; }
+  table.iface th { background: #f4f4f4; }
+  .claude { color: rgb(0, 64, 140); }   /* Claude's draft, not yet reviewed (= \\claudecolor of the PDFs) */
+  .claude-note { font-size: .85rem; border-left: 3px solid rgb(0, 64, 140); background: #f3f6fb; padding: .3rem .6rem; }
+</style>
+</head>
+<body>
+<p class="home"><a href="https://profbriankirby.github.io/wind-turbine-practice/">&larr; All Cornell MAE 4020 Wind Turbine Design Tools</a></p>
+<h1>The Cost of Energy of a Wind Farm (AA1: Kelmarsh)</h1>
+<p class="attrib">Professor Brian J. Kirby, Cornell University, Sibley School of Mechanical and Aerospace Engineering</p>
+<!-- All text on this page comes from course.yaml (page:), assignment.yaml and page.md;
+     see 3_support/docs/WHERE_TO_EDIT.md.  Do not type student-facing text here. -->
+<p class="claude-note" id="claude-note" hidden>Draft: text in <span class="claude">dark blue</span> was written by Claude and is not yet reviewed by the instructor.</p>
+<!--STATIC-->
+<p class="muted">Design tool page: your code runs in this browser (Python via Pyodide) on the visible test cases.  Nothing is uploaded.  Your code is kept in this browser between visits. This page is for practice, study, and iteration.  Cornell MAE4020/4021/5020 students: for class credit, submit <code>economics.py</code> on Gradescope.  The Gradescope Unit Test Harness will run these tests as well as a number of other tests to verify your code.</p>
+
+<details class="outcomes" open><summary><b><span class="claude">What this exercise is for -- learning outcomes</span></b> (click to collapse)</summary>
+<h3>Remember <span class='muted'>(<span class="claude">recall facts and equations</span>)</span></h3><ul><li><span class="claude">The parts of a wind plant&#x27;s capital cost (turbine, balance of system, soft costs), the fixed charge rate, operating expenditure, and the levelized cost of energy; typical values (about 40-60 USD/MWh on land, 100-180 USD/MWh offshore in 2023 dollars).</span></li></ul>
+<h3>Understand <span class='muted'>(<span class="claude">explain the physics in your own words</span>)</span></h3><ul><li><span class="claude">Why a larger rotor or a taller tower costs more but can lower the cost of energy, why the best spacing balances wake loss against cable and area, and why lenders look at P90 rather than P50.</span></li></ul>
+<h3>Apply <span class='muted'>(<span class="claude">use the method in a new case</span>)</span></h3><ul><li><span class="claude">Compute a turbine&#x27;s capital cost from its size, its annual energy at hub height, and the plant&#x27;s levelized cost of energy.</span></li></ul>
+<h3>Analyze <span class='muted'>(<span class="claude">take results apart to find causes and trends</span>)</span></h3><ul><li><span class="claude">Separate how the rotor diameter, the rating, the hub height and the spacing each move the cost of energy, and which input the result is most sensitive to.</span></li></ul>
+<h3>Evaluate <span class='muted'>(<span class="claude">judge results and designs against criteria</span>)</span></h3><ul><li><span class="claude">Judge whether the turbines of Kelmarsh are well chosen for its site, and how much the uncertainty of the energy changes the cost a financier would use.</span></li></ul>
+<h3>Create <span class='muted'>(<span class="claude">build something new from the parts</span>)</span></h3><ul><li><span class="claude">An economics module for your package windpower that prices any farm the earlier modules can model.</span></li></ul>
+</details>
+
+<p class="note"><span class="claude">The assignment (problem statement, equations, what to submit) is in your course homework.  This page only runs the checks.</span></p>
+
+<!--/STATIC-->
+
+<div class="bar">
+  <button id="load-starter">Load the starter file</button>
+  <label><button id="upload-btn" type="button">Open a file...</button>
+    <input id="upload" type="file" accept=".py" style="display:none"></label>
+  <button id="download">Download as economics.py</button>
+</div>
+<textarea id="code" spellcheck="false"></textarea>
+<div class="bar" id="suite-bar" style="display:none">
+  <label><button id="zip-btn" type="button">Choose your windpower zip...</button>
+    <input id="zip" type="file" accept=".zip" style="display:none"></label>
+  <span id="zip-name" class="muted">(compress your windpower folder with your computer's
+    built-in Compress, then choose the .zip)</span>
+</div>
+<div class="bar">
+  <button id="run" class="primary" disabled>Run checks</button>
+  <span id="status" class="muted">Loading Python...</span>
+</div>
+<div id="results"></div>
+
+<script>
+const FILES = ["courseware/__init__.py", "courseware/compare.py", "courseware/runner.py", "courseware/grader.py", "courseware/practice.py", "courseware/spec.py", "courseware/package_files.py", "courseware/plant.py", "courseware/simulation.py", "courseware/axis_labels.py", "courseware/axis_labels.json", "courseware/legend_labels.json", "courseware/cost.py", "plots.py", "spec.json", "messages.json", "cases/visible.json", "curves.json", "windpower/__init__.py", "windpower/given.py"];            // files written into Pyodide's file system
+const TEXT = {"score_line": "Score on the visible cases: {score} of {total}", "figures_heading": "Figures: your results against the reference", "look_for_label": "Look for:", "follow_up_label": "Follow-up questions (click to open)"};              // page wording from course.yaml (page:)
+function fill(t, v) { return t.replace(/\{(\w+)\}/g, (m, k) => (k in v ? v[k] : m)); }
+const STARTER = "starter.py";   // the starter file (review markers removed)
+const KIND = "code";         // "code": a Python module; "design": a data file, never run
+const PACKAGES = ["numpy", "matplotlib"];   // Pyodide packages loaded at start
+const KEY = "courseware:farm_AA1:code";
+const code = document.getElementById("code");
+const status = document.getElementById("status");
+const runBtn = document.getElementById("run");
+let pyodide = null;
+
+function setStatus(t) { status.textContent = t; }
+async function text(path) { const r = await fetch(path); if (!r.ok) throw new Error(path + ": " + r.status); return r.text(); }
+
+code.value = localStorage.getItem(KEY) || "";
+code.addEventListener("input", () => localStorage.setItem(KEY, code.value));
+code.addEventListener("keydown", e => {          // Tab inserts four spaces
+  if (e.key === "Tab") { e.preventDefault(); const s = code.selectionStart;
+    code.setRangeText("    ", s, code.selectionEnd, "end"); localStorage.setItem(KEY, code.value); }
+});
+document.getElementById("load-starter").onclick = async () => {
+  if (code.value.trim() && !confirm("Replace your code with the starter file?")) return;
+  code.value = await text(STARTER); localStorage.setItem(KEY, code.value);
+};
+document.getElementById("upload-btn").onclick = () => document.getElementById("upload").click();
+document.getElementById("upload").onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  code.value = await f.text(); localStorage.setItem(KEY, code.value);
+};
+document.getElementById("download").onclick = () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([code.value], {type: "text/x-python"}));
+  a.download = "economics.py"; a.click();
+};
+
+let zipBytes = null;
+if (KIND === "suite") {             // the capstone: the student's whole package, zipped
+  code.style.display = "none";
+  document.getElementById("suite-bar").style.display = "";
+  document.getElementById("upload-btn").parentElement.style.display = "none";
+  document.getElementById("load-starter").style.display = "none";
+  document.getElementById("download").onclick = async () => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([await text(STARTER)], {type: "text/x-python"}));
+    a.download = "economics.py"; a.click();
+  };
+  document.getElementById("zip-btn").onclick = () => document.getElementById("zip").click();
+  document.getElementById("zip").onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    zipBytes = new Uint8Array(await f.arrayBuffer());
+    document.getElementById("zip-name").textContent = f.name + " (" + Math.round(f.size / 1024) + " kB)";
+  };
+}
+async function start() {
+  try {
+    if (!code.value.trim()) { code.value = await text(STARTER); localStorage.setItem(KEY, code.value); }
+    pyodide = await loadPyodide();
+    setStatus("Loading " + PACKAGES.join(", ") + "...");
+    await pyodide.loadPackage(PACKAGES);
+    for (const f of FILES) {
+      const parts = f.split("/"); let dir = "";
+      for (const p of parts.slice(0, -1)) { dir += (dir ? "/" : "") + p; try { pyodide.FS.mkdir(dir); } catch (e) {} }
+      pyodide.FS.writeFile(f, await text(f));
+    }
+    pyodide.runPython("import sys; sys.path.insert(0, '.')");
+    runBtn.disabled = false; setStatus("Ready.");
+  } catch (err) { setStatus("Could not start Python: " + err); }
+}
+
+function esc(s) { return s.replace(/[&<>]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;"}[c])); }
+// Claude's not-yet-reviewed texts (regex sources from the build: the review-marked texts of the
+// settings and page.md) drawn in dark blue wherever they appear in the results
+const CLAUDE = ["The\\ parts\\ of\\ a\\ wind\\ plant's\\ capital\\ cost\\ \\(turbine,\\ balance\\ of\\ system,\\ soft\\ costs\\),\\ the\\ fixed\\ charge\\ rate,\\ operating\\ expenditure,\\ and\\ the\\ levelized\\ cost\\ of\\ energy;\\ typical\\ values\\ \\(about\\ 40\\-60\\ USD/MWh\\ on\\ land,\\ 100\\-180\\ USD/MWh\\ offshore\\ in\\ 2023\\ dollars\\)\\.", "Why\\ a\\ larger\\ rotor\\ or\\ a\\ taller\\ tower\\ costs\\ more\\ but\\ can\\ lower\\ the\\ cost\\ of\\ energy,\\ why\\ the\\ best\\ spacing\\ balances\\ wake\\ loss\\ against\\ cable\\ and\\ area,\\ and\\ why\\ lenders\\ look\\ at\\ P90\\ rather\\ than\\ P50\\.", "Rate\\ times\\ mass\\ times\\ the\\ factor;\\ the\\ blades\\ times\\ B;\\ platforms\\ on\\ the\\ mass\\ beyond\\ the\\ 3000\\ kg\\ crane\\ plus\\ 12,000\\ USD;\\ electrical\\ connections\\ and\\ controls\\ per\\ kW\\.", "Separate\\ how\\ the\\ rotor\\ diameter,\\ the\\ rating,\\ the\\ hub\\ height\\ and\\ the\\ spacing\\ each\\ move\\ the\\ cost\\ of\\ energy,\\ and\\ which\\ input\\ the\\ result\\ is\\ most\\ sensitive\\ to\\.", "Judge\\ whether\\ the\\ turbines\\ of\\ Kelmarsh\\ are\\ well\\ chosen\\ for\\ its\\ site,\\ and\\ how\\ much\\ the\\ uncertainty\\ of\\ the\\ energy\\ changes\\ the\\ cost\\ a\\ financier\\ would\\ use\\.", "The\\ assignment\\ \\(problem\\ statement,\\ equations,\\ what\\ to\\ submit\\)\\ is\\ in\\ your\\ course\\ homework\\.\\ \\ This\\ page\\ only\\ runs\\ the\\ checks\\.", "Compute\\ a\\ turbine's\\ capital\\ cost\\ from\\ its\\ size,\\ its\\ annual\\ energy\\ at\\ hub\\ height,\\ and\\ the\\ plant's\\ levelized\\ cost\\ of\\ energy\\.", "At\\ each\\ spacing:\\ net\\ =\\ gross\\ \\(1\\ \\-\\ wake\\ loss\\)\\(1\\ \\-\\ other\\ losses\\),\\ cable\\ \\(N\\ \\-\\ 1\\)\\ s\\ D,\\ area\\ N\\ \\(s\\ D\\)\\^2\\.", "Scale\\ each\\ sector's\\ A\\ by\\ \\(H/H_ref\\)\\^alpha;\\ Weibull\\ probability\\ of\\ each\\ bin\\ times\\ P\\ at\\ its\\ center;\\ 8766\\ hours\\.", "Which\\ components\\ grow\\ fastest\\ with\\ the\\ rotor\\ diameter,\\ and\\ why\\ does\\ that\\ limit\\ how\\ large\\ a\\ rotor\\ pays\\?", "Why\\ would\\ today's\\ developer\\ choose\\ a\\ larger\\ rotor\\ for\\ the\\ same\\ rating\\ than\\ this\\ farm's\\ turbines\\ have\\?", "An\\ economics\\ module\\ for\\ your\\ package\\ windpower\\ that\\ prices\\ any\\ farm\\ the\\ earlier\\ modules\\ can\\ model\\.", "Your\\ power_curve\\ \\(0\\ to\\ 30\\ m/s\\ every\\ 0\\.25\\ m/s\\)\\ and\\ your\\ aep\\ at\\ the\\ candidate's\\ hub\\ height\\.", "Each\\ turbine\\ occupies\\ a\\ square\\ \\(s\\ D\\)\\^2:\\ the\\ area\\ grows\\ with\\ the\\ square\\ of\\ the\\ spacing\\.", "Independent\\ uncertainties\\ combine\\ as\\ the\\ root\\ of\\ the\\ sum\\ of\\ their\\ squares,\\ not\\ their\\ sum\\.", "min\\(eta\\ Cp\\ 1/2\\ rho\\ pi\\ D\\^2/4\\ U\\^3,\\ P_rated\\),\\ zero\\ below\\ cut\\-in\\ and\\ above\\ cut\\-out\\.", "P90\\ is\\ exceeded\\ with\\ 90\\ %\\ probability:\\ one\\-sided\\ z\\ =\\ 1\\.2816\\ \\(1\\.645\\ gives\\ P95\\)\\.", "Why\\ does\\ a\\ 10\\ %\\ change\\ in\\ the\\ energy\\ move\\ the\\ cost\\ of\\ energy\\ more\\ than\\ 10\\ %\\?", "What\\ does\\ a\\ lower\\ specific\\ power\\ \\(rating\\ per\\ rotor\\ area\\)\\ do\\ to\\ this\\ curve\\?", "Add\\ the\\ operating\\ expenditure\\ per\\ kW\\ per\\ year\\ to\\ the\\ annual\\ cost\\ as\\ it\\ is\\.", "The\\ blade\\ formula\\ gives\\ the\\ mass\\ of\\ ONE\\ blade:\\ the\\ rotor\\ has\\ B\\ of\\ them\\.", "The\\ mass\\ formulas\\ in\\ the\\ order\\ given;\\ the\\ blade\\ mass\\ is\\ for\\ ONE\\ blade\\.", "What\\ would\\ move\\ the\\ best\\ spacing\\ wider,\\ and\\ what\\ would\\ move\\ it\\ closer\\?", "Which\\ single\\ change\\ to\\ the\\ plant\\ would\\ lower\\ its\\ cost\\ of\\ energy\\ most\\?", "Your\\ plant_lcoe\\ with\\ cable\\ \\(N\\ \\-\\ 1\\)\\ s\\ D\\ and\\ area\\ N\\ \\(s\\ D\\)\\^2\\.", "Independent\\ components\\ combine\\ by\\ the\\ root\\ of\\ the\\ sum\\ of\\ squares\\.", "Why\\ does\\ a\\ taller\\ tower\\ gain\\ more\\ energy\\ on\\ land\\ than\\ at\\ sea\\?", "Scale\\ the\\ Weibull\\ scale\\ to\\ hub\\ height\\ by\\ \\(H_ref\\ /\\ H\\)\\^alpha\\.", "The\\ electrical\\ power\\ is\\ eta\\ times\\ the\\ rotor's\\ mechanical\\ power\\.", "In\\ power_curve,\\ use\\ Cp\\ 1/2\\ rho\\ A\\ U\\^3\\ without\\ an\\ efficiency\\.", "Price\\ the\\ blades\\ as\\ one\\ blade\\ mass\\ times\\ the\\ blade\\ rate\\.", "19\\.828\\ H\\^2\\.0282\\ kg\\ at\\ 2\\.9\\ USD/kg,\\ times\\ the\\ factor\\.", "N\\ turbines\\ \\+\\ \\(BOS\\ \\+\\ soft\\)\\ N\\ P\\ \\+\\ cable\\ \\+\\ area\\.", "A\\ higher\\ hub\\ sees\\ MORE\\ wind:\\ A\\ \\(H\\ /\\ H_ref\\)\\^alpha\\.", "Your\\ turbine_cost\\ with\\ Q\\ =\\ P\\ /\\ \\(V_tip\\ /\\ \\(D/2\\)\\)\\.", "CapEx,\\ FCR,\\ OpEx,\\ energy,\\ each\\ times\\ \\(1\\ \\-\\ delta\\)\\.", "Combine\\ the\\ energy\\ uncertainties\\ by\\ adding\\ them\\.", "What\\ this\\ exercise\\ is\\ for\\ \\-\\-\\ learning\\ outcomes", "gross\\ \\(1\\ \\-\\ wake\\ loss\\)\\(1\\ \\-\\ other\\ losses\\)\\.", "take\\ results\\ apart\\ to\\ find\\ causes\\ and\\ trends", "OpEx\\ is\\ per\\ kW\\ installed:\\ multiply\\ by\\ N\\ P\\.", "Score\\ on\\ the\\ visible\\ cases:\\ [^<]*?\\ of\\ [^<]*?", "Everything\\ except\\ the\\ rotor\\ and\\ the\\ tower\\.", "The\\ spacing\\ of\\ the\\ lowest\\ cost\\ of\\ energy\\.", "the\\ normal\\ distribution's\\ one\\-sided\\ quantile", "Figures:\\ your\\ results\\ against\\ the\\ reference", "The\\ index\\ of\\ the\\ lowest\\ cost\\ of\\ energy\\.", "judge\\ results\\ and\\ designs\\ against\\ criteria", "Take\\ P90\\ =\\ P50\\ \\(1\\ \\-\\ 1\\.645\\ sigma\\)\\.", "Wake\\ losses\\ from\\ your\\ family\\ Y\\ solver\\.", "Six\\ independent\\ components;\\ delta\\ 10\\ %\\.", "Blades,\\ hub,\\ pitch\\ system\\ and\\ spinner\\.", "land\\-based\\ costs\\ of\\ the\\ 2024\\ review\\.", "explain\\ the\\ physics\\ in\\ your\\ own\\ words", "Additional\\ implementation\\ requirements:", "Other\\ climates,\\ heights\\ and\\ losses\\.", "build\\ something\\ new\\ from\\ the\\ parts", "Its\\ rotor,\\ rating\\ and\\ hub\\ height\\.", "\\(FCR\\ CapEx\\ \\+\\ OpEx\\)\\ /\\ energy\\.", "Annual\\ cost\\ /\\ \\(N\\ net\\ energy\\)\\.", "every\\ turbine\\ costs\\ money\\ to\\ run", "Take\\ the\\ lease\\ area\\ as\\ N\\ s\\ D\\.", "independent\\ errors\\ partly\\ cancel", "The\\ same\\ with\\ the\\ P90\\ energy\\.", "drivetrain\\ and\\ generator\\ losses", "use\\ the\\ method\\ in\\ a\\ new\\ case", "Rating\\ and\\ hub\\ height\\ fixed\\.", "Other\\ turbines,\\ direct\\ drive\\.", "net\\ /\\ \\(8766\\ h\\ x\\ rating\\)\\.", "Rotor\\ and\\ hub\\ height\\ fixed\\.", "The\\ sum\\ of\\ every\\ component\\.", "Other\\ components\\ and\\ deltas\\.", "P50\\ \\(1\\ \\-\\ 1\\.2816\\ sigma\\)\\.", "Other\\ rotors\\ and\\ constants\\.", "Other\\ sites\\ and\\ candidates\\.", "Each\\ times\\ \\(1\\ \\+\\ delta\\)\\.", "The\\ shear\\ exponent\\ 0\\.143\\.", "the\\ wind\\ grows\\ with\\ height", "recall\\ facts\\ and\\ equations", "area\\ is\\ a\\ length\\ squared", "FCR\\ CapEx\\ \\+\\ OpEx\\ N\\ P\\.", "Other\\ costs\\ and\\ losses\\.", "Rotor\\ and\\ rating\\ fixed\\.", "Must\\ give\\ 1,091\\ USD/kW\\.", "The\\ farm's\\ wake\\ loss\\.", "counting\\ every\\ blade", "CapEx\\ /\\ \\(N\\ P\\)\\.", "0\\ to\\ 30\\ m/s\\.", "Other\\ plants\\."];
+if (CLAUDE.length) document.getElementById("claude-note").hidden = false;
+function tint(h) {
+  for (const p of CLAUDE) h = h.replace(new RegExp(p, "g"), m => `<span class="claude">${m}</span>`);
+  return h;
+}
+
+runBtn.onclick = async () => {
+  runBtn.disabled = true;
+  try {
+    if (KIND === "code" || KIND === "suite") {
+      setStatus("Loading the packages your code imports...");
+      await pyodide.loadPackagesFromImports(code.value);
+    }
+    setStatus(KIND === "design" ? "Evaluating your design with the BEM (this takes a few seconds)..."
+              : KIND === "suite" ? "Checking your package and running the turbine with your controller (this takes a minute or two)..."
+              : "Running the checks...");
+    await new Promise(r => setTimeout(r, 30));     // let the status line draw first
+    let out;
+    if (KIND === "suite") {
+      if (!zipBytes) { setStatus("Choose your windpower zip first."); runBtn.disabled = false; return; }
+      pyodide.globals.set("zip_bytes", zipBytes);
+      out = JSON.parse(pyodide.runPython(
+        "from courseware.practice import run_suite\nrun_suite(bytes(zip_bytes.to_py()))"));
+    } else {
+      pyodide.globals.set("student_source", code.value);
+      out = JSON.parse(pyodide.runPython(
+        "from courseware.practice import run_checks\nrun_checks(student_source)"));
+    }
+    let html = `<div class="score">${esc(fill(TEXT.score_line, {score: out.score.toFixed(1), total: out.max_score.toFixed(1)}))}</div>`;
+    html += `<pre>${esc(out.output)}</pre>`;
+    for (const t of out.tests) {
+      const cls = t.score >= t.max_score ? "full" : (t.score > 0 ? "part" : "none");
+      html += `<div class="test ${cls}"><h3><span>${esc(t.name)}</span><span>${t.score.toFixed(2)} / ${t.max_score}</span></h3><pre>${esc(t.output)}</pre></div>`;
+    }
+    if (out.figures.length) html += `<h2>${esc(TEXT.figures_heading)}</h2>`;
+    for (const f of out.figures) {
+      html += `<figure><figcaption><b>${esc(f.title)}</b>` + (f.case ? ` <span class="muted">(${esc(f.case)})</span>` : "")
+        + (f.shows ? `<br>${esc(f.shows)}` : "") + `</figcaption>`
+        + (f.png_base64 ? `<img src="data:image/png;base64,${f.png_base64}">` : "")
+        + (f.look_for ? `<p class="lookfor"><b>${esc(TEXT.look_for_label)}</b> ${esc(f.look_for)}</p>` : "")
+        + ((f.follow_up || []).length ? `<details class="followup" open><summary><b>${esc(TEXT.follow_up_label)}</b> (click to collapse)</summary><ol>`
+           + f.follow_up.map(q => `<li>${esc(q)}</li>`).join("") + `</ol></details>` : "") + `</figure>`;
+    }
+    document.getElementById("results").innerHTML = tint(html);
+    if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([document.getElementById("results")]);
+    setStatus("Done.");
+  } catch (err) { setStatus("Error: " + err); }
+  runBtn.disabled = false;
+};
+start();
+</script>
+</body>
+</html>
