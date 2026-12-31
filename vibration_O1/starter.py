@@ -8,9 +8,9 @@ rotor-nacelle assembly as a rigid body on the tower top (rna_rigid_body); the sp
 embedded footing (footing_springs); the natural modes of the whole support structure
 (support_modes); where its first frequency sits relative to the rotor's excitation
 (soft_stiff_window); and how much a design parameter moves it (frequency_sensitivity).  The
-rules are in your homework and in the docstrings.  This file is a module of your package
+rules are in the module's PDF and in the docstrings.  This file is part of your package
 windpower: keep it in your windpower folder.  You may use numpy and scipy, and your own code
-from beam_fe.py (family M): copy the functions you need into this file, so that Gradescope
+from beam_fe.py (module M): copy the functions you need into this file, so that Gradescope
 finds them.  Keep the function names and arguments exactly as given (the hidden Gradescope
 cases pass other numbers).
 

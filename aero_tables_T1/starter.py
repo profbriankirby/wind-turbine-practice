@@ -5,7 +5,7 @@ Your name:
 
 Your module of the windpower package: the steady blade element momentum (BEM)
 analysis of the NREL 5-MW, its rotor coefficients, its performance tables, and the
-sensitivity of its power to pitch.  The method is in your homework and in the docstrings.
+sensitivity of its power to pitch.  The method is in the module's PDF and in the docstrings.
 The polars are given, with their lookup windpower.given.polar_at -- use it, so your numbers
 match the grader's.  You may use numpy and scipy.  Keep the function names and arguments
 exactly as given: the grader calls them.

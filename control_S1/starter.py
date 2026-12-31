@@ -9,7 +9,7 @@ blade's flap-moment sensitivity to pitch (flap_sensitivity), the loop's gains (i
 sample of the individual pitch controller (ipc_step), and the 1P amplitude and fatigue load of a
 moment history (load_1p).  The GIVEN function ipc_controller runs your ipc_step over a whole
 history, and the GIVEN function rainflow counts the cycles of a history: do not change them.
-The rules are in your homework and in the docstrings.  This file is a module of your package
+The rules are in the module's PDF and in the docstrings.  This file is part of your package
 windpower: keep it in your windpower folder.  You may use numpy.
 
 Azimuth: psi = 0 with the blade pointing UP; blade i (0, 1, 2) is at psi_1 + 2 pi i / 3.

@@ -3,7 +3,7 @@ blade_design.py -- Blade design, Part A: the Glauert optimum rotor.
 
 Your name:
 
-Write the two functions below (the equations are in your homework).  You may use
+Write the two functions below (the equations are in the module's PDF).  You may use
 numpy and scipy (for example scipy.optimize.brentq to solve for a).  Keep the function
 names and arguments exactly as given: the grader calls them.
 """

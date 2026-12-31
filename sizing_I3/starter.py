@@ -8,7 +8,7 @@ table -- the extreme operating gust (eog_wind), the wind-speed bins (rayleigh_bi
 counting and the lifetime damage-equivalent load (fatigue_del), the root moments in the
 pitched blade's frame (blade_frame), the design table with the partial safety factors
 (design_table), and the small-turbine simplified load model (slm_loads).  The rules are in
-your homework and in the docstrings.  This file is a module of your package windpower: keep
+the module's PDF and in the docstrings.  This file is part of your package windpower: keep
 it in your windpower folder.  You may use numpy.  Keep the function names and arguments
 exactly as given: the grader calls them (the hidden Gradescope cases pass other numbers, so
 do not hard-code any).  Every output is a list, even a single number.
@@ -154,7 +154,7 @@ def slm_loads(design):
         design["T_d"] (float, s): response time of the brake
 
     w = n pi/30; Q_design = P_design / (eta w_design); C_l,max = 2.0; g = 9.81 m/s^2.  Your
-    homework lists the equations of cases A-I.
+    module's PDF lists the equations of cases A-I.
 
     Returns (from the interface table):
       A dict with the keys:

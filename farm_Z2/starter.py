@@ -8,13 +8,13 @@ yawed turbine by the top-hat model (jimenez_deflection) and by the Gaussian mode
 (bp2016_wake), what a yawed or derated turbine gives up (yawed_factors, derate_ratios), the flow
 through the farm with yaw and pitch offsets (steered_flow), the search for the best offsets
 (serial_refine), and the blade flap loads a yaw offset adds (flap_load_analysis).  The rules are
-in your homework and in the docstrings; each docstring lists every input and every returned key
-with its unit.  This file is a module of your package windpower: keep it in your windpower
+in the module's PDF and in the docstrings; each docstring lists every input and every returned key
+with its unit.  This file is part of your package windpower: keep it in your windpower
 folder.  You may use numpy.  Keep the function names and arguments exactly as given (the hidden
 Gradescope cases pass other numbers).
 
 Two functions at the end are GIVEN: given_disk_points (the points and weights that average a
-deficit over a downstream rotor, as in family Y) and given_jensen (the top-hat deficit of family
+deficit over a downstream rotor, as in module Y) and given_jensen (the top-hat deficit of family
 X).  Use them; do not change them.
 
 Directions: theta is the direction the wind COMES FROM, in degrees clockwise from north; x points

@@ -7,8 +7,8 @@ Write the two functions below: the generator torque law of the NREL 5-MW
 (generator_torque, a function of the filtered rotor speed and the pitch) and one sample of
 the torque controller that filters the measured speed, applies the law and limits the
 torque's rate of change (torque_step).  torque_controller, given, runs torque_step over a
-whole history; the grader calls it, and the capstone (control H) calls torque_step.  The rules are in your homework and in the docstrings.
-This file is a module of your package windpower: keep it in your windpower folder.
+whole history; the grader calls it, and the capstone (control H) calls torque_step.  The rules are in the module's PDF and in the docstrings.
+This file is part of your package windpower: keep it in your windpower folder.
 You may use numpy.  Keep the function names and arguments exactly as given: the grader calls
 them, and passes the law's parameters as a dict (the hidden Gradescope cases pass other
 numbers, so do not hard-code any).

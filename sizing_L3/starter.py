@@ -9,7 +9,7 @@ assembly's mass and center (rna_mass), the moments it puts on the tower top
 (yaw_drive_torque), the shell buckling of the tower's walls (shell_buckling), the wall
 thickness along the height (wall_thickness), the tower's first frequency against the rotor's
 1P and 3P (tower_frequency) and the tower's buckling as a column (euler_buckling).  The rules
-are in your homework and in the docstrings.  This file is a module of your package windpower:
+are in the module's PDF and in the docstrings.  This file is part of your package windpower:
 keep it in your windpower folder.  You may use numpy.  Keep the function names and arguments
 exactly as given (the hidden Gradescope cases pass other numbers).  Every output is a list,
 even a single number.

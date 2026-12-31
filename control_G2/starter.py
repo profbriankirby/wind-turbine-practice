@@ -7,8 +7,8 @@ Write the two functions below: the feather pitch of the IEA 15-MW from its
 torque-coefficient table (feather_pitch), and one sample of its supervisor, the logic that
 parks, starts, runs and stops the turbine (supervisor_step).  supervisor, given, runs
 supervisor_step over whole histories; the grader calls it, and the capstone (control H)
-calls supervisor_step.  The rules are in your homework
-and in the docstrings.  This file is a module of your package windpower: keep it in your
+calls supervisor_step.  The rules are in the module's PDF
+and in the docstrings.  This file is part of your package windpower: keep it in your
 windpower folder.  You may use numpy.  Keep the function names and arguments exactly as
 given: the grader calls them, and passes the parameters as a dict (the hidden Gradescope
 cases pass other numbers, so do not hard-code any).

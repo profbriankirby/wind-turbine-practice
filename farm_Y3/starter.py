@@ -7,13 +7,13 @@ Write the six functions below, which compute the flow through Horns Rev 1: the
 superposition of wakes (superpose), the wind and power of every turbine for one wind speed and
 direction (farm_flow), the turbulence each turbine sees (effective_ti), the farm's annual energy
 with and without wakes (annual_energy), the length of cable that connects the turbines
-(mst_length), and the comparison of candidate layouts (layout_search).  The rules are in your
-homework and in the docstrings; each docstring lists every input and every returned key with
-its unit.  This file is a module of your package windpower: keep it in your windpower folder.
+(mst_length), and the comparison of candidate layouts (layout_search).  The rules are in the module's
+PDF and in the docstrings; each docstring lists every input and every returned key with
+its unit.  This file is part of your package windpower: keep it in your windpower folder.
 You may use numpy.  Keep the function names and arguments exactly as given (the hidden
 Gradescope cases pass other numbers).
 
-Two functions at the end are GIVEN (the wake model of family X): given_rotor_average and
+Two functions at the end are GIVEN (the wake model of module X): given_rotor_average and
 given_added_ti.  Use them; do not change them.
 
 Directions: theta is the direction the wind COMES FROM, in degrees clockwise from north; x
@@ -153,7 +153,7 @@ def layout_search(layouts_x_m, layouts_y_m, D_m, power_U_m_s, power_kW, ct_U_m_s
 
 
 # ---------------------------------------------------------------------------
-# GIVEN: the wake model of family X.  Use these; do not change them.
+# GIVEN: the wake model of module X.  Use these; do not change them.
 # ---------------------------------------------------------------------------
 def given_rotor_average(model, x_m, y_c_m, D_m, CT, param):
     """GIVEN.  Deficit of an upstream rotor's wake averaged over a downstream rotor of the same

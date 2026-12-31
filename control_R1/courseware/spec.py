@@ -9,7 +9,7 @@ Format (Markdown with fixed headings):
     ### Remember | Understand | Apply | Analyze | Evaluate | Create   (all six, in order)
     - one outcome per bullet (continuation lines indented)
     - [claude] an outcome written by Claude, not yet rewritten or approved by the author:
-      the homework PDF shows it in \claudecolor (\claude{...}); the page drops the marker
+      the module PDF shows it in \claudecolor (\claude{...}); the page drops the marker
     ## Figures
     ### <figure_id> -- <title>
     Drawn for: ...      Shows: ...      Look for: ...   (each may run over several lines)
@@ -97,7 +97,7 @@ def parse_spec(text):
 
 
 # ---------------------------------------------------------------------------
-# LaTeX output (the homework PDF; 2_run/build_latex.py)
+# LaTeX output (the module PDF; 2_run/build_latex.py)
 # ---------------------------------------------------------------------------
 _TEX_SPECIAL = {"\\": r"\textbackslash{}", "&": r"\&", "%": r"\%", "#": r"\#", "_": r"\_",
                 "{": r"\{", "}": r"\}", "~": r"\textasciitilde{}", "^": r"\^{}"}

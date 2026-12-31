@@ -1,7 +1,7 @@
 """
 courseware.cost -- GIVEN, UNGRADED cost helper of the sizing practice pages (J, K, L; decision
 29): what the component a student sized would cost.  Not graded; the graded cost of energy
-starts with family W.
+starts with module W.
 
 Method
 ------

@@ -1,17 +1,16 @@
-<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'><title>windviz step 05: blade loads</title></head><body style='font-family:system-ui,sans-serif;margin:1rem;max-width:1200px'><p><a href='../'>all windviz steps</a> &middot; <a href='../../course_map/'>course map</a> &middot; <a href='../../'>all assignments</a></p><h1>windviz step 05: blade loads</h1><p><span style="color:rgb(0, 64, 140)">Quasi-static blade loads: the loads along the span from your BEM, your bending moment and cap strain, the blades drawn bent with the tip-tower clearance, a running damage-equivalent load and the blade&#x27;s frequencies.</span></p><p><b>Unlocked by</b> your functions of families <a href="../../aero_tables_T1/" title="Aerodynamic tables: BEM performance" style="display:inline-block;background:#1f5fa8;color:white;font-weight:bold;border-radius:4px;padding:1px 6px;text-decoration:none">T</a> <a href="../../sizing_I1/" title="Sizing I: design loads" style="display:inline-block;background:#1f5fa8;color:white;font-weight:bold;border-radius:4px;padding:1px 6px;text-decoration:none">I</a> <a href="../../sizing_J1/" title="Sizing J: blade structure and pitch bearing" style="display:inline-block;background:#1f5fa8;color:white;font-weight:bold;border-radius:4px;padding:1px 6px;text-decoration:none">J</a> <a href="../../vibration_N1/" title="Vibration N: blade sections and blade modes" style="display:inline-block;background:#1f5fa8;color:white;font-weight:bold;border-radius:4px;padding:1px 6px;text-decoration:none">N</a> passing their visible cases.</p><p><b>Run it</b> in your clone of windviz: <code>python steps/05_blade_loads.py</code>, with PACKAGE at the top of the script set to the folder that holds your windpower package (or WINDPOWER_PATH set). <a href='https://github.com/profbriankirby/windviz/blob/main/steps/05_blade_loads.py'>The script on GitHub</a>.</p><p><b>Watch for:</b> <span style="color:rgb(0, 64, 140)">The root moment peaking at rated wind and falling as the blades pitch; the clearance at its smallest there.</span></p><h2>Layers of the live view at this step</h2><p style='color:#444'>What the page shows once these families pass (names only; the view itself draws your own functions' results).</p><ul><li style='color:#666'>a published turbine to scale (NREL 5-MW, IEA 15-MW) (no homework)</li>
-<li style='color:#666'>the rotor turning at a speed you set (no homework)</li>
-<li style='color:#666'>your own blade (blade.json) on the rotor (family B)</li>
-<li style='color:#666'>the steady operating point at a wind speed you set: your schedule&#x27;s Omega, pitch, Cp, power (family C)</li>
-<li style='color:#666'>C_T and the rotor thrust at that point from your performance tables (families C, T)</li>
-<li style='color:#666'>your torque law flying the rotor in turbulence, power out (pitch: your C schedule as a stand-in) (families C, E)</li>
-<li style='color:#666'>start-up and shut-down: your whole controller (torque, pitch, supervisor) in the course plant (families E, F, G, H)</li>
-<li><b>new:</b> blade loads, quasi-static: your BEM&#x27;s loads along the span, your bending moment, cap strain, the blades drawn bent, tip-tower clearance, a running DEL, the blade&#x27;s frequencies (families T, I, J, N)</li></ul><h2>Where it sits in the course</h2><svg style="max-width:100%;height:auto" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1720" height="1300" viewBox="0 0 1720 1300" font-family="Arial, Helvetica, sans-serif">
+<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'><title>windviz level 04: start-up, running and shut-down</title></head><body style='font-family:system-ui,sans-serif;margin:1rem;max-width:1200px'><p><a href='../'>all windviz levels</a> &middot; <a href='../../course_map/'>course map</a> &middot; <a href='../../'>all assignments</a></p><h1>windviz level 04: start-up, running and shut-down</h1><p><span style="color:rgb(0, 64, 140)">Your whole controller (H, with your E, F and G) starts the turbine from rest, runs it and stops it in a storm, in the course&#x27;s plant with its brake and pitch actuator.</span></p><p><b>Unlocked by</b> your functions of modules <a href="../../control_E1/" title="Control E: generator torque law" style="display:inline-block;background:#1f5fa8;color:white;font-weight:bold;border-radius:4px;padding:1px 6px;text-decoration:none">E</a> <a href="../../control_F1/" title="Control F: pitch control" style="display:inline-block;background:#1f5fa8;color:white;font-weight:bold;border-radius:4px;padding:1px 6px;text-decoration:none">F</a> <a href="../../control_G1/" title="Control G: supervisor" style="display:inline-block;background:#1f5fa8;color:white;font-weight:bold;border-radius:4px;padding:1px 6px;text-decoration:none">G</a> <a href="../../control_H1/" title="Control H: the whole controller (capstone)" style="display:inline-block;background:#1f5fa8;color:white;font-weight:bold;border-radius:4px;padding:1px 6px;text-decoration:none">H</a> passing their visible cases.</p><p><b>Run it</b> in your clone of windviz: <code>python levels/04_start_run_stop.py</code>, with PACKAGE at the top of the script set to the folder that holds your windpower package (or WINDPOWER_PATH set). <a href='https://github.com/profbriankirby/windviz/blob/main/levels/04_start_run_stop.py'>The script on GitHub</a>.</p><p><b>Watch for:</b> <span style="color:rgb(0, 64, 140)">The supervisor&#x27;s modes and the pitch demand against the actual pitch; a start takes one to two minutes.</span></p><h2>Layers of the live view at this level</h2><p style='color:#444'>What the page shows once these modules pass (names only; the view itself draws your own functions' results).</p><ul><li style='color:#666'>a published turbine to scale (NREL 5-MW, IEA 15-MW) (no module)</li>
+<li style='color:#666'>the rotor turning at a speed you set (no module)</li>
+<li style='color:#666'>your own blade (blade.json) on the rotor (module B)</li>
+<li style='color:#666'>the steady operating point at a wind speed you set: your schedule&#x27;s Omega, pitch, Cp, power (module C)</li>
+<li style='color:#666'>C_T and the rotor thrust at that point from your performance tables (modules C, T)</li>
+<li style='color:#666'>your torque law flying the rotor in turbulence, power out (pitch: your C schedule as a stand-in) (modules C, E)</li>
+<li><b>new:</b> start-up and shut-down: your whole controller (torque, pitch, supervisor) in the course plant (modules E, F, G, H)</li></ul><h2>Where it sits in the course</h2><svg style="max-width:100%;height:auto" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1720" height="1300" viewBox="0 0 1720 1300" font-family="Arial, Helvetica, sans-serif">
 <defs>
 <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#222"/></marker>
 <marker id="arrg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#999"/></marker>
 </defs>
 <rect width="100%" height="100%" fill="white"/>
-<text x="20" y="22" font-size="18" font-weight="bold">windviz step 05: blade loads -- what it brings to life in the course map</text>
+<text x="20" y="22" font-size="18" font-weight="bold">windviz level 04: start-up, running and shut-down -- what it brings to life in the course map</text>
 <g transform="translate(0,30)">
 <rect x="30" y="170" width="1500" height="860" rx="10" fill="none" stroke="#333" stroke-width="1.5" stroke-dasharray="10,6"/>
 <text x="40" y="185" font-size="13" font-style="italic" fill="#333" text-anchor="start">one wind turbine</text>
@@ -47,7 +46,7 @@
 <text x="960" y="188" font-size="11" fill="#222" font-style="italic" stroke="white" stroke-width="3" paint-order="stroke">U<tspan baseline-shift="sub" font-size="75%">meas</tspan></text>
 </g>
 <g opacity="1.00">
-<polyline points="127,470 127,520" fill="none" stroke="#d9822b" stroke-width="2.6"  marker-end="url(#arr)"/>
+<polyline points="127,470 127,520" fill="none" stroke="#4f78b0" stroke-width="1.8"  marker-end="url(#arr)"/>
 <text x="133" y="500" font-size="11" fill="#222" font-style="italic" stroke="white" stroke-width="3" paint-order="stroke">geometry, polars</text>
 </g>
 <g opacity="0.30">
@@ -61,11 +60,11 @@
 <text x="390" y="540" font-size="11" fill="#222" font-style="italic" stroke="white" stroke-width="3" paint-order="stroke">yaw ψ</text>
 </g>
 <g opacity="1.00">
-<polyline points="805,285 805,320" fill="none" stroke="#4f78b0" stroke-width="1.8"  marker-end="url(#arr)"/>
+<polyline points="805,285 805,320" fill="none" stroke="#d9822b" stroke-width="2.6"  marker-end="url(#arr)"/>
 <text x="812" y="306" font-size="11" fill="#222" font-style="italic" stroke="white" stroke-width="3" paint-order="stroke">Ω<tspan baseline-shift="sub" font-size="75%">ref</tspan></text>
 </g>
 <g opacity="1.00">
-<polyline points="930,285 930,302 1040,302 1040,320" fill="none" stroke="#4f78b0" stroke-width="1.8"  marker-end="url(#arr)"/>
+<polyline points="930,285 930,302 1040,302 1040,320" fill="none" stroke="#d9822b" stroke-width="2.6"  marker-end="url(#arr)"/>
 <text x="945" y="298" font-size="11" fill="#222" font-style="italic" stroke="white" stroke-width="3" paint-order="stroke">k = Q / Ω<tspan baseline-shift="super" font-size="75%">2</tspan></text>
 </g>
 <g opacity="1.00">
@@ -81,10 +80,10 @@
 <text x="390" y="562" font-size="11" fill="#222" font-style="italic" stroke="white" stroke-width="3" paint-order="stroke">pitch β</text>
 </g>
 <g opacity="1.00">
-<polyline points="1107,285 1107,320" fill="none" stroke="#4f78b0" stroke-width="1.8"  marker-end="url(#arr)"/>
+<polyline points="1107,285 1107,320" fill="none" stroke="#d9822b" stroke-width="2.6"  marker-end="url(#arr)"/>
 </g>
 <g opacity="1.00">
-<polyline points="1215,240 1500,240 1500,575 1470,575" fill="none" stroke="#4f78b0" stroke-width="1.8"  marker-end="url(#arr)"/>
+<polyline points="1215,240 1500,240 1500,575 1470,575" fill="none" stroke="#d9822b" stroke-width="2.6"  marker-end="url(#arr)"/>
 <text x="1440" y="234" font-size="11" fill="#222" font-style="italic" stroke="white" stroke-width="3" paint-order="stroke">brake on</text>
 </g>
 <g opacity="0.30">
@@ -122,12 +121,12 @@
 <polyline points="440,650 300,650 300,630" fill="none" stroke="#999" stroke-width="1.4" stroke-dasharray="5,3" marker-end="url(#arrg)"/>
 <text x="360" y="645" font-size="11" fill="#888" font-style="italic" stroke="white" stroke-width="3" paint-order="stroke">flap δ</text>
 </g>
-<g opacity="1.00">
-<polyline points="160,630 160,735" fill="none" stroke="#d9822b" stroke-width="2.6"  marker-end="url(#arr)"/>
+<g opacity="0.30">
+<polyline points="160,630 160,735" fill="none" stroke="#222" stroke-width="1.4"  marker-end="url(#arr)"/>
 <text x="166" y="668" font-size="11" fill="#222" font-style="italic" stroke="white" stroke-width="3" paint-order="stroke">thrust, torque, root and hub moments</text>
 </g>
-<g opacity="1.00">
-<polyline points="300,760 340,760 340,708 480,708 480,725" fill="none" stroke="#d9822b" stroke-width="2.6"  marker-end="url(#arr)"/>
+<g opacity="0.30">
+<polyline points="300,760 340,760 340,708 480,708 480,725" fill="none" stroke="#222" stroke-width="1.4"  marker-end="url(#arr)"/>
 <text x="520" y="703" font-size="11" fill="#222" font-style="italic" stroke="white" stroke-width="3" paint-order="stroke">design and fatigue loads</text>
 </g>
 <g opacity="0.30">
@@ -139,8 +138,8 @@
 <g opacity="0.30">
 <polyline points="1000,708 1250,708 1250,725" fill="none" stroke="#222" stroke-width="1.4"  marker-end="url(#arr)"/>
 </g>
-<g opacity="1.00">
-<polyline points="560,725 560,680 1060,680 1060,630" fill="none" stroke="#d9822b" stroke-width="2.6"  marker-end="url(#arr)"/>
+<g opacity="0.30">
+<polyline points="560,725 560,680 1060,680 1060,630" fill="none" stroke="#222" stroke-width="1.4"  marker-end="url(#arr)"/>
 <text x="880" y="675" font-size="11" fill="#222" font-style="italic" stroke="white" stroke-width="3" paint-order="stroke">rotor inertia J</text>
 </g>
 <g opacity="0.30">
@@ -151,8 +150,8 @@
 <polyline points="300,940 355,940 355,830 430,830 430,800" fill="none" stroke="#999" stroke-width="1.4" stroke-dasharray="5,3" marker-end="url(#arrg)"/>
 <text x="310" y="860" font-size="11" fill="#888" font-style="italic" stroke="white" stroke-width="3" paint-order="stroke">E, strength, S-N</text>
 </g>
-<g opacity="1.00">
-<polyline points="500,800 500,905" fill="none" stroke="#d9822b" stroke-width="2.6"  marker-end="url(#arr)"/>
+<g opacity="0.30">
+<polyline points="500,800 500,905" fill="none" stroke="#222" stroke-width="1.4"  marker-end="url(#arr)"/>
 <text x="506" y="860" font-size="11" fill="#222" font-style="italic" stroke="white" stroke-width="3" paint-order="stroke">m, EI (blades)</text>
 </g>
 <g opacity="0.30">
@@ -230,7 +229,7 @@
 <a href="../../blade_design_A/" target="_blank"><title>Blade design A: blade elements and chord</title><rect x="162" y="460" width="20" height="18" rx="4" fill="#1f5fa8"/><text x="172" y="469" font-size="11" font-weight="bold" fill="white" text-anchor="middle" dominant-baseline="middle">A</text></a>
 </g>
 <g opacity="1.00">
-<a href="../../blade_design_A/" target="_blank"><title>Rotor aerodynamics BEM, Cp(\lambda, \beta) tables -- built in: Blade design A: blade elements and chord; Aerodynamic tables: BEM performance</title><rect x="70" y="520" width="280" height="110" rx="8" fill="#fff1dc" stroke="#d9822b" stroke-width="3.2" stroke-dasharray=""/><text x="210.0" y="562.6" font-size="14" fill="#111" text-anchor="middle" font-weight="normal" dominant-baseline="middle">Rotor aerodynamics</text>
+<a href="../../blade_design_A/" target="_blank"><title>Rotor aerodynamics BEM, Cp(\lambda, \beta) tables -- built in: Blade design A: blade elements and chord; Aerodynamic tables: BEM performance</title><rect x="70" y="520" width="280" height="110" rx="8" fill="#e8f0fa" stroke="#4f78b0" stroke-width="2.2" stroke-dasharray=""/><text x="210.0" y="562.6" font-size="14" fill="#111" text-anchor="middle" font-weight="normal" dominant-baseline="middle">Rotor aerodynamics</text>
 <text x="210.0" y="579.4" font-size="14" fill="#111" text-anchor="middle" font-weight="normal" dominant-baseline="middle">BEM, Cp(λ, β) tables</text>
 </a>
 <a href="../../aero_tables_T1/" target="_blank"><title>Aerodynamic tables: BEM performance</title><rect x="326" y="620" width="20" height="18" rx="4" fill="#1f5fa8"/><text x="336" y="629" font-size="11" font-weight="bold" fill="white" text-anchor="middle" dominant-baseline="middle">T</text></a>
@@ -259,7 +258,7 @@
 <a href="../../control_C1/" target="_blank"><title>Control C: steady operating points</title><rect x="926" y="275" width="20" height="18" rx="4" fill="#1f5fa8"/><text x="936" y="284" font-size="11" font-weight="bold" fill="white" text-anchor="middle" dominant-baseline="middle">C</text></a>
 </g>
 <g opacity="1.00">
-<a href="../../control_F1/" target="_blank"><title>Pitch control (PI) -- built in: Control F: pitch control</title><rect x="720" y="320" width="170" height="55" rx="8" fill="#e8f0fa" stroke="#4f78b0" stroke-width="2.2" stroke-dasharray=""/><text x="805.0" y="343.5" font-size="14" fill="#111" text-anchor="middle" font-weight="normal" dominant-baseline="middle">Pitch control (PI)</text>
+<a href="../../control_F1/" target="_blank"><title>Pitch control (PI) -- built in: Control F: pitch control</title><rect x="720" y="320" width="170" height="55" rx="8" fill="#fff1dc" stroke="#d9822b" stroke-width="3.2" stroke-dasharray=""/><text x="805.0" y="343.5" font-size="14" fill="#111" text-anchor="middle" font-weight="normal" dominant-baseline="middle">Pitch control (PI)</text>
 </a>
 <a href="../../control_F1/" target="_blank"><title>Control F: pitch control</title><rect x="866" y="365" width="20" height="18" rx="4" fill="#1f5fa8"/><text x="876" y="374" font-size="11" font-weight="bold" fill="white" text-anchor="middle" dominant-baseline="middle">F</text></a>
 </g>
@@ -277,13 +276,13 @@
 <a href="../../control_S1/" target="_blank"><title>Control S: individual pitch control</title><rect x="1066" y="460" width="20" height="18" rx="4" fill="#1f5fa8"/><text x="1076" y="469" font-size="11" font-weight="bold" fill="white" text-anchor="middle" dominant-baseline="middle">S</text></a>
 </g>
 <g opacity="1.00">
-<a href="../../control_G1/" target="_blank"><title>Supervisor cut-in, cut-out, trips -- built in: Control G: supervisor</title><rect x="1000" y="215" width="215" height="70" rx="8" fill="#e8f0fa" stroke="#4f78b0" stroke-width="2.2" stroke-dasharray=""/><text x="1107.5" y="237.6" font-size="14" fill="#111" text-anchor="middle" font-weight="normal" dominant-baseline="middle">Supervisor</text>
+<a href="../../control_G1/" target="_blank"><title>Supervisor cut-in, cut-out, trips -- built in: Control G: supervisor</title><rect x="1000" y="215" width="215" height="70" rx="8" fill="#fff1dc" stroke="#d9822b" stroke-width="3.2" stroke-dasharray=""/><text x="1107.5" y="237.6" font-size="14" fill="#111" text-anchor="middle" font-weight="normal" dominant-baseline="middle">Supervisor</text>
 <text x="1107.5" y="254.4" font-size="14" fill="#111" text-anchor="middle" font-weight="normal" dominant-baseline="middle">cut-in, cut-out, trips</text>
 </a>
 <a href="../../control_G1/" target="_blank"><title>Control G: supervisor</title><rect x="1191" y="275" width="20" height="18" rx="4" fill="#1f5fa8"/><text x="1201" y="284" font-size="11" font-weight="bold" fill="white" text-anchor="middle" dominant-baseline="middle">G</text></a>
 </g>
 <g opacity="1.00">
-<a href="../../control_E1/" target="_blank"><title>Generator torque law -- built in: Control E: generator torque law</title><rect x="1000" y="320" width="215" height="55" rx="8" fill="#e8f0fa" stroke="#4f78b0" stroke-width="2.2" stroke-dasharray=""/><text x="1107.5" y="343.5" font-size="14" fill="#111" text-anchor="middle" font-weight="normal" dominant-baseline="middle">Generator torque law</text>
+<a href="../../control_E1/" target="_blank"><title>Generator torque law -- built in: Control E: generator torque law</title><rect x="1000" y="320" width="215" height="55" rx="8" fill="#fff1dc" stroke="#d9822b" stroke-width="3.2" stroke-dasharray=""/><text x="1107.5" y="343.5" font-size="14" fill="#111" text-anchor="middle" font-weight="normal" dominant-baseline="middle">Generator torque law</text>
 </a>
 <a href="../../control_E1/" target="_blank"><title>Control E: generator torque law</title><rect x="1191" y="365" width="20" height="18" rx="4" fill="#1f5fa8"/><text x="1201" y="374" font-size="11" font-weight="bold" fill="white" text-anchor="middle" dominant-baseline="middle">E</text></a>
 </g>
@@ -301,7 +300,7 @@
 <a href="../../control_D1/" target="_blank"><title>Control D: rotor dynamics</title><rect x="1212" y="620" width="20" height="18" rx="4" fill="#1f5fa8"/><text x="1222" y="629" font-size="11" font-weight="bold" fill="white" text-anchor="middle" dominant-baseline="middle">D</text></a>
 </g>
 <g opacity="1.00">
-<a href="../../control_G1/" target="_blank"><title>Brake -- built in: Control G: supervisor; Sizing K: shaft, bearings, drivetrain</title><rect x="1320" y="545" width="150" height="60" rx="8" fill="#e8f0fa" stroke="#4f78b0" stroke-width="2.2" stroke-dasharray=""/><text x="1395.0" y="571.0" font-size="14" fill="#111" text-anchor="middle" font-weight="normal" dominant-baseline="middle">Brake</text>
+<a href="../../control_G1/" target="_blank"><title>Brake -- built in: Control G: supervisor; Sizing K: shaft, bearings, drivetrain</title><rect x="1320" y="545" width="150" height="60" rx="8" fill="#fff1dc" stroke="#d9822b" stroke-width="3.2" stroke-dasharray=""/><text x="1395.0" y="571.0" font-size="14" fill="#111" text-anchor="middle" font-weight="normal" dominant-baseline="middle">Brake</text>
 </a>
 <a href="../../sizing_K1/" target="_blank"><title>Sizing K: shaft, bearings, drivetrain</title><rect x="1446" y="595" width="20" height="18" rx="4" fill="#1f5fa8"/><text x="1456" y="604" font-size="11" font-weight="bold" fill="white" text-anchor="middle" dominant-baseline="middle">K</text></a>
 <a href="../../control_G1/" target="_blank"><title>Control G: supervisor</title><rect x="1422" y="595" width="20" height="18" rx="4" fill="#1f5fa8"/><text x="1432" y="604" font-size="11" font-weight="bold" fill="white" text-anchor="middle" dominant-baseline="middle">G</text></a>
@@ -311,14 +310,14 @@
 <text x="535.0" y="658.4" font-size="14" fill="#888" text-anchor="middle" font-weight="normal" dominant-baseline="middle">tip devices</text>
 </g>
 </g>
-<g opacity="1.00">
-<a href="../../sizing_I1/" target="_blank"><title>Design loads IEC cases, fatigue -- built in: Sizing I: design loads</title><rect x="80" y="735" width="220" height="80" rx="8" fill="#fff1dc" stroke="#d9822b" stroke-width="3.2" stroke-dasharray=""/><text x="190.0" y="762.6" font-size="14" fill="#111" text-anchor="middle" font-weight="normal" dominant-baseline="middle">Design loads</text>
+<g opacity="0.30">
+<a href="../../sizing_I1/" target="_blank"><title>Design loads IEC cases, fatigue -- built in: Sizing I: design loads</title><rect x="80" y="735" width="220" height="80" rx="8" fill="#ffffff" stroke="#222" stroke-width="1.8" stroke-dasharray=""/><text x="190.0" y="762.6" font-size="14" fill="#111" text-anchor="middle" font-weight="normal" dominant-baseline="middle">Design loads</text>
 <text x="190.0" y="779.4" font-size="14" fill="#111" text-anchor="middle" font-weight="normal" dominant-baseline="middle">IEC cases, fatigue</text>
 </a>
 <a href="../../sizing_I1/" target="_blank"><title>Sizing I: design loads</title><rect x="276" y="805" width="20" height="18" rx="4" fill="#1f5fa8"/><text x="286" y="814" font-size="11" font-weight="bold" fill="white" text-anchor="middle" dominant-baseline="middle">I</text></a>
 </g>
-<g opacity="1.00">
-<a href="../../sizing_J1/" target="_blank"><title>Blade structure caps, deflection, J -- built in: Sizing J: blade structure and pitch bearing</title><rect x="380" y="725" width="200" height="75" rx="8" fill="#fff1dc" stroke="#d9822b" stroke-width="3.2" stroke-dasharray=""/><text x="480.0" y="750.1" font-size="14" fill="#111" text-anchor="middle" font-weight="normal" dominant-baseline="middle">Blade structure</text>
+<g opacity="0.30">
+<a href="../../sizing_J1/" target="_blank"><title>Blade structure caps, deflection, J -- built in: Sizing J: blade structure and pitch bearing</title><rect x="380" y="725" width="200" height="75" rx="8" fill="#ffffff" stroke="#222" stroke-width="1.8" stroke-dasharray=""/><text x="480.0" y="750.1" font-size="14" fill="#111" text-anchor="middle" font-weight="normal" dominant-baseline="middle">Blade structure</text>
 <text x="480.0" y="766.9" font-size="14" fill="#111" text-anchor="middle" font-weight="normal" dominant-baseline="middle">caps, deflection, J</text>
 </a>
 <a href="../../sizing_J1/" target="_blank"><title>Sizing J: blade structure and pitch bearing</title><rect x="556" y="790" width="20" height="18" rx="4" fill="#1f5fa8"/><text x="566" y="799" font-size="11" font-weight="bold" fill="white" text-anchor="middle" dominant-baseline="middle">J</text></a>
@@ -347,8 +346,8 @@
 <text x="190.0" y="950.9" font-size="14" fill="#222" text-anchor="middle" font-weight="normal" dominant-baseline="middle">manufacturing</text>
 </g>
 </g>
-<g opacity="1.00">
-<a href="../../vibration_M1/" target="_blank"><title>Modes and Campbell diagram -- built in: Vibration M: beam finite elements and tower modes; Vibration N: blade sections and blade modes; Vibration O: tower, rotor-nacelle assembly and foundation; Vibration P: rotating blade and Campbell diagram</title><rect x="480" y="905" width="240" height="80" rx="8" fill="#fff1dc" stroke="#d9822b" stroke-width="3.2" stroke-dasharray=""/><text x="600.0" y="932.6" font-size="14" fill="#111" text-anchor="middle" font-weight="normal" dominant-baseline="middle">Modes and</text>
+<g opacity="0.30">
+<a href="../../vibration_M1/" target="_blank"><title>Modes and Campbell diagram -- built in: Vibration M: beam finite elements and tower modes; Vibration N: blade sections and blade modes; Vibration O: tower, rotor-nacelle assembly and foundation; Vibration P: rotating blade and Campbell diagram</title><rect x="480" y="905" width="240" height="80" rx="8" fill="#ffffff" stroke="#222" stroke-width="1.8" stroke-dasharray=""/><text x="600.0" y="932.6" font-size="14" fill="#111" text-anchor="middle" font-weight="normal" dominant-baseline="middle">Modes and</text>
 <text x="600.0" y="949.4" font-size="14" fill="#111" text-anchor="middle" font-weight="normal" dominant-baseline="middle">Campbell diagram</text>
 </a>
 <a href="../../vibration_P1/" target="_blank"><title>Vibration P: rotating blade and Campbell diagram</title><rect x="696" y="975" width="20" height="18" rx="4" fill="#1f5fa8"/><text x="706" y="984" font-size="11" font-weight="bold" fill="white" text-anchor="middle" dominant-baseline="middle">P</text></a>
@@ -368,9 +367,9 @@
 </g>
 </g>
 <rect x="40" y="1060" width="40" height="16" rx="4" fill="#fff1dc" stroke="#d9822b" stroke-width="3.2" stroke-dasharray=""/>
-<text x="90" y="1068" font-size="12" dominant-baseline="middle">this windviz step brings it to life</text>
+<text x="90" y="1068" font-size="12" dominant-baseline="middle">this windviz level brings it to life</text>
 <rect x="40" y="1084" width="40" height="16" rx="4" fill="#e8f0fa" stroke="#4f78b0" stroke-width="2.2" stroke-dasharray=""/>
-<text x="90" y="1092" font-size="12" dominant-baseline="middle">an earlier windviz step</text>
+<text x="90" y="1092" font-size="12" dominant-baseline="middle">an earlier windviz level</text>
 <rect x="40" y="1108" width="40" height="16" rx="4" fill="#ffffff" stroke="#222" stroke-width="1.8" stroke-dasharray=""/>
 <text x="90" y="1116" font-size="12" dominant-baseline="middle">not in the live view yet (faded)</text>
 <a href="../../blade_design_A/" target="_blank"><rect x="460" y="1060" width="16" height="13" rx="3" fill="#1f5fa8"/><text x="468" y="1067" font-size="10" font-weight="bold" fill="white" text-anchor="middle" dominant-baseline="middle">A</text><text x="484" y="1067" font-size="12" fill="#1f5fa8" dominant-baseline="middle">Blade design A: blade elements and chord</text></a>
@@ -405,4 +404,4 @@
 <text x="40" y="1256" font-size="12" fill="#444">Vibrations (M-Q) take the masses and stiffnesses of J, K and L; their frequencies go back to the control (exclusion zones) and to the loads (dynamic amplification).</text>
 <text x="40" y="1274" font-size="12" fill="#444">Wind farm block: V (SCADA), W (resource, energy, LCOE), X (one wake) and Y (farm flow and layout) and Z (wake steering and induction control, with the blade loads of a yaw offset) built, AA (the cost of energy, design trade-offs, uncertainty) and AB (storage, curtailment and the grid) built.  Turbine control: R (active tower damping), S (individual pitch) and U (yaw control, with a tail vane for the small turbine) built; the farm sets the yaw and power set points (Z).</text>
 <text x="40" y="1292" font-size="12" fill="#444">Cost: an ungraded cost estimate in J, K and L (NREL cost model calibrated to the 2024 Cost of Wind Energy Review); the levelized cost of energy is graded from W on.</text>
-</g></svg><p><a href='../step_04/'>&larr; step 04</a> &middot; <a href='../step_06/'>step 06 &rarr;</a></p></body></html>
+</g></svg><p><a href='../level_03/'>&larr; level 03</a> &middot; <a href='../level_05/'>level 05 &rarr;</a></p></body></html>

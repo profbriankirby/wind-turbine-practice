@@ -7,8 +7,8 @@ Write the four functions below: the gain-scheduled gains of the NREL 5-MW's
 pitch controller (pitch_gains), the start-up pitch schedule (start_pitch), one sample of the
 PI pitch controller (pitch_step) and one step of its rate-limited actuator
 (pitch_actuator).  pitch_controller, given, runs the last two over a whole history; the
-grader calls it, and the capstone (control H) calls pitch_step.  The rules are in your
-homework and in the docstrings.  This file is a module of your package windpower: keep it
+grader calls it, and the capstone (control H) calls pitch_step.  The rules are in the module's
+PDF and in the docstrings.  This file is part of your package windpower: keep it
 in your windpower folder.  You may use numpy.  Keep the function names and arguments
 exactly as given: the grader calls them, and passes the parameters as a dict (the hidden
 Gradescope cases pass other numbers, so do not hard-code any).

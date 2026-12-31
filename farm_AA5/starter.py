@@ -7,9 +7,9 @@ Write the seven functions below, which price the energy of He Dreiht: the capita
 of a turbine from the NREL cost-and-scaling model (turbine_cost), a generic power curve
 (power_curve), the annual energy of one turbine at its hub height (aep), the plant's levelized cost
 of energy (plant_lcoe), the trade-offs of rotor diameter, rating and hub height (design_sweep) and
-of spacing (spacing_lcoe), and how certain the result is (uncertainty).  The rules are in your
-homework and in the docstrings; each docstring lists every input and every returned key with its
-unit.  This file is a module of your package windpower: keep it in your windpower folder.  You may
+of spacing (spacing_lcoe), and how certain the result is (uncertainty).  The rules are in the module's
+PDF and in the docstrings; each docstring lists every input and every returned key with its
+unit.  This file is part of your package windpower: keep it in your windpower folder.  You may
 use numpy (imported below).  Keep the function names and arguments exactly as given (the hidden Gradescope cases
 pass other numbers).
 

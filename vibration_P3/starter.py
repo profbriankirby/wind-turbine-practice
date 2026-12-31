@@ -8,15 +8,15 @@ rotating blade (geometric_stiffness); its flap and edge frequencies over a range
 the Campbell diagram (blade_campbell); the Southwell coefficient of a mode (southwell); the
 multi-blade (Coleman) transform of a 3-blade rotor on a tilting, yawing mount and its whirl
 frequencies (coleman); and the crossings of the blade frequencies with the rotor harmonics in
-the operating range (nP_crossings).  The rules are in your homework and in the docstrings.
-This file is a module of your package windpower: keep it in your windpower folder.  You may
-use numpy and scipy, and your own code from blade_modes.py (family N): copy the functions you
+the operating range (nP_crossings).  The rules are in the module's PDF and in the docstrings.
+This file is part of your package windpower: keep it in your windpower folder.  You may
+use numpy and scipy, and your own code from blade_modes.py (module N): copy the functions you
 need into this file, so that Gradescope finds them.  Keep the function names and arguments
 exactly as given (the hidden Gradescope cases pass other numbers).
 
 Blade: stations r (m) from the blade root (0) to the tip; the root sits at the hub radius
 r_h from the rotor axis, so a station is at R = r_h + r from the axis.  One Euler-Bernoulli
-element per station interval with the MEAN of its two stations' m and EI (as family N); two
+element per station interval with the MEAN of its two stations' m and EI (as module N); two
 DOFs per node (deflection w, slope dw/dr), the root clamped.  Rotor speeds n in rpm; the
 angular speed Omega = 2 pi n / 60 (rad/s).
 """
@@ -54,7 +54,7 @@ def blade_campbell(r_m, m_kg_m, EI_flap_Nm2, EI_edge_Nm2, r_hub_m, rpm, n_modes)
     speed in rpm, the root clamped:
         flap:  (K_EI,flap + K_g) phi = omega^2 M phi
         edge:  (K_EI,edge + K_g - Omega^2 M) phi = omega^2 M phi     (spin softening)
-    M the consistent mass matrix (family N's element), f = omega / (2 pi), ascending.
+    M the consistent mass matrix (module N's element), f = omega / (2 pi), ascending.
 
     Inputs (from the interface table):
       r_m (list of n floats, m): station positions along the blade from its root
@@ -95,7 +95,7 @@ def coleman(m_q_kg, s_q_kgm, I_b_kgm2, k_q_N_m, J_tilt_kgm2, J_yaw_kgm2, k_tilt_
     int m phi R dr, blade inertia I_b = int m R^2 dr, modal stiffness k_q), at azimuths
     psi_b = psi_1 + 2 pi (b - 1) / 3, on a mount that tilts (alpha) and yaws (gamma) with
     inertias J_tilt, J_yaw and springs k_tilt, k_yaw.  Build M(psi), C(psi), K(psi) in the
-    rotating coordinates [q1, q2, q3, alpha, gamma] from the equations in your homework, then
+    rotating coordinates [q1, q2, q3, alpha, gamma] from the equations in the module's PDF, then
     the multi-blade coordinates z = [q0, qc, qs, alpha, gamma]:
         q_b = q0 + qc cos psi_b + qs sin psi_b:   x = T1 z,  T2, T3 the derivatives' matrices,
         M_B = T1^-1 M T1,  C_B = T1^-1 (2 Omega M T2 + C T1),

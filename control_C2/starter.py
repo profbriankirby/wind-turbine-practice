@@ -4,10 +4,10 @@ operating_point.py -- Wind Turbine Control Regions (C2: the IEA 15-MW).
 Your name:
 
 Write operating_points(U_m_s, turbine) below: for each wind speed, the IDEAL steady
-operating point of the IEA 15-MW (the rules are in your homework and in the function's
+operating point of the IEA 15-MW (the rules are in the module's PDF and in the function's
 docstring).  The aerodynamics come as a table of the power coefficient Cp over tip-speed
 ratio and pitch, with the helper cp() of windpower/given.py that interpolates it -- use
-the helper, so your numbers match the grader's.  This file is a module of your package
+the helper, so your numbers match the grader's.  This file is part of your package
 windpower: keep it in your windpower folder.  You may use numpy.  Keep the function
 name and arguments exactly as given: the grader calls it, and passes the turbine as a
 dict (the practice page and the hidden Gradescope cases pass turbines with other

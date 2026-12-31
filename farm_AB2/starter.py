@@ -7,9 +7,9 @@ Write the seven functions below, which follow a year of Penmanshiel's hourly out
 the electricity market: what it earns (revenue), what an export limit costs (curtail), how a store
 would charge and discharge (storage_dispatch) and whether it pays (storage_economics), the store
 that would make the output flat (firming), how much the farm counts when power is scarce
-(capacity_value), and the reactive power the grid code asks for (reactive).  The rules are in your
-homework and in the docstrings; each docstring lists every input and every returned key with its
-unit.  This file is a module of your package windpower: keep it in your windpower folder.  You may
+(capacity_value), and the reactive power the grid code asks for (reactive).  The rules are in the module's
+PDF and in the docstrings; each docstring lists every input and every returned key with its
+unit.  This file is part of your package windpower: keep it in your windpower folder.  You may
 use numpy (imported below).  Keep the function names and arguments exactly as given (the hidden
 Gradescope cases pass other numbers, other step lengths and synthetic years).
 
@@ -63,7 +63,7 @@ def curtail(P_MW, price_usd_MWh, limit_MW, dt_h, curtail_negative):
 
 
 def storage_dispatch(P_MW, price_usd_MWh, dt_h, limit_MW, P_store_MW, E_store_MWh, eta_rt, p_low, p_high, soc0_frac):
-    """A store beside the farm, run by the rule in your homework, step by step: capture
+    """A store beside the farm, run by the rule in the module's PDF, step by step: capture
     what the limit would curtail, charge at low prices, discharge at high ones.
 
     Inputs (from the interface table):

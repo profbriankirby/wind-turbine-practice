@@ -14,7 +14,7 @@ li { margin: 0.3rem 0; }
 <p class="back"><a href="../">&larr; all assignments</a> &middot; <a href="../course_map/">course map</a></p>
 <p class='legend'>Draft: text in <span class='claude'>dark blue</span> was written by Claude and is not yet reviewed by the instructor; text in black is the instructor's.</p>
 <h1 class="claude">Getting started</h1>
-<p class="claude">This page sets up your computer for the course. You will write one Python package, <code>windpower</code>, a piece at a time: each homework adds a module (a <code>.py</code> file) to it, and later homeworks use the modules you wrote earlier. By the end of the term the package designs a blade, predicts a rotor's power, controls a turbine, sizes its structure, finds its vibrations, and predicts the energy of a wind farm. Plan on about two hours for this setup.</p>
+<p class="claude">This page sets up your computer for the course. You will write one Python package, <code>windpower</code>, a piece at a time: each module adds a Python file to it, and later modules use the files you wrote earlier. By the end of the term the package designs a blade, predicts a rotor's power, controls a turbine, sizes its structure, finds its vibrations, and predicts the energy of a wind farm. Plan on about two hours for this setup.</p>
 <h2 class="claude">What you will install</h2>
 <p class="claude">Everything here is free except the AI assistant, which needs a subscription (see below).</p>
 <ul>
@@ -46,10 +46,10 @@ git push</code></pre>
 <p class="claude">Things to know about Codespaces:</p>
 <ul>
 <li class="claude"><b>Stop it when you finish</b> (bottom-left corner, or github.com/codespaces &gt; Stop): a running codespace uses up your free hours even when you are not typing. It also stops by itself after 30 minutes without activity.</li>
-<li class="claude"><b>Shorten the idle timeout</b> so a forgotten codespace stops sooner: on GitHub go to your picture (top right) &gt; Settings &gt; Codespaces &gt; Default idle timeout, and set 10 minutes. A codespace on the smallest machine (2 cores) uses 2 core-hours of your allowance for every hour it is open, idle or not; a homework takes very roughly 6 to 16 core-hours.</li>
+<li class="claude"><b>Shorten the idle timeout</b> so a forgotten codespace stops sooner: on GitHub go to your picture (top right) &gt; Settings &gt; Codespaces &gt; Default idle timeout, and set 10 minutes. A codespace on the smallest machine (2 cores) uses 2 core-hours of your allowance for every hour it is open, idle or not; a module takes very roughly 6 to 16 core-hours.</li>
 <li class="claude">To reopen it later, go to github.com/codespaces and click its name: your files are still there. Push often anyway: a codespace that is not used for a month is deleted.</li>
 <li class="claude">To upload a file to the design tool page or to Gradescope, first download it to your computer: right-click it in the Explorer panel on the left and choose Download.</li>
-<li class="claude">Then skip to "Each homework, step by step" below.</li>
+<li class="claude">Then skip to "Each module, step by step" below.</li>
 </ul>
 <h2 class="claude">Step 1: Python</h2>
 <ol start="1">
@@ -66,7 +66,7 @@ git push</code></pre>
 </ol>
 <h2 class="claude">Step 3: your <code>windpower</code> folder</h2>
 <ol start="1">
-<li class="claude">Download the start pack: <a href="windpower_start.zip">windpower_start.zip</a>. It holds the beginning of your package: <code>windpower/__init__.py</code> (which makes the folder a package), <code>windpower/given.py</code> (helper functions the course gives you) and <code>windpower/data/</code> (rotor, turbine and table data the homeworks read).</li>
+<li class="claude">Download the start pack: <a href="windpower_start.zip">windpower_start.zip</a>. It holds the beginning of your package: <code>windpower/__init__.py</code> (which makes the folder a package), <code>windpower/given.py</code> (helper functions the course gives you) and <code>windpower/data/</code> (rotor, turbine and table data the modules read).</li>
 <li class="claude">Make a folder for the course, for example <code>Documents/windcourse</code>, and unzip the start pack into it, so that you have <code>windcourse/windpower/given.py</code>.</li>
 <li class="claude">In VS Code choose File &gt; Open Folder and open <code>windcourse</code> (the folder that CONTAINS <code>windpower</code>, not <code>windpower</code> itself). Open a terminal inside VS Code with Terminal &gt; New Terminal; it starts in that folder.</li>
 </ol>
@@ -100,18 +100,18 @@ git push -u origin main</code></pre>
 git commit -m &quot;what changed&quot;
 git push</code></pre>
 <p class="claude">VS Code's Source Control panel (the branching icon on the left) does the same with buttons: write a message, click Commit, then Sync Changes.</p>
-<p class="claude">Keep the repository private: the homework is individual work.</p>
+<p class="claude">Keep the repository private: the module is individual work.</p>
 <h2 class="claude">Step 5: Claude Code</h2>
 <ol start="1">
 <li class="claude">Install it from the official page, <a href="https://docs.claude.com/en/docs/claude-code/setup">https://docs.claude.com/en/docs/claude-code/setup</a>. In 2026 the installer was one line in a terminal: Windows PowerShell <code>irm https://claude.ai/install.ps1 | iex</code>; Mac <code>curl -fsSL https://claude.ai/install.sh | bash</code>.</li>
 <li class="claude">In VS Code's terminal, in your <code>windcourse</code> folder, type <code>claude</code> and sign in with your Claude account.</li>
 <li class="claude">Ask it something about your folder to see that it works, for example "what is in windpower/given.py?".</li>
 </ol>
-<p class="claude">An AI assistant writes code quickly, and you remain responsible for every line you submit. Read the homework yourself before you ask for help, check that what it writes does what the homework asks, and make sure you can explain each function: the in-person quizzes ask about the physics and about your own results.</p>
-<h2 class="claude">Each homework, step by step</h2>
+<p class="claude">An AI assistant writes code quickly, and you remain responsible for every line you submit. Read the module yourself before you ask for help, check that what it writes does what the module asks, and make sure you can explain each function: the in-person quizzes ask about the physics and about your own results.</p>
+<h2 class="claude">Each module, step by step</h2>
 <ol start="1">
-<li class="claude">Download the homework PDF (Canvas) and read it.</li>
-<li class="claude">On the practice site, <a href="https://profbriankirby.github.io/wind-turbine-practice/">https://profbriankirby.github.io/wind-turbine-practice/</a>, open the homework's design tool page and download the starter file (the button "Download as ..."). Put it in your <code>windpower</code> folder.</li>
+<li class="claude">Download the module PDF (Canvas) and read it.</li>
+<li class="claude">On the practice site, <a href="https://profbriankirby.github.io/wind-turbine-practice/">https://profbriankirby.github.io/wind-turbine-practice/</a>, open the module's design tool page and download the starter file (the button "Download as ..."). Put it in your <code>windpower</code> folder.</li>
 <li class="claude">Write the functions. The starter's docstrings list every input and output with its units.</li>
 <li class="claude">Check your file on the design tool page: upload it, read the results and the figures, fix, repeat.</li>
 <li class="claude">Commit and push.</li>

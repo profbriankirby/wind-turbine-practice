@@ -5,10 +5,10 @@ Your name:
 
 Write the two functions below: the rotor-speed equation of the NREL 5-MW
 (rotor_acceleration) and its time integration with the classical fourth-order Runge-Kutta
-method (simulate).  The equations are in your homework and in the docstrings.  The
+method (simulate).  The equations are in the module's PDF and in the docstrings.  The
 aerodynamics come as a table of the power coefficient Cp over tip-speed ratio and pitch,
 with the helper cp() of windpower/given.py that interpolates it -- use the helper, so your
-numbers match the grader's.  This file is a module of your package windpower: keep it in
+numbers match the grader's.  This file is part of your package windpower: keep it in
 your windpower folder.  You may use numpy.  Keep the function names and arguments exactly as given: the
 grader calls them, and passes the turbine as a dict (the hidden Gradescope cases pass
 turbines with other numbers, so do not hard-code any).

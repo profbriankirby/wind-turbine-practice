@@ -7,7 +7,7 @@ Write the seven functions below, which describe the wind at Lillgrund and what o
 turbine makes there: the Weibull distribution (weibull), its fit to measured winds by the method
 of moments and by maximum likelihood (weibull_moments, weibull_mle), the sector wind rose
 (sector_rose), power-law shear (shear), the annual energy and capacity factor of one turbine
-without wakes (aep), and the levelized cost of energy (lcoe).  The rules are in your homework and
+without wakes (aep), and the levelized cost of energy (lcoe).  The rules are in the module's PDF and
 in the docstrings; each docstring lists every input and every returned key with its unit.  This
 file is a module of your package windpower: keep it in your windpower folder.  You may use numpy
 and Python's math module (math.gamma).  Keep the function names and arguments exactly as given

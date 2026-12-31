@@ -7,8 +7,8 @@ Write the five functions below, which describe the wake behind one turbine of
 Kelmarsh: Jensen's top-hat velocity deficit (jensen), Bastankhah's Gaussian deficit
 (gaussian), the deficit averaged over a downstream rotor (rotor_average), the turbulence a wake
 adds (added_ti), and the power ratio of a downstream to an upstream turbine against the wind
-direction (pair_ratio).  The rules are in your homework and in the docstrings; each docstring lists
-every input and every returned key with its unit.  This file is a module of your package
+direction (pair_ratio).  The rules are in the module's PDF and in the docstrings; each docstring lists
+every input and every returned key with its unit.  This file is part of your package
 windpower: keep it in your windpower folder.  You may use numpy.  Keep the function names and
 arguments exactly as given (the hidden Gradescope cases pass other numbers).
 

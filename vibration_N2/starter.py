@@ -6,9 +6,9 @@ Your name:
 Write the three functions below: the mass and stiffness of a blade's cross section
 from its thin wall (section_properties); the blade's flap and edge natural frequencies,
 clamped at the root and not rotating (blade_modes); and the polynomial OpenFAST's ElastoDyn
-uses for a mode shape (mode_shape_poly).  The rules are in your homework and in the
-docstrings.  This file is a module of your package windpower: keep it in your windpower
-folder.  You may use numpy and scipy, and your own beam elements from beam_fe.py (family M):
+uses for a mode shape (mode_shape_poly).  The rules are in the module's PDF and in the
+docstrings.  This file is part of your package windpower: keep it in your windpower
+folder.  You may use numpy and scipy, and your own beam elements from beam_fe.py (module M):
 copy the functions you need into this file, so that Gradescope finds them.  Keep the function
 names and arguments exactly as given (the hidden Gradescope cases pass other numbers).
 

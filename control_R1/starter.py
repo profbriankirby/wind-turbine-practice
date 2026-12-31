@@ -8,8 +8,8 @@ Write the six functions below for the NREL 5-MW: the tower-mode equations
 dampers' gains (damper_gains), one sample of the notch filter on the rotor speed (notch_step),
 and one sample of the fore-aft damper (fa_damper_step) and of the side-side damper
 (ss_damper_step).  Three GIVEN functions run your step functions over whole histories
-(notch_filter, fa_damper, ss_damper): do not change them.  The rules are in your homework and
-in the docstrings.  This file is a module of your package windpower: keep it in your windpower
+(notch_filter, fa_damper, ss_damper): do not change them.  The rules are in the module's PDF and
+in the docstrings.  This file is part of your package windpower: keep it in your windpower
 folder.  You may use numpy; windpower.given.table_value reads the performance table.
 """
 

@@ -8,7 +8,7 @@ and ONE time step of the NREL 5-MW's whole controller (controller_step), built f
 own modules: torque_law.torque_step (control E), pitch_control.pitch_step and start_pitch
 (control F), supervisor.supervisor_step and feather_pitch (control G).  The grader runs your
 controller_step in the course's turbine, every 0.05 s, through each case's wind, and checks
-it against the reference controller in the same wind.  This file is a module of your package
+it against the reference controller in the same wind.  This file is part of your package
 windpower: keep it in your windpower folder, next to your other modules.  You may use numpy,
 and you may tune the parameters (gains, filters, margins) to do better than the reference --
 the turbine's own limits (pitch rate, torque, trip speed) are enforced by the plant.
@@ -64,7 +64,7 @@ def controller_step(state, meas, params):
             average)
       params (dict): what your controller_params returned
 
-    The rules of the reference controller (your homework explains why each is needed):
+    The rules of the reference controller (the module's PDF explains why each is needed):
       1. supervisor_step decides the mode and its commands.
       2. torque_step filters the speed and applies the law; give the law the actual pitch
          only once the rotor has reached rated speed since the generator connected (else

@@ -8,8 +8,8 @@ plane bending, Euler-Bernoulli (eb_element) and Timoshenko (timoshenko_element);
 assembly of a chain of elements into the beam's matrices (assemble); its natural
 frequencies with some degrees of freedom held fixed (natural_modes); and the natural
 frequencies of the NREL 5-MW's tower, a tapered beam clamped at its base with the
-rotor and nacelle on top (tower_modes).  The rules are in your homework and in the
-docstrings.  This file is a module of your package windpower: keep it in your windpower
+rotor and nacelle on top (tower_modes).  The rules are in the module's PDF and in the
+docstrings.  This file is part of your package windpower: keep it in your windpower
 folder (later assignments use it).  You may use numpy and scipy (scipy.linalg.eigh solves
 the generalized eigenproblem).  Keep the function names and arguments exactly as given (the
 hidden Gradescope cases pass other numbers).

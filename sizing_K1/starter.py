@@ -8,7 +8,7 @@ shaft (shaft_stresses), the shaft's static and fatigue checks (shaft_check), the
 they require (shaft_diameter), the bending moment at the front main bearing (hub_moment),
 the two main bearings' required ratings (bearing_ratings), the gearing (gear_stages), the
 generator's size from its torque (generator_size) and the brake's stop (brake_stop).  The
-rules are in your homework and in the docstrings.  This file is a module of your package
+rules are in the module's PDF and in the docstrings.  This file is part of your package
 windpower: keep it in your windpower folder.  You may use numpy.  Keep the function names
 and arguments exactly as given (the hidden Gradescope cases pass other numbers).  Every
 output is a list, even a single number.

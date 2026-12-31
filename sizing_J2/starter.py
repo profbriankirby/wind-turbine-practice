@@ -8,7 +8,7 @@ the blade (flap_moment), the spar caps for strength and fatigue (cap_thickness),
 deflection (tip_deflection), the stiffness the tower clearance demands (stiffness_factor),
 the clearance itself (tip_clearance), the rotor's inertia (rotor_inertia), the pitch
 bearing's life (ring_life) and the pitch actuator's torque (actuator_torque).  The rules are
-in your homework and in the docstrings.  This file is a module of your package windpower:
+in the module's PDF and in the docstrings.  This file is part of your package windpower:
 keep it in your windpower folder.  You may use numpy.  Keep the function names and
 arguments exactly as given (the hidden Gradescope cases pass other numbers).  Every output
 is a list, even a single number.
@@ -187,7 +187,7 @@ def ring_life(kind, d_pw_m, D_m, Z, rows, F_r_N, F_a_N, M_Nm, movement, revs_req
               the exponent 10/3;  L_a = (C_a/P_a)^(10/3), L_r = (C_r/P_r)^(10/3),
               L10 = (L_a^(-9/8) + L_r^(-9/8))^(-8/9)
       life_ratio = L10 x 1e6 / revs_req
-    The f_c tables are in your homework.
+    The f_c tables are in the module's PDF.
 
     Returns (from the interface table):
       A dict with the keys:

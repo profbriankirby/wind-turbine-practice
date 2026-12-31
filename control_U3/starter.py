@@ -7,8 +7,8 @@ Write the five functions below for the small SG2M turbine: the exponent of the p
 yaw misalignment (fit_cos_exponent), ONE sample of the industrial yaw controller (industrial_step)
 and of the PI yaw controller (pi_step), the energy and yaw-activity measures of a run
 (yaw_metrics), and a tail vane's yaw moment (tail_vane_moment).  The GIVEN function yaw_run runs
-your controllers over a wind-direction history: do not change it.  The rules are in your homework
-and in the docstrings.  This file is a module of your package windpower: keep it in your windpower
+your controllers over a wind-direction history: do not change it.  The rules are in the module's PDF
+and in the docstrings.  This file is part of your package windpower: keep it in your windpower
 folder.  You may use numpy.
 
 Angles in degrees; the wind direction and the heading in the same convention; errors wrapped to

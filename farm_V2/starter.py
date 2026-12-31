@@ -9,8 +9,8 @@ circ_mean); each turbine's yaw-sensor offset from the farm (relative_offsets); w
 see undisturbed wind (free_stream); air density and density-normalized wind (air_density,
 normalized_wind); the power curve by the method of bins (bin_curve); the power coefficient
 (power_coefficient); and a thrust curve estimated from it (thrust_from_power).  The rules are in
-your homework and in the docstrings; each docstring lists every input and every returned key
-with its unit.  This file is a module of your package windpower: keep it in your windpower
+the module's PDF and in the docstrings; each docstring lists every input and every returned key
+with its unit.  This file is part of your package windpower: keep it in your windpower
 folder.  You may use numpy.  Keep the function names and arguments exactly as given (the hidden
 Gradescope cases pass other records).
 

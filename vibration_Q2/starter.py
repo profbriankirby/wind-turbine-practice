@@ -8,10 +8,10 @@ Write the six functions below: the tower's 1P response to a rotor mass imbalance
 aerodynamic damping of the fore-aft mode (aero_damping); Newmark time integration of modal
 equations under a load history (newmark_modal); the dynamic amplification of fatigue, flexible
 against rigid tower (dynamic_amplification); and the lifetime re-check of the tower-base weld
-(lifetime_recheck).  The rules are in your homework and in the docstrings; each docstring lists
-every input and every returned key with its unit.  This file is a module of your package
+(lifetime_recheck).  The rules are in the module's PDF and in the docstrings; each docstring lists
+every input and every returned key with its unit.  This file is part of your package
 windpower: keep it in your windpower folder.  You may use numpy and scipy, and your own code
-from earlier families (e.g. your rainflow counting from sizing I): copy the functions you need
+from earlier modules (e.g. your rainflow counting from module I): copy the functions you need
 into this file, so that Gradescope finds them.  Keep the function names and arguments exactly as
 given (the hidden Gradescope cases pass other numbers).
 
