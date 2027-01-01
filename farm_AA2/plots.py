@@ -43,8 +43,8 @@ def plots(cases, res, curves):
         for ax, (i, c) in zip(np.atleast_1d(axs), sweeps):
             inp, ref, mine = c["inputs"], c["outputs"], _student(res, i)
             key, lab, sc = (("D_m", "rotor diameter $D$ [m]", 1.0) if "rotor" in c["name"] else
-                            ("P_kW", "rating $P$ [MW]", 1e-3) if "rating" in c["name"] else
-                            ("H_m", "hub height $H$ [m]", 1.0))
+                            ("P_kW", "rating $P_r$ [MW]", 1e-3) if "rating" in c["name"] else
+                            ("H_m", "hub height $z_{hub}$ [m]", 1.0))
             x = _a(inp[key]) * sc
             y = _a(ref["lcoe_usd_MWh"])
             ax.plot(x, y, "k-o", ms=4, label=leg("reference_answer"))

@@ -107,7 +107,8 @@ def steered_flow(x_m, y_m, D_m, U_m_s, theta_deg, power_U_m_s, power_kW, ct_U_m_
       y_m (list of n floats, m): turbine positions, north
       D_m (float, m): rotor diameter
       U_m_s (float, m/s): free wind speed
-      theta_deg (float, deg): wind direction (from which it blows, clockwise from north)
+      theta_deg (float, deg): wind direction theta_w (from which it blows, clockwise from
+          north)
       power_U_m_s (list of m floats, m/s): wind speeds of the power table
       power_kW (list of m floats, kW): power table
       ct_U_m_s (list of m floats, m/s): wind speeds of the thrust table
@@ -138,7 +139,7 @@ def serial_refine(x_m, y_m, D_m, U_m_s, theta_deg, power_U_m_s, power_kW, ct_U_m
       y_m (list of n floats, m): turbine positions, north
       D_m (float, m): rotor diameter
       U_m_s (float, m/s): free wind speed
-      theta_deg (float, deg): wind direction
+      theta_deg (float, deg): wind direction theta_w
       power_U_m_s (list of m floats, m/s): wind speeds of the power table
       power_kW (list of m floats, kW): power table
       ct_U_m_s (list of m floats, m/s): wind speeds of the thrust table

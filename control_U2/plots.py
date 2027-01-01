@@ -132,7 +132,7 @@ def plots(cases, res, curves):
                 ax.plot(d, mine["M_vane_Nm"], "o", color="C3", mfc="none", ms=5, label=leg("yours"))
             ax.axhline(0, color="0.5", lw=0.6)
             ax.axvline(0, color="0.5", lw=0.6)
-            ax.set(xlabel="heading off the wind $\\psi - \\theta$ [deg]", ylabel="vane moment $M_v$ [N$\\cdot$m]",
+            ax.set(xlabel="heading off the wind $\\psi_y - \\theta_w$ [deg]", ylabel="vane moment $M_v$ [N$\\cdot$m]",
                    title="The vane pushes the nacelle back into the wind (vane area %.2f m$^2$)" % inp["A_v_m2"])
             ax.grid(alpha=0.3)
             ax.legend(fontsize=8)

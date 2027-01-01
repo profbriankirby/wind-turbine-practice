@@ -89,8 +89,8 @@ def free_stream(wd_deg, x_m, y_m, D_m, max_LD):
     """Flags of turbines outside every neighbor's disturbed sector.
 
     Inputs (from the interface table):
-      wd_deg (list of T floats, deg): wind direction (from which it blows, clockwise from
-          north) of each record
+      wd_deg (list of T floats, deg): wind direction theta_w (from which it blows, clockwise
+          from north) of each record
       x_m (list of N floats, m): east coordinates of the turbines
       y_m (list of N floats, m): north coordinates of the turbines
       D_m (float, m): rotor diameter

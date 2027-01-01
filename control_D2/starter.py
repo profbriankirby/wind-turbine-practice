@@ -35,8 +35,8 @@ def rotor_acceleration(Omega_rad_s, U_m_s, pitch_deg, turbine):
             (low-speed) shaft
         turbine["R_m"] (float, m): rotor radius R
         turbine["rho_kg_m3"] (float, kg/m^3): air density rho
-        turbine["k_gen_Nms2"] (float, N m s^2): generator gain k of the torque law Q_gen = -k
-            Omega^2
+        turbine["k_gen_Nms2"] (float, N m s^2): generator gain k_g of the torque law Q_gen =
+            -k_g Omega^2
         turbine["aero"] (dict): either "kind": "table", "cp_table": the performance table
             (Q_aero = P/Omega with C_P from the table) or "kind": "constant", "Q_Nm": Q (a
             constant torque, for a check with a closed form)
@@ -52,7 +52,7 @@ def rotor_acceleration(Omega_rad_s, U_m_s, pitch_deg, turbine):
     Returns (from the interface table):
       A dict with the keys:
         Q_aero_Nm (list of n floats, N m): aerodynamic torque Q_aero
-        Q_gen_Nm (list of n floats, N m): generator torque Q_gen = -k Omega^2 (negative: it
+        Q_gen_Nm (list of n floats, N m): generator torque Q_gen = -k_g Omega^2 (negative: it
             brakes the rotor)
         dOmega_dt_rad_s2 (list of n floats, rad/s^2): angular acceleration dOmega /dt =
             (Q_aero + Q_gen)/J"""
@@ -72,8 +72,8 @@ def simulate(turbine, wind, pitch_deg, Omega0_rad_s, t_end_s, dt_s):
             (low-speed) shaft
         turbine["R_m"] (float, m): rotor radius R
         turbine["rho_kg_m3"] (float, kg/m^3): air density rho
-        turbine["k_gen_Nms2"] (float, N m s^2): generator gain k of the torque law Q_gen = -k
-            Omega^2
+        turbine["k_gen_Nms2"] (float, N m s^2): generator gain k_g of the torque law Q_gen =
+            -k_g Omega^2
         turbine["aero"] (dict): either "kind": "table", "cp_table": the performance table
             (Q_aero = P/Omega with C_P from the table) or "kind": "constant", "Q_Nm": Q (a
             constant torque, for a check with a closed form)
@@ -84,7 +84,7 @@ def simulate(turbine, wind, pitch_deg, Omega0_rad_s, t_end_s, dt_s):
       pitch_deg (float, deg): collective pitch beta (held fixed)
       Omega0_rad_s (float, rad/s): rotor speed at t = 0
       t_end_s (float, s): end time
-      dt_s (float, s): fixed RK4 time step h
+      dt_s (float, s): fixed RK4 time step Delta t
 
     RK4, with f(t, Omega) = (Q_aero(Omega, U(t)) + Q_gen(Omega)) / J and step h = dt_s:
       k1 = f(t, W);  k2 = f(t + h/2, W + h k1/2);  k3 = f(t + h/2, W + h k2/2);
@@ -93,8 +93,8 @@ def simulate(turbine, wind, pitch_deg, Omega0_rad_s, t_end_s, dt_s):
 
     Returns (from the interface table):
       A dict with the keys:
-        t_s (list of N+1 floats, s): times 0, h, 2h, dots (N = round(t_end_s/dt_s)); for the
-            figures, not graded
+        t_s (list of N+1 floats, s): times 0, Delta t, 2 Delta t, dots (N =
+            round(t_end_s/dt_s)); for the figures, not graded
         Omega_rad_s (list of N+1 floats, rad/s): rotor speed Omega at those times"""
     n = int(round(t_end_s / dt_s))
     out = {"t_s": [i * dt_s for i in range(n + 1)], "Omega_rad_s": [0.0] * (n + 1)}

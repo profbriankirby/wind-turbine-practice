@@ -96,7 +96,7 @@ def yaw_ring_life(kind, d_pw_m, C_a_N, C_r_N, F_r_N, F_a_N, M_Nm, t_frac, years,
 
     Inputs (from the interface table):
       kind (str): bearing type: "ball" or "three-row roller"
-      d_pw_m (float, m): pitch diameter D_pw of the rolling elements
+      d_pw_m (float, m): pitch diameter d_pw of the rolling elements
       C_a_N (float, N): basic dynamic axial rating C_a (from the catalog)
       C_r_N (float, N): basic dynamic radial rating C_r (roller bearings; 0 for ball)
       F_r_N (list of b floats, N): radial force in each bin
@@ -129,7 +129,7 @@ def yaw_drive_torque(T_design_N, m_RNA_kg, M_fa_design_Nm, M_ss_design_Nm, d_pw_
       m_RNA_kg (float, kg): mass of the rotor-nacelle assembly
       M_fa_design_Nm (float, N m): design fore-aft moment
       M_ss_design_Nm (float, N m): design side-side moment
-      d_pw_m (float, m): pitch diameter D_pw
+      d_pw_m (float, m): pitch diameter d_pw
       mu (float): friction coefficient mu of the bearing
       M_yaw_design_Nm (float, N m): design aerodynamic yaw moment
       J_nac_kg_m2 (float, kg m^2): nacelle inertia about the yaw axis
@@ -162,7 +162,7 @@ def shell_buckling(D_m, t_m, E_Pa, f_y_Pa, Q, l_seg_m):
       t_m (list of n floats, m): wall thickness of each station
       E_Pa (float, Pa): Young's modulus E
       f_y_Pa (float, Pa): yield strength f_y
-      Q (float): fabrication quality parameter Q (EN 1993-1-6 Table D.1)
+      Q (float): fabrication quality parameter Q_fab (EN 1993-1-6 Table D.1)
       l_seg_m (float, m): length l of a shell segment between stiffening rings or flanges
 
     Returns (from the interface table):

@@ -43,7 +43,7 @@ def geometric_stiffness(r_m, m_kg_m, Omega_rad_s, r_hub_m):
 
     Returns (from the interface table):
       A dict with the keys:
-        T_N (list of n floats, N): centrifugal tension T at each station (zero at the tip)
+        T_N (list of n floats, N): centrifugal tension T_c at each station (zero at the tip)
         Kg (2n times 2n nested list): geometric stiffness matrix K_g on (w, theta) of every
             station, root included"""
     raise NotImplementedError
@@ -105,8 +105,8 @@ def coleman(m_q_kg, s_q_kgm, I_b_kgm2, k_q_N_m, J_tilt_kgm2, J_yaw_kgm2, k_tilt_
 
     Inputs (from the interface table):
       m_q_kg (float, kg): modal mass m_q of a blade's first flap mode
-      s_q_kgm (float, kg m): its first moment s_q = int m phi R dr
-      I_b_kgm2 (float, kg m^2): blade inertia I_b = int m R^2 dr about the rotor center
+      s_q_kgm (float, kg m): its first moment s_q = int m phi r dr
+      I_b_kgm2 (float, kg m^2): blade inertia I_b = int m r^2 dr about the rotor center
       k_q_N_m (float, N/m): modal stiffness k_q of the flap mode (rotating)
       J_tilt_kgm2 (float, kg m^2): inertia J_tilt of the mount in tilt
       J_yaw_kgm2 (float, kg m^2): inertia J_yaw of the mount in yaw

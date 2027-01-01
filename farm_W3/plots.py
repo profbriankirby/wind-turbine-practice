@@ -125,7 +125,7 @@ def plots(cases, res, curves):
             z = np.linspace(1, max(inp["z_m"], inp["z2_m"]) * 1.3, 200)
             fig, ax = plt.subplots(figsize=(6, 4.6))
             ax.plot(inp["U2_m_s"] * (z / inp["z2_m"]) ** ref["alpha"], z, "k-", lw=1.6,
-                    label="power law, $\\alpha$ = %.3f" % ref["alpha"])
+                    label="power law, $\\alpha_s$ = %.3f" % ref["alpha"])
             ax.plot([inp["U1_m_s"], inp["U2_m_s"]], [inp["z1_m"], inp["z2_m"]], "s", color="C0", ms=8, label="mast")
             ax.plot(ref["U_m_s"], inp["z_m"], "k*", ms=12, label="hub, " + leg("reference_answer"))
             if mine is not None:

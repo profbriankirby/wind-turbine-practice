@@ -81,7 +81,7 @@ def tip_deflection(s_m, EI_Nm2, M_Nm):
 
     Returns (from the interface table):
       A dict with the keys:
-        delta_m (list of 1 float, m): tip deflection delta"""
+        delta_m (list of 1 float, m): tip deflection u_tip"""
     raise NotImplementedError
 
 

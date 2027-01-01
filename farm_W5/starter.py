@@ -64,8 +64,8 @@ def sector_rose(wd_deg, U_m_s, n_sectors):
     """The sector wind rose: frequency and Weibull parameters of each sector.
 
     Inputs (from the interface table):
-      wd_deg (list of n floats, deg): wind direction (from which it blows, clockwise from
-          north) of each record
+      wd_deg (list of n floats, deg): wind direction theta_w (from which it blows, clockwise
+          from north) of each record
       U_m_s (list of n floats, m/s): wind speed of each record
       n_sectors (int): number of direction sectors, centered on north
 
@@ -90,7 +90,7 @@ def shear(U1_m_s, z1_m, U2_m_s, z2_m, z_m):
 
     Returns (from the interface table):
       A dict with the keys:
-        alpha (float): power-law shear exponent
+        alpha (float): power-law shear exponent alpha_s
         U_m_s (float, m/s): mean wind speed at height z"""
     raise NotImplementedError
 

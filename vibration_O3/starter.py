@@ -149,13 +149,13 @@ def soft_stiff_window(f1_Hz, n_min_rpm, n_max_rpm, n_blades, margin):
       f1_Hz (float, Hz): first tower frequency
       n_min_rpm (float, rpm): lowest operating rotor speed
       n_max_rpm (float, rpm): highest operating rotor speed
-      n_blades (int): number of blades N
+      n_blades (int): number of blades B
       margin (float): required relative clearance to both bands (e.g. 0.1)
 
     Returns (from the interface table):
       A dict with the keys:
         f_1P_Hz (list of 2 floats, Hz): 1P band [lo, hi]
-        f_NP_Hz (list of 2 floats, Hz): blade-passing (NP) band [lo, hi]
+        f_NP_Hz (list of 2 floats, Hz): blade-passing (BP) band [lo, hi]
         regime (str): "soft-soft", "soft-stiff", "stiff-stiff", "in 1P band" or "in NP band"
         clearance (float): relative clearance to the nearer band (negative inside a band)
         ok (bool): clearance ge margin"""

@@ -40,8 +40,8 @@ def industrial_step(state, theta_deg, yaw_deg, dt_s, params):
     Inputs (from the interface table):
       state (dict or None): None on the first sample, else the new_state you returned last
           time
-      theta_deg (float, deg): measured wind direction
-      yaw_deg (float, deg): nacelle heading
+      theta_deg (float, deg): measured wind direction theta_w
+      yaw_deg (float, deg): nacelle heading psi_y
       dt_s (float, s): sample interval
       params (dict): the industrial controller's settings
         params["tau_f_s"] (float, s): time constant of the error filter
@@ -63,8 +63,8 @@ def pi_step(state, theta_deg, yaw_deg, dt_s, params):
     Inputs (from the interface table):
       state (dict or None): None on the first sample, else the new_state you returned last
           time
-      theta_deg (float, deg): measured wind direction
-      yaw_deg (float, deg): nacelle heading
+      theta_deg (float, deg): measured wind direction theta_w
+      yaw_deg (float, deg): nacelle heading psi_y
       dt_s (float, s): sample interval
       params (dict): the PI controller's settings
         params["Kp"] (float, 1/s): proportional gain: yaw rate per degree of filtered error
@@ -103,8 +103,8 @@ def tail_vane_moment(psi_deg, theta_deg, U_m_s, A_v_m2, AR, L_v_m, k_w, rho_kg_m
     """A tail vane's yaw moment.
 
     Inputs (from the interface table):
-      psi_deg (list of n floats, deg): nacelle heading
-      theta_deg (list of n floats, deg): wind direction
+      psi_deg (list of n floats, deg): nacelle heading psi_y
+      theta_deg (list of n floats, deg): wind direction theta_w
       U_m_s (list of n floats, m/s): wind speed
       A_v_m2 (float, m^2): vane area
       AR (float): vane aspect ratio
@@ -123,7 +123,7 @@ def yaw_run(theta_deg, dt_s, controller, params, yaw0_deg):
     moves by rate x dt after each sample.
 
     Inputs (from the interface table):
-      theta_deg (list of n floats, deg): wind direction history
+      theta_deg (list of n floats, deg): wind direction history theta_w
       dt_s (float, s): sample interval
       controller (string): 'industrial' or 'pi'
       params (dict): that controller's settings

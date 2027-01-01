@@ -122,7 +122,7 @@ def plots(cases, res, curves):
             axs[0].legend(fontsize=8, loc="lower right")
             axs[0].grid(alpha=0.3, axis="y")
             axs[1].plot(curves["sweep_deg"], 100 * _a(curves["sweep_loss"]), "k-", lw=1.4)
-            axs[1].set(xlabel="wind direction $\\theta$ [deg]", ylabel="wake loss at 8 m/s [%]", xlim=(0, 360), ylim=(0, None),
+            axs[1].set(xlabel="wind direction $\\theta_w$ [deg]", ylabel="wake loss at 8 m/s [%]", xlim=(0, 360), ylim=(0, None),
                        title="Why the loss depends on direction (reference)")
             axs[1].set_xticks(np.arange(0, 361, 45))
             axs[1].grid(alpha=0.3)

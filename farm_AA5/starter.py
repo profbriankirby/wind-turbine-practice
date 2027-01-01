@@ -76,7 +76,7 @@ def aep(power_U_m_s, power_kW, rose_f, rose_A, rose_k, H_m, H_ref_m, alpha, wake
       rose_k (list of s floats): sector Weibull shapes
       H_m (float, m): hub height
       H_ref_m (float, m): height of the climate data
-      alpha (float): power-law shear exponent
+      alpha (float): power-law shear exponent alpha_s
       wake_loss (float): fraction lost to wakes
       other_loss (float): fraction lost otherwise (availability, electrical, other)
       du_m_s (float, m/s): wind-speed bin width (bins from 0 to 30 m/s)

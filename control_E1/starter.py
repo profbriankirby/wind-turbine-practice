@@ -30,10 +30,10 @@ def generator_torque(Omega_f_rad_s, pitch_deg, params):
         params["Omega_cutin_rad_s"] (float, rad/s): Omega_c, the generator's cut-in speed
         params["Omega_rgn2_rad_s"] (float, rad/s): Omega_2, where region 2 starts
         params["Omega_rated_rad_s"] (float, rad/s): Omega_r, where region 3 starts by speed
-        params["k_Nms2"] (float, N m s^2): k, the region-2 gain (Q = k Omega^2)
+        params["k_Nms2"] (float, N m s^2): k_g, the region-2 gain (|Q_gen| = k_g Omega^2)
         params["slip"] (float): slip of the induction generator in region 2.5
-        params["P_mech_W"] (float, W): P, the rated mechanical power
-        params["Q_max_Nm"] (float, N m): T_max, the torque limit
+        params["P_mech_W"] (float, W): P_r, the rated mechanical power
+        params["Q_max_Nm"] (float, N m): Q_max, the limit of |Q_gen|
         params["rate_max_Nm_s"] (float, N m/s): torque rate limit (torque_step)
         params["pitch_rgn3_deg"] (float, deg): beta_3, the pitch above which region 3 holds at
             any speed
@@ -54,8 +54,8 @@ def generator_torque(Omega_f_rad_s, pitch_deg, params):
 
     Returns (from the interface table):
       A dict with the keys:
-        Q_gen_Nm (list of n floats, N m): generator torque on the rotor, Q_gen = -T (negative:
-            it brakes the rotor)
+        Q_gen_Nm (list of n floats, N m): generator torque on the rotor, Q_gen (negative: it
+            brakes the rotor)
         region (list of n floats): control region: 1, 1.5, 2, 2.5 or 3"""
     n = len(Omega_f_rad_s)
     out = {"Q_gen_Nm": [0.0] * n, "region": [0.0] * n}
@@ -78,10 +78,10 @@ def torque_step(state, Omega_meas_rad_s, pitch_deg, dt_s, params):
         params["Omega_cutin_rad_s"] (float, rad/s): Omega_c, the generator's cut-in speed
         params["Omega_rgn2_rad_s"] (float, rad/s): Omega_2, where region 2 starts
         params["Omega_rated_rad_s"] (float, rad/s): Omega_r, where region 3 starts by speed
-        params["k_Nms2"] (float, N m s^2): k, the region-2 gain (Q = k Omega^2)
+        params["k_Nms2"] (float, N m s^2): k_g, the region-2 gain (|Q_gen| = k_g Omega^2)
         params["slip"] (float): slip of the induction generator in region 2.5
-        params["P_mech_W"] (float, W): P, the rated mechanical power
-        params["Q_max_Nm"] (float, N m): T_max, the torque limit
+        params["P_mech_W"] (float, W): P_r, the rated mechanical power
+        params["Q_max_Nm"] (float, N m): Q_max, the limit of |Q_gen|
         params["rate_max_Nm_s"] (float, N m/s): torque rate limit (torque_step)
         params["pitch_rgn3_deg"] (float, deg): beta_3, the pitch above which region 3 holds at
             any speed
@@ -120,10 +120,10 @@ def torque_controller(Omega_meas_rad_s, pitch_deg, dt_s, params):
         params["Omega_cutin_rad_s"] (float, rad/s): Omega_c, the generator's cut-in speed
         params["Omega_rgn2_rad_s"] (float, rad/s): Omega_2, where region 2 starts
         params["Omega_rated_rad_s"] (float, rad/s): Omega_r, where region 3 starts by speed
-        params["k_Nms2"] (float, N m s^2): k, the region-2 gain (Q = k Omega^2)
+        params["k_Nms2"] (float, N m s^2): k_g, the region-2 gain (|Q_gen| = k_g Omega^2)
         params["slip"] (float): slip of the induction generator in region 2.5
-        params["P_mech_W"] (float, W): P, the rated mechanical power
-        params["Q_max_Nm"] (float, N m): T_max, the torque limit
+        params["P_mech_W"] (float, W): P_r, the rated mechanical power
+        params["Q_max_Nm"] (float, N m): Q_max, the limit of |Q_gen|
         params["rate_max_Nm_s"] (float, N m/s): torque rate limit (torque_step)
         params["pitch_rgn3_deg"] (float, deg): beta_3, the pitch above which region 3 holds at
             any speed

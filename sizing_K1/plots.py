@@ -194,7 +194,7 @@ def plots(cases, res, curves):
             n = np.arange(len(inp["M_tilt_Nm"]))
             fig, ax = plt.subplots(figsize=(8, 3.6))
             ax.plot(n, ref["M_bend_Nm"], "k-o", ms=4, label=("weight + hub moments (" + leg("reference") + ")"))
-            ax.axhline(inp["W_N"] * inp["L1_m"], color="0.5", ls="--", label="weight alone, $W L_1$")
+            ax.axhline(inp["W_N"] * inp["L1_m"], color="0.5", ls="--", label="weight alone, $m_{rotor} g L_1$")
             if mine:
                 ax.plot(n, mine["M_bend_Nm"], "o", color="C3", mfc="none", label=leg("yours"))
             ax.set(xlabel=axl("wind_bin"), ylabel=axl("moment"),

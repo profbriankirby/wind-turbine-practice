@@ -128,11 +128,11 @@ def plots(cases, res, curves):
         inp, ref, f = c["inputs"], c["outputs"], c["function"]
         if f == "eb_element":
             fig = _values("Euler-Bernoulli element, $L$ = %.3g m ($EI$ = %.3g N$\\cdot$m$^2$, $m$ = %.4g kg/m): "
-                          "the diagonal of $K$ and $M$" % (inp["L_m"], inp["EI_Nm2"], inp["m_kg_m"]),
+                          "the diagonal of $\\mathbf{K}$ and $\\mathbf{M}$" % (inp["L_m"], inp["EI_Nm2"], inp["m_kg_m"]),
                           _element_groups(ref, mine), figsize=(12.5, 3.6))
             out.append(("eb", c["name"], fig))
         elif f == "timoshenko_element":
-            fig = _values("Timoshenko element, $L$ = %.3g m ($\\kappa G A$ = %.3g N): the diagonal of $K$ and $M$"
+            fig = _values("Timoshenko element, $L$ = %.3g m ($\\kappa G A$ = %.3g N): the diagonal of $\\mathbf{K}$ and $\\mathbf{M}$"
                           % (inp["L_m"], inp["kGA_N"]), _element_groups(ref, mine),
                           figsize=(12.5, 3.6))
             out.append(("timo", c["name"], fig))

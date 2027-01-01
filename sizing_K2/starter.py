@@ -30,7 +30,7 @@ def shaft_stresses(d_m, k, M_Nm, Q_Nm, F_N):
 
     Inputs (from the interface table):
       d_m (float, m): outer diameter d of the hollow shaft
-      k (float): hollow ratio k = inner / outer diameter
+      k (float): hollow ratio kappa_h = inner / outer diameter
       M_Nm (float, N m): bending moment M
       Q_Nm (float, N m): torque Q
       F_N (float, N): axial force F
@@ -56,7 +56,7 @@ def shaft_check(d_m, k, M_design_Nm, Q_design_Nm, F_design_N, M_alt_Nm, Q_mean_N
 
     Inputs (from the interface table):
       d_m (float, m): outer diameter d
-      k (float): hollow ratio k
+      k (float): hollow ratio kappa_h
       M_design_Nm (float, N m): design (ultimate) bending moment
       Q_design_Nm (float, N m): design torque
       F_design_N (float, N): design axial force
@@ -88,7 +88,7 @@ def shaft_diameter(k, M_design_Nm, Q_design_Nm, F_design_N, M_alt_Nm, Q_mean_Nm,
     0.001 m and 10 m (80 halvings, keeping the upper end); d = the larger.
 
     Inputs (from the interface table):
-      k (float): hollow ratio k (kept)
+      k (float): hollow ratio kappa_h (kept)
       M_design_Nm (float, N m): design bending moment
       Q_design_Nm (float, N m): design torque
       F_design_N (float, N): design axial force
@@ -119,7 +119,7 @@ def hub_moment(W_N, L1_m, M_tilt_Nm, M_yaw_Nm, M_tilt_design_Nm, M_yaw_design_Nm
       design         M_d = gamma_f sqrt((W L1 + |M_tilt,d|)^2 + M_yaw,d^2)
 
     Inputs (from the interface table):
-      W_N (float, N): rotor weight W
+      W_N (float, N): rotor weight m_rotor g
       L1_m (float, m): distance from the rotor center to the front main bearing
       M_tilt_Nm (list of b floats, N m): aerodynamic tilt moment at the hub in each wind bin
           (positive nose-down)
@@ -144,7 +144,7 @@ def bearing_ratings(W_N, L2_m, M_bend_Nm, T_N, Omega_rad_s, t_frac, years, e, Y1
       C = P_eq (revolutions / 1e6)^(3/10)
 
     Inputs (from the interface table):
-      W_N (float, N): rotor weight W
+      W_N (float, N): rotor weight m_rotor g
       L2_m (float, m): distance between the two main bearings
       M_bend_Nm (list of b floats, N m): bending moment at the front bearing in each bin
       T_N (list of b floats, N): rotor thrust in each bin
@@ -178,9 +178,9 @@ def gear_stages(n_gen_rpm, n_rotor_rpm, g_max, Q_rotor_Nm):
 
     Returns (from the interface table):
       A dict with the keys:
-        G (list of 1 float): overall gear ratio G = n_gen/n_rotor
+        G (list of 1 float): overall gear ratio n_g = n_gen/n_rotor
         stages (list of 1 float): number of stages (a whole number, as a float)
-        T_gen_Nm (list of 1 float, N m): generator torque Q/G"""
+        T_gen_Nm (list of 1 float, N m): generator torque Q/n_g"""
     raise NotImplementedError
 
 
