@@ -484,6 +484,26 @@
   "",
   "%"
  ],
+ "orbit_r": [
+  "orbit radius",
+  "\\lvert z \\rvert / r_0",
+  ""
+ ],
+ "orbit_time": [
+  "time",
+  "t / T",
+  ""
+ ],
+ "orbit_x": [
+  "position",
+  "x / r_0",
+  ""
+ ],
+ "orbit_y": [
+  "position",
+  "y / r_0",
+  ""
+ ],
  "period_err": [
   "period error of the method",
   "\\Delta T/T",
@@ -792,6 +812,11 @@
  "torque_mn": [
   "torque",
   "Q",
+  "MN m"
+ ],
+ "torques": [
+  "torque",
+  "",
   "MN m"
  ],
  "torsion_stiffness": [
